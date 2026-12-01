@@ -30,7 +30,7 @@ let package = Package(
             name: "DemoConnector",
             targets: ["DemoConnector"]
         ),
-        .executable(name: "scout-seed", targets: ["ScoutSeed"]),
+        .executable(name: "scout-seed", targets: ["ScoutSeedCLI"]),
         .executable(
             name: "scout-symbols",
             targets: ["ScoutSymbols"]
@@ -104,10 +104,11 @@ let package = Package(
             ],
             path: "Sources/ScoutSymbols/DWARF"
         ),
-        .executableTarget(
+        .target(
             name: "ScoutSeed",
             dependencies: ["Scout", "DemoConnector", "NativeConnector"]
         ),
+        .executableTarget(name: "ScoutSeedCLI", dependencies: ["ScoutSeed"]),
         .testTarget(name: "ScoutSeedTests", dependencies: ["ScoutSeed", "Scout", "NativeConnector"]),
         .executableTarget(
             name: "ScoutSymbols",

@@ -16,18 +16,8 @@ import Scout
     import Security
 #endif
 
-@main
-struct ScoutSeed {
-    @MainActor static func main() async {
-        do {
-            try await run(arguments: Array(CommandLine.arguments.dropFirst()))
-        } catch {
-            FileHandle.standardError.write(Data("scout-seed: \(error.localizedDescription)\n".utf8))
-            exit(EXIT_FAILURE)
-        }
-    }
-
-    @MainActor private static func run(arguments: [String]) async throws {
+package enum SeedCommand {
+    @MainActor package static func run(arguments: [String]) async throws {
         let end = Date().startOfHour
         let initial = SeedState(end: end)
 
@@ -125,7 +115,7 @@ struct ScoutSeed {
 }
 
 #if os(macOS)
-    extension ScoutSeed {
+    extension SeedCommand {
         @MainActor fileprivate static func verifyEntitlements() throws {
             guard let task = SecTaskCreateFromSelf(nil),
                 let containers = SecTaskCopyValueForEntitlement(task, "com.apple.developer.icloud-container-identifiers" as CFString, nil) as? [String],
