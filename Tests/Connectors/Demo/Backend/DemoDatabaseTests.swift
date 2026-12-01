@@ -13,10 +13,11 @@ import Testing
 @testable import ScoutUI
 
 @Suite struct DemoDatabaseTests {
-    static let corpus = DemoCorpus.shared
+    static let now = Date()
+    static let corpus = DemoCorpus.Corpus(now: now)
 
     let database = DemoDatabase(corpus: DemoDatabaseTests.corpus)
-    let range = Date().trailingYear
+    let range = DemoDatabaseTests.now.trailingYear
 
     private func records(_ type: any RecordDecodable.Type) async throws -> [Record] {
         try await database.readAll(matching: RecordQuery(recordType: type), fields: nil)
@@ -65,12 +66,15 @@ import Testing
         #expect(try await aggregate.total == records(Session.self).count)
     }
 
-    @Test func exitSeriesCoverEverySessionAndCrash() async throws {
+    @Test func exitSeriesCoverEveryEndedSessionAndCrash() async throws {
         let exits = try await database.lifecycleSeries(matching: LifecycleSeriesQuery(name: ExitReason.metricName, byVersion: true, range: range))
-        let sessions = try await database.lifecycleSeries(matching: LifecycleSeriesQuery(name: SessionEntry.recordType, range: range))
+        let endedSessions = try await records(Session.self).count { record in
+            guard let end: Date = record["end_date"] else { return false }
+            return end < Self.now && range.contains(end)
+        }
         let crashes = try await database.lifecycleSeries(matching: LifecycleSeriesQuery(name: CrashEntry.recordType, range: range))
 
-        #expect(exits.total == sessions.total + crashes.total)
+        #expect(exits.total == endedSessions + crashes.total)
         #expect(Set(exits.compactMap(\.category)).isSuperset(of: ["normal", "memory_pressure", "bad_access"]))
         #expect(exits.allSatisfy { $0.version != nil })
     }
