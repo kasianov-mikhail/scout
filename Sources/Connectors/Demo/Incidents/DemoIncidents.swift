@@ -25,16 +25,13 @@ struct DemoIncidents {
         var crashes: [Point] = []
         var hangs: [Point] = []
 
-        let dayNumber = Int(scenario.day.timeIntervalSince1970 / .day)
-        let crashSession =
-            (dayNumber.isMultiple(of: 19) || (DemoScenario.incident(on: scenario.day) && dayNumber.isMultiple(of: 3)))
-            ? scenario.sessions.first(where: { $0.start.startOfDay == scenario.day })?.id
-            : nil
+        let dayNumber = scenario.day.demoDayNumber
+        let crashSessionID = scenario.crashSession?.id
 
         for session in scenario.sessions {
             let span = max(1, session.end.timeIntervalSince(session.start))
 
-            if session.id == crashSession {
+            if session.id == crashSessionID {
                 let signature = Self.crashSignatures[random.int(in: 0...Self.crashSignatures.count - 1)]
                 let date = session.start.addingTimeInterval(random.double(in: 0...span))
                 let id = random.uuid()
@@ -57,7 +54,13 @@ struct DemoIncidents {
                         .record
                     )
                 )
-                crashes.append(Point(date: date, version: session.version.version, installID: session.install.id))
+                crashes.append(
+                    Point(
+                        date: date,
+                        version: session.version.version,
+                        installID: session.install.id
+                    )
+                )
             }
 
             if random.double(in: 0...1) < 0.012 {
@@ -83,11 +86,20 @@ struct DemoIncidents {
                         .record
                     )
                 )
-                hangs.append(Point(date: date, version: session.version.version, installID: session.install.id))
+
+                hangs.append(
+                    Point(
+                        date: date,
+                        version: session.version.version,
+                        installID: session.install.id
+                    )
+                )
             }
         }
 
-        self.records = records + Self.resourceRecords(scenario: scenario)
+        records.append(contentsOf: scenario.resourceRecords())
+
+        self.records = records
         self.crashes = crashes
         self.hangs = hangs
     }

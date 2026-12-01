@@ -48,7 +48,7 @@ struct DemoEvents {
             for _ in 0..<random.int(in: 1...3) {
                 let date = session.start.addingTimeInterval(random.double(in: 0...span))
                 let name =
-                    DemoScenario.incident(on: date) && random.int(in: 1...5) == 1
+                    date.isDemoIncidentDay && random.int(in: 1...5) == 1
                     ? "Sync_Failed" : Self.names[random.int(in: 0...(Self.names.count - 1))]
                 let level = name == "Sync_Failed" ? EventLevel.error : levels[random.int(in: 0...(levels.count - 1))]
 

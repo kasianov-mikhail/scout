@@ -8,27 +8,7 @@
 import Foundation
 import Scout
 
-struct DemoScenario {
-    struct AppVersion {
-        let index: Int
-        let version: String
-        let build: String
-    }
-
-    struct DeviceInfo {
-        let id: UUID
-        let model: String
-        let os: String
-    }
-
-    struct InstallInfo {
-        let id: UUID
-        let device: DeviceInfo
-        let date: Date
-        let locale: String
-        let channel: String
-    }
-
+extension DemoScenario {
     struct SessionInfo {
         let id: UUID
         let install: InstallInfo
@@ -44,14 +24,16 @@ struct DemoScenario {
             record["app_version"] = version.version
             return record
         }
-    }
 
-    let day: Date
-    let layer: Int
-    let installs: [InstallInfo]
-    let sessions: [SessionInfo]
-
-    func random(stream: UInt64) -> DemoRandom {
-        DemoRandom(seed: Self.seed(day: day, layer: layer, stream: stream))
+        func visitRecords(gap: Int) -> [Record] {
+            let dateKey = start.startOfDay.millisecondsSince1970
+            var visit = install.marker(VisitEntry.recordType, key: "visit-\(dateKey)", at: start)
+            visit["launch_id"] = launchID.uuidString
+            var stamp = install.marker(VisitGapEntry.recordType, key: "gap-\(dateKey)", at: start)
+            stamp["launch_id"] = launchID.uuidString
+            stamp["gap"] = String(gap)
+            stamp["app_version"] = version.version
+            return [visit, stamp]
+        }
     }
 }

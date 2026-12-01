@@ -14,12 +14,15 @@ struct DemoActivity {
 
     init(records: [Record], in range: Range<Date>) {
         let visits = records.compactMap { record -> DatedID? in
-            guard record.recordType == VisitEntry.recordType,
-                let date = record.demoDate, let device: String = record["device_id"]
-            else { return nil }
+            guard record.recordType == VisitEntry.recordType, let date = record.demoDate, let device: String = record["device_id"] else {
+                return nil
+            }
             return DatedID(date: date, id: device)
         }
-        points = ActivityPoint.points(visits: visits, in: range.lowerBound..<range.upperBound.startOfDay.addingDay())
+        points = ActivityPoint.points(
+            visits: visits,
+            in: range.lowerBound..<range.upperBound.startOfDay.addingDay()
+        )
     }
 }
 
@@ -35,10 +38,12 @@ struct DemoRetention {
         var sessions: [InstallSession] = []
         var crashes: [DatedID] = []
         var hangs: [DatedID] = []
+
         for record in records {
             guard let date = record.demoDate, let install: String = record["install_id"] else {
                 continue
             }
+
             switch record.recordType {
             case InstallEntry.recordType:
                 installs.append(DatedID(date: date, id: install))
@@ -52,6 +57,7 @@ struct DemoRetention {
                 break
             }
         }
+
         self.installs = installs
         self.sessions = sessions
         self.crashes = crashes
@@ -60,6 +66,13 @@ struct DemoRetention {
     }
 
     func cohorts(in range: Range<Date>) -> [RetentionCohort] {
-        RetentionCohort.cohorts(installs: installs, sessions: sessions, crashes: crashes, hangs: hangs, range: range, now: now)
+        RetentionCohort.cohorts(
+            installs: installs,
+            sessions: sessions,
+            crashes: crashes,
+            hangs: hangs,
+            range: range,
+            now: now
+        )
     }
 }

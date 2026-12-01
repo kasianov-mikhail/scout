@@ -10,10 +10,10 @@ import Scout
 
 extension DemoMetrics {
     init(day: Date, layer: Int) {
-        var random = DemoRandom(seed: DemoScenario.seed(day: day, layer: layer, stream: 0x0FF1_CE_5EED))
+        var random = DemoRandom(seed: day.demoSeed(layer: layer, stream: 0x0FF1_CE_5EED))
         var samples: [DemoSample] = []
 
-        let incident = DemoScenario.incident(on: day)
+        let incident = day.isDemoIncidentDay
 
         func moments(perDay: Int, _ body: (Date) -> Void) {
             for slot in 0..<perDay {

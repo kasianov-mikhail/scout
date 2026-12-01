@@ -8,21 +8,17 @@
 import Foundation
 import Scout
 
-struct DemoReleases {
-    let samples: [DemoSample]
-
-    init(scenario: DemoScenario, incidents: DemoIncidents) {
-        let samples =
-            Self.exits(scenario: scenario, crashes: incidents.crashes)
-            + Self.performance(scenario: scenario, hangs: incidents.hangs)
-
-        self.samples = samples
+extension DemoScenario {
+    func releaseSamples(incidents: DemoIncidents) -> [DemoSample] {
+        var samples = exits(crashes: incidents.crashes)
+        samples.append(contentsOf: performance(hangs: incidents.hangs))
+        return samples
     }
 
-    private static func exits(scenario: DemoScenario, crashes: [DemoIncidents.Point]) -> [DemoSample] {
-        var random = scenario.random(stream: 0xE817_0DA7)
+    private func exits(crashes: [DemoIncidents.Point]) -> [DemoSample] {
+        var random = random(stream: 0xE817_0DA7)
 
-        let ended = scenario.sessions.map { session in
+        var samples = sessions.map { session in
             DemoSample(
                 name: ExitReason.metricName,
                 category: random.exitReason().rawValue,
@@ -32,24 +28,25 @@ struct DemoReleases {
             )
         }
 
-        let crashed = crashes.map { crash in
-            DemoSample(
-                name: ExitReason.metricName,
-                category: ExitReason.badAccess.rawValue,
-                version: crash.version,
-                source: .lifecycle,
-                date: crash.date
-            )
-        }
+        samples.append(
+            contentsOf: crashes.map { crash in
+                DemoSample(
+                    name: ExitReason.metricName,
+                    category: ExitReason.badAccess.rawValue,
+                    version: crash.version,
+                    source: .lifecycle,
+                    date: crash.date
+                )
+            })
 
-        return ended + crashed
+        return samples
     }
 
-    private static func performance(scenario: DemoScenario, hangs: [DemoIncidents.Point]) -> [DemoSample] {
-        var random = scenario.random(stream: 0x9E8F_0A11)
+    private func performance(hangs: [DemoIncidents.Point]) -> [DemoSample] {
+        var random = random(stream: 0x9E8F_0A11)
         var samples: [DemoSample] = []
 
-        for session in scenario.sessions {
+        for session in sessions {
             let version = session.version.version
             let launch = random.double(in: 250...650) + Double(session.version.index % 5) * 40
             let memory = random.double(in: 120...420)
@@ -83,15 +80,16 @@ struct DemoReleases {
             )
         }
 
-        samples += hangs.map { hang in
-            DemoSample(
-                name: PerformanceMetric.hangTime.rawValue,
-                version: hang.version,
-                source: .lifecycle,
-                date: hang.date,
-                value: random.double(in: 250...2_500).rounded()
-            )
-        }
+        samples.append(
+            contentsOf: hangs.map { hang in
+                DemoSample(
+                    name: PerformanceMetric.hangTime.rawValue,
+                    version: hang.version,
+                    source: .lifecycle,
+                    date: hang.date,
+                    value: random.double(in: 250...2_500).rounded()
+                )
+            })
 
         return samples
     }
