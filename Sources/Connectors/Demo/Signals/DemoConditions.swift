@@ -10,12 +10,10 @@ import Scout
 
 struct DemoConditions {
     let records: [Record]
-    let samples: [DemoSample]
 
     init(scenario: DemoScenario) {
-        var random = DemoRandom(seed: 0xC0_4D_17)
+        var random = scenario.random(stream: 0xC0_4D_17)
         var records: [Record] = []
-        var samples: [DemoSample] = []
 
         for session in scenario.sessions {
             let span = max(1, session.end.timeIntervalSince(session.start))
@@ -23,14 +21,18 @@ struct DemoConditions {
 
             if random.int(in: 1...10) == 1 {
                 conditions.append(DatedCondition(condition: .lowPowerOn, date: session.start))
+                conditions.append(DatedCondition(condition: .lowPowerOff, date: session.end))
             }
             if random.int(in: 1...12) == 1 {
                 let heat = session.start.addingTimeInterval(random.double(in: 0...span / 2))
-                conditions.append(DatedCondition(condition: .thermalSerious, date: heat))
+                let severity: Condition = DemoScenario.incident(on: heat) ? .thermalCritical : .thermalSerious
+                conditions.append(DatedCondition(condition: severity, date: heat))
+                conditions.append(DatedCondition(condition: .thermalFair, date: heat.addingTimeInterval(span / 8)))
                 conditions.append(DatedCondition(condition: .thermalNominal, date: heat.addingTimeInterval(span / 4)))
             }
             if random.int(in: 1...8) == 1 {
-                conditions.append(DatedCondition(condition: .memoryWarning, date: session.start.addingTimeInterval(random.double(in: 0...span))))
+                let severity: Condition = random.int(in: 1...8) == 1 ? .memoryCritical : .memoryWarning
+                conditions.append(DatedCondition(condition: severity, date: session.start.addingTimeInterval(random.double(in: 0...span))))
             }
 
             for dated in conditions {
@@ -38,7 +40,7 @@ struct DemoConditions {
 
                 var record = Record(recordType: ConditionEntry.recordType, recordID: id.uuidString)
                 record["category"] = dated.condition.rawValue
-                record["value"] = dated.condition == .memoryWarning ? random.double(in: 40...180) * 1_048_576 : 0
+                record["value"] = (dated.condition == .memoryWarning || dated.condition == .memoryCritical) ? random.double(in: 40...180) * 1_048_576 : 0
                 record["date"] = dated.date
                 record["uuid"] = id.uuidString
                 record["session_id"] = session.id.uuidString
@@ -47,20 +49,10 @@ struct DemoConditions {
                 record["device_id"] = session.device.id.uuidString
 
                 records.append(session.versioned(record))
-                samples.append(
-                    DemoSample(
-                        name: ConditionEntry.recordType,
-                        category: dated.condition.rawValue,
-                        version: session.version.version,
-                        source: .lifecycle,
-                        date: dated.date
-                    )
-                )
             }
         }
 
         self.records = records
-        self.samples = samples
     }
 }
 

@@ -18,29 +18,23 @@ struct DemoIncidents {
     let records: [Record]
     let crashes: [Point]
     let hangs: [Point]
-    let resources: [ResourceKind: [Point]]
 
     init(scenario: DemoScenario) {
-        var random = DemoRandom(seed: 0xDEAD_FA11)
+        var random = scenario.random(stream: 0xDEAD_FA11)
         var records: [Record] = []
         var crashes: [Point] = []
         var hangs: [Point] = []
 
-        let crashProne = Set(
-            stride(from: 0, to: scenario.installs.count, by: 63).map { scenario.installs[$0].id }
-        )
-
-        let latestCrashProne = Set(
-            stride(from: 0, to: scenario.installs.count, by: 240).map { scenario.installs[$0].id }
-        )
-
-        let latest = scenario.versions.last?.version
+        let dayNumber = Int(scenario.day.timeIntervalSince1970 / .day)
+        let crashSession =
+            (dayNumber.isMultiple(of: 19) || (DemoScenario.incident(on: scenario.day) && dayNumber.isMultiple(of: 3)))
+            ? scenario.sessions.first(where: { $0.start.startOfDay == scenario.day })?.id
+            : nil
 
         for session in scenario.sessions {
-            let isLatest = session.version.version == latest
             let span = max(1, session.end.timeIntervalSince(session.start))
 
-            if (isLatest ? latestCrashProne : crashProne).contains(session.install.id), random.double(in: 0...1) < (isLatest ? 0.7 : 0.4) {
+            if session.id == crashSession {
                 let signature = Self.crashSignatures[random.int(in: 0...Self.crashSignatures.count - 1)]
                 let date = session.start.addingTimeInterval(random.double(in: 0...span))
                 let id = random.uuid()
@@ -53,7 +47,7 @@ struct DemoIncidents {
                             reason: signature.reason,
                             stackTrace: signature.frames,
                             date: date,
-                            source: .inProcess,
+                            source: dayNumber.isMultiple(of: 2) ? .metricKit(windowStart: date.startOfDay) : .inProcess,
                             id: id.uuidString,
                             deviceID: session.device.id,
                             installID: session.install.id,
@@ -93,11 +87,8 @@ struct DemoIncidents {
             }
         }
 
-        let resourceResult = Self.resourceRecords(sessions: scenario.sessions)
-
-        self.records = records + resourceResult.records
+        self.records = records + Self.resourceRecords(scenario: scenario)
         self.crashes = crashes
         self.hangs = hangs
-        self.resources = resourceResult.resources
     }
 }

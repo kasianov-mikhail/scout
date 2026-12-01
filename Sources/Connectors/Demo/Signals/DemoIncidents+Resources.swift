@@ -10,13 +10,12 @@ import Scout
 
 extension DemoIncidents {
     static func resourceRecords(
-        sessions: [DemoScenario.SessionInfo]
-    ) -> (records: [Record], resources: [ResourceKind: [Point]]) {
-        var resourceRandom = DemoRandom(seed: 0x5E5_0C3E)
+        scenario: DemoScenario
+    ) -> [Record] {
+        var resourceRandom = scenario.random(stream: 0x5E5_0C3E)
         var records: [Record] = []
-        var resources: [ResourceKind: [Point]] = [:]
 
-        for session in sessions {
+        for session in scenario.sessions {
             let roll = resourceRandom.double(in: 0...1)
             let kind: ResourceKind? = roll < 0.004 ? .cpu : roll < 0.006 ? .diskWrite : nil
             if let kind {
@@ -40,10 +39,9 @@ extension DemoIncidents {
                         .record
                     )
                 )
-                resources[kind, default: []].append(Point(date: session.end, version: session.version.version, installID: session.install.id))
             }
         }
 
-        return (records, resources)
+        return records
     }
 }

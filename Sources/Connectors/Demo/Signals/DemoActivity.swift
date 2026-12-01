@@ -11,30 +11,55 @@ import Scout
 
 struct DemoActivity {
     let points: [ActivityPoint]
-    let cohorts: [RetentionCohort]
 
-    init(scenario: DemoScenario, incidents: DemoIncidents) {
-        let today = scenario.clock.now.startOfDay
-        let range = today.addingYear(-1).addingWeek(-1)..<today.addingDay()
-
-        let visits = scenario.sessions.map {
-            DatedID(date: $0.start, id: $0.device.id.uuidString)
+    init(records: [Record], in range: Range<Date>) {
+        let visits = records.compactMap { record -> DatedID? in
+            guard record.recordType == VisitEntry.recordType,
+                let date = record.demoDate, let device: String = record["device_id"]
+            else { return nil }
+            return DatedID(date: date, id: device)
         }
-        points = ActivityPoint.points(visits: visits, in: range)
-
-        cohorts = RetentionCohort.cohorts(
-            installs: scenario.installs.map { DatedID(date: $0.date, id: $0.id.uuidString) },
-            sessions: scenario.sessions.map { InstallSession(install: $0.install.id.uuidString, date: $0.start, os: $0.device.os) },
-            crashes: incidents.crashes.dated,
-            hangs: incidents.hangs.dated,
-            range: range,
-            now: scenario.clock.now
-        )
+        points = ActivityPoint.points(visits: visits, in: range.lowerBound..<range.upperBound.startOfDay.addingDay())
     }
 }
 
-extension [DemoIncidents.Point] {
-    fileprivate var dated: [DatedID] {
-        map { DatedID(date: $0.date, id: $0.installID.uuidString) }
+struct DemoRetention {
+    let installs: [DatedID]
+    let sessions: [InstallSession]
+    let crashes: [DatedID]
+    let hangs: [DatedID]
+    let now: Date
+
+    init(records: [Record], now: Date) {
+        var installs: [DatedID] = []
+        var sessions: [InstallSession] = []
+        var crashes: [DatedID] = []
+        var hangs: [DatedID] = []
+        for record in records {
+            guard let date = record.demoDate, let install: String = record["install_id"] else {
+                continue
+            }
+            switch record.recordType {
+            case InstallEntry.recordType:
+                installs.append(DatedID(date: date, id: install))
+            case SessionEntry.recordType:
+                sessions.append(InstallSession(install: install, date: date, os: record["os_version"]))
+            case CrashEntry.recordType:
+                crashes.append(DatedID(date: date, id: install))
+            case HangEntry.recordType:
+                hangs.append(DatedID(date: date, id: install))
+            default:
+                break
+            }
+        }
+        self.installs = installs
+        self.sessions = sessions
+        self.crashes = crashes
+        self.hangs = hangs
+        self.now = now
+    }
+
+    func cohorts(in range: Range<Date>) -> [RetentionCohort] {
+        RetentionCohort.cohorts(installs: installs, sessions: sessions, crashes: crashes, hangs: hangs, range: range, now: now)
     }
 }

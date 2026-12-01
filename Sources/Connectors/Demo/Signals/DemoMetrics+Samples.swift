@@ -9,26 +9,22 @@ import Foundation
 import Scout
 
 extension DemoMetrics {
-    init(clock: DemoClock) {
-        var random = DemoRandom(seed: 0x0FF1_CE_5EED)
+    init(day: Date, layer: Int) {
+        var random = DemoRandom(seed: DemoScenario.seed(day: day, layer: layer, stream: 0x0FF1_CE_5EED))
         var samples: [DemoSample] = []
 
-        func moments(spanDays: Int, perDay: Int, _ body: (Date) -> Void) {
-            for day in stride(from: spanDays, through: 0, by: -1) {
-                for slot in 0..<perDay {
-                    let offset = TimeInterval(slot) * (24 * 3600 / TimeInterval(perDay))
-                    let date = min(
-                        clock.daysAgo(day).addingTimeInterval(offset + random.double(in: 0...3600)),
-                        clock.now.addingTimeInterval(-60)
-                    )
-                    body(date)
-                }
+        let incident = DemoScenario.incident(on: day)
+
+        func moments(perDay: Int, _ body: (Date) -> Void) {
+            for slot in 0..<perDay {
+                let offset = TimeInterval(slot) * (.day / TimeInterval(perDay))
+                body(day.addingTimeInterval(offset + random.double(in: 60...900)))
             }
         }
 
         func telemetry(_ names: [String], category: String, values: MetricSeriesQuery.Values, perDay: Int, _ value: (inout DemoRandom) -> Double) {
             for name in names {
-                moments(spanDays: 60, perDay: perDay) { date in
+                moments(perDay: perDay) { date in
                     samples.append(
                         DemoSample(
                             name: name,
@@ -59,57 +55,43 @@ extension DemoMetrics {
             $0.double(in: 0.04...0.32)
         }
 
-        func histogram(name: String, categories: [String], center: Double, scale: Double) {
-            let peak = Double(categories.count) * center
+        let traffic: [(hour: Int, share: Double)] = [
+            (0, 0.12), (8, 0.55), (12, 0.82), (16, 0.72), (20, 1),
+        ]
+        let weekday = Calendar.utc.component(.weekday, from: day)
+        let dayScale = weekday == 1 || weekday == 7 ? 0.65 : 1.0
 
-            for day in stride(from: 56, through: 0, by: -1) {
-                let shift = sin(Double(day) * 0.9) * 0.45 + random.double(in: -0.25...0.25)
+        func appendBins(_ weights: [Double], categories: [String], name: String, date: Date, count: Int) {
+            let total = weights.reduce(0, +)
+            var running = 0.0
+            var previous = 0
+            for (category, weight) in zip(categories, weights) {
+                running += weight
+                let cumulative = Int((Double(count) * running / total).rounded())
+                if cumulative > previous {
+                    samples.append(DemoSample(name: name, category: category, source: .metric, date: date, value: Double(cumulative - previous)))
+                }
+                previous = cumulative
+            }
+        }
 
-                for (index, category) in categories.enumerated() {
-                    let weight = exp(-pow(Double(index) - peak - shift, 2) / 3)
-
-                    samples.append(
-                        DemoSample(
-                            name: name,
-                            category: category,
-                            source: .metric,
-                            date: clock.momentDaysAgo(day),
-                            value: (weight * scale * random.double(in: 0.85...1.15)).rounded()
-                        )
-                    )
+        func histogram(name: String, categories: [String], center: Double, scale: Double, network: Bool = false) {
+            for slot in traffic {
+                let date = day.addingTimeInterval(Double(slot.hour * 3600 + 300))
+                let peak = Double(categories.count) * (center + (incident ? 0.18 : 0)) + random.double(in: -0.5...0.5)
+                let weights = categories.indices.map { exp(-pow(Double($0) - peak, 2) / 3) }
+                let count = Int((scale * slot.share * dayScale * random.double(in: 0.9...1.1)).rounded())
+                appendBins(weights, categories: categories, name: name, date: date, count: count)
+                if network {
+                    let statuses = incident ? [0.83, 0.03, 0.05, 0.09] : [0.94, 0.03, 0.025, 0.005]
+                    appendBins(statuses, categories: StatusBuckets.categories, name: name, date: date, count: count)
                 }
             }
         }
 
-        func statuses(endpoint: String) {
-            for (index, category) in StatusBuckets.categories.enumerated() {
-                let weight = [0.94, 0.03, 0.025, 0.005][min(index, 3)]
-
-                for day in stride(from: 56, through: 0, by: -7) {
-                    samples.append(
-                        DemoSample(
-                            name: endpoint,
-                            category: category,
-                            source: .metric,
-                            date: clock.momentDaysAgo(day),
-                            value: (weight * 600).rounded() + Double(random.int(in: 0...2))
-                        )
-                    )
-                }
-            }
-        }
-
-        for name in Self.counters + ["bytes_downloaded_mb"] {
-            for day in stride(from: 40, through: 0, by: -20) {
-                samples.append(
-                    DemoSample(
-                        name: name,
-                        category: ResetMarker.category,
-                        source: .metric,
-                        date: clock.momentDaysAgo(day),
-                        value: Double(random.int(in: 1...3))
-                    )
-                )
+        if Int(day.timeIntervalSince1970 / .day).isMultiple(of: 20) {
+            for name in Self.counters + ["bytes_downloaded_mb"] {
+                samples.append(DemoSample(name: name, category: ResetMarker.category, source: .metric, date: day))
             }
         }
 
@@ -118,9 +100,9 @@ extension DemoMetrics {
                 name: endpoint,
                 categories: LatencyBuckets.categories,
                 center: 0.45,
-                scale: 180
+                scale: 520,
+                network: true
             )
-            statuses(endpoint: endpoint)
         }
 
         for name in Self.timers {

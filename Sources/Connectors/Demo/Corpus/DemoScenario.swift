@@ -10,9 +10,9 @@ import Scout
 
 struct DemoScenario {
     struct AppVersion {
+        let index: Int
         let version: String
         let build: String
-        let releasedDaysAgo: Int
     }
 
     struct DeviceInfo {
@@ -46,21 +46,12 @@ struct DemoScenario {
         }
     }
 
-    static let installCount = 2400
-    static let spanDays = 120
-
-    let clock: DemoClock
-    let versions: [AppVersion]
+    let day: Date
+    let layer: Int
     let installs: [InstallInfo]
     let sessions: [SessionInfo]
 
-    var adoption: [(version: String, date: Date)] {
-        var seen: Set<String> = []
-        return sessions.compactMap { session in
-            guard seen.insert("\(session.install.id)-\(session.version.version)").inserted else {
-                return nil
-            }
-            return (session.version.version, session.start)
-        }
+    func random(stream: UInt64) -> DemoRandom {
+        DemoRandom(seed: Self.seed(day: day, layer: layer, stream: stream))
     }
 }
