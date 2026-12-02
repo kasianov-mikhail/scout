@@ -15,27 +15,21 @@ enum DemoCorpus {
         var records: [Record]
         var samples: [DemoSample]
         var activity: [ActivityPoint]
-        var retention: [RetentionCohort]
+        var retention: DemoRetention
     }
 }
 
 extension DemoCorpus.Corpus {
     init(now: Date) {
-        let clock = DemoClock(now: now)
-        let scenario = DemoScenario(clock: clock)
-        let incidents = DemoIncidents(scenario: scenario)
-        let events = DemoEvents(scenario: scenario)
-        let navigation = DemoNavigation(scenario: scenario)
-        let conditions = DemoConditions(scenario: scenario)
-        let releases = DemoReleases(scenario: scenario, incidents: incidents)
-        let metrics = DemoMetrics(clock: clock)
-        let activity = DemoActivity(scenario: scenario, incidents: incidents)
+        let origin = now.addingYear(-1).startOfDay
+        let records = DemoGenerator.records(in: origin..<now, layer: 1, startingAt: origin)
+        let activity = DemoActivity(records: records, in: origin..<now)
 
         self.init(
-            records: scenario.records + incidents.records + events.records + navigation.records + conditions.records,
-            samples: releases.samples + events.samples + navigation.samples + conditions.samples + metrics.samples,
+            records: records,
+            samples: records.compactMap(DemoSample.init(record:)),
             activity: activity.points,
-            retention: activity.cohorts
+            retention: DemoRetention(records: records, now: now)
         )
     }
 }

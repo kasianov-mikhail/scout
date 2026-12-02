@@ -12,13 +12,13 @@ struct DemoDatabase: DatabaseWriter, Sendable {
     let records: [Record]
     let samples: [DemoSample]
     let activityPoints: [ActivityPoint]
-    let retentionCohorts: [RetentionCohort]
+    let retention: DemoRetention
 
     init(corpus: DemoCorpus.Corpus) {
         records = corpus.records
         samples = corpus.samples
         activityPoints = corpus.activity
-        retentionCohorts = corpus.retention
+        retention = corpus.retention
     }
 
     func write(record: Record) async throws {}

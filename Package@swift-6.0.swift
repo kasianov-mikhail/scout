@@ -175,6 +175,9 @@ let package = Package(
             name: "DemoConnectorTests",
             dependencies: [
                 "DemoConnector",
+                "NativeConnector",
+                .product(name: "ScoutDB", package: "scout-db"),
+                .product(name: "ScoutDBTesting", package: "scout-db"),
                 "ScoutUI",
                 "Scout",
                 "Support",

@@ -21,14 +21,13 @@ struct DemoEvents {
     ]
 
     let records: [Record]
-    let samples: [DemoSample]
 
     init(scenario: DemoScenario) {
-        var random = DemoRandom(seed: 0xE_1E_17_5)
+        var random = scenario.random(stream: 0xE_1E_17_5)
         var records: [Record] = []
-        var samples: [DemoSample] = []
 
         let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
 
         let paramPools: [String: [String: [String]]] = [
             "Search_Performed": ["query": ["coffee", "sneakers", "flights"], "result_count": ["0", "8", "23"]],
@@ -41,18 +40,21 @@ struct DemoEvents {
             "Sync_Failed": ["reason": ["timeout", "offline", "server_error"], "attempt": ["1", "2", "3"]],
         ]
 
-        let levels: [EventLevel] = [.info, .info, .info, .notice, .warning, .error]
+        let levels: [EventLevel] = [.info, .info, .info, .debug, .trace, .notice, .warning, .error, .critical]
 
-        for (index, session) in scenario.sessions.enumerated() {
+        for session in scenario.sessions {
             let span = max(1, session.end.timeIntervalSince(session.start))
 
             for _ in 0..<random.int(in: 1...3) {
-                let name = DemoEvents.names[random.int(in: 0...DemoEvents.names.count - 1)]
                 let date = session.start.addingTimeInterval(random.double(in: 0...span))
-                let level = name == "Sync_Failed" ? EventLevel.error : levels[index % levels.count]
+                let name =
+                    date.isDemoIncidentDay && random.int(in: 1...5) == 1
+                    ? "Sync_Failed" : Self.names[random.int(in: 0...(Self.names.count - 1))]
+                let level = name == "Sync_Failed" ? EventLevel.error : levels[random.int(in: 0...(levels.count - 1))]
 
                 var params: [String: String] = [:]
-                for (key, options) in paramPools[name] ?? [:] {
+                let pool = paramPools[name] ?? [:]
+                for (key, options) in pool.sorted(by: { $0.key < $1.key }) {
                     params[key] = options[random.int(in: 0...options.count - 1)]
                 }
 
@@ -72,11 +74,9 @@ struct DemoEvents {
 
                 record["params"] = try? encoder.encode(params)
                 records.append(record)
-                samples.append(DemoSample(name: name, source: .event, date: date))
             }
         }
 
         self.records = records
-        self.samples = samples
     }
 }

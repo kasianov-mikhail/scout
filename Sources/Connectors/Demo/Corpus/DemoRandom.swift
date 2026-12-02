@@ -23,24 +23,24 @@ struct DemoRandom: RandomNumberGenerator {
     }
 
     mutating func int(in range: ClosedRange<Int>) -> Int {
-        Int.random(in: range, using: &self)
+        let width = UInt64(range.upperBound - range.lowerBound + 1)
+        let threshold = (0 &- width) % width
+        var draw = next()
+        while draw < threshold {
+            draw = next()
+        }
+        return range.lowerBound + Int(draw % width)
     }
 
     mutating func double(in range: ClosedRange<Double>) -> Double {
-        Double.random(in: range, using: &self)
+        let fraction = Double(next() >> 11) * 0x1p-53
+        return range.lowerBound + fraction * (range.upperBound - range.lowerBound)
     }
 
     mutating func uuid() -> UUID {
-        let high = next()
-        let low = next()
-        var bytes: [UInt8] = []
-
-        withUnsafeBytes(of: high) {
-            bytes.append(contentsOf: $0)
-        }
-        withUnsafeBytes(of: low) {
-            bytes.append(contentsOf: $0)
-        }
+        let high = next().bigEndian
+        let low = next().bigEndian
+        let bytes = withUnsafeBytes(of: high, Array.init) + withUnsafeBytes(of: low, Array.init)
 
         return UUID(
             uuid: (

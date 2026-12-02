@@ -14,6 +14,6 @@ extension DemoDatabase: AudienceReader {
     }
 
     func retention(in range: Range<Date>) async throws -> [RetentionCohort] {
-        retentionCohorts.filter { range.contains($0.id) }
+        retention.cohorts(in: range)
     }
 }

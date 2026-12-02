@@ -20,12 +20,10 @@ struct DemoNavigation {
     ]
 
     let records: [Record]
-    let samples: [DemoSample]
 
     init(scenario: DemoScenario) {
-        var random = DemoRandom(seed: 0x5C2E_E45)
+        var random = scenario.random(stream: 0x5C2E_E45)
         var records: [Record] = []
-        var samples: [DemoSample] = []
 
         for session in scenario.sessions {
             let count = random.int(in: 1...5)
@@ -49,15 +47,6 @@ struct DemoNavigation {
                 record["device_id"] = session.device.id.uuidString
 
                 records.append(session.versioned(record))
-                samples.append(
-                    DemoSample(
-                        name: ScreenEntry.recordType,
-                        category: name,
-                        version: session.version.version,
-                        source: .lifecycle,
-                        date: start
-                    )
-                )
 
                 let next = DemoNavigation.transitions[name] ?? ["Home"]
                 previous = name
@@ -66,6 +55,5 @@ struct DemoNavigation {
         }
 
         self.records = records
-        self.samples = samples
     }
 }
