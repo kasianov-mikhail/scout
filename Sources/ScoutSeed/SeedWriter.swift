@@ -22,7 +22,9 @@ struct SeedWriter {
     let destination: any SeedDestination
     let journal: SeedJournal
     let pause: (TimeInterval) async throws -> Bool
+    var onThrottle: (TimeInterval, TimeInterval) -> Void = { _, _ in }
     var state: SeedState
+    private(set) var batchDelay: TimeInterval = 0
 
     func verifyPending(_ records: [Record], layer: Int) async throws {
         guard let slice = state.layers[layer].slice, let pending = slice.pending else {
@@ -54,6 +56,9 @@ struct SeedWriter {
 
         while slice.offset < records.count {
             guard !shouldStop() else { return false }
+            if retry, batchDelay > 0 {
+                guard try await pause(batchDelay), !shouldStop() else { return false }
+            }
             let type = records[slice.offset].recordType
             let count = records[slice.offset...].prefix(size).prefix { $0.recordType == type }.count
             let batch = Array(records[slice.offset..<(slice.offset + count)])
@@ -75,9 +80,13 @@ struct SeedWriter {
                 }
                 if let cloudFailure, cloudFailure.kind == .throttle, retry {
                     let delay = cloudFailure.retryAfter ?? 30
+                    batchDelay = min(30, max(1, batchDelay * 2))
+                    onThrottle(delay, batchDelay)
+
                     guard !shouldStop(), try await pause(delay) else {
                         return false
                     }
+
                     try await requireAbsent(batch, after: error)
                     retry = false
                     continue

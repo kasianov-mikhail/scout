@@ -34,7 +34,7 @@ import Testing
         #expect(destination.stored.count == 210)
     }
 
-    @Test func rateLimitRetriesOnceAfterHint() async throws {
+    @Test func rateLimitRetriesOnceAfterHintAndPacesTheNextBatch() async throws {
         let destination = Destination()
         destination.failure = SeedCloudFailure(kind: .throttle, retryAfter: 3, message: "rate limited")
         var delays: [TimeInterval] = []
@@ -44,9 +44,9 @@ import Testing
                 delays.append($0); return true
             })
 
-        _ = try await writer.writeSlice(makeRecords(count: 3), layer: 0, shouldStop: { false }, didWrite: { _ in })
-        #expect(delays == [3])
-        #expect(destination.sizes == [3, 3])
+        _ = try await writer.writeSlice(makeRecords(count: 203), layer: 0, shouldStop: { false }, didWrite: { _ in })
+        #expect(delays == [3, 1])
+        #expect(destination.sizes == [200, 200, 3])
         #expect(destination.lookups == 1)
     }
 

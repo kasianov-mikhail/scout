@@ -41,13 +41,16 @@ package enum SeedCommand {
                 .appendingPathComponent("ScoutSeed/\(CloudSeedDestination.containerID)/Development")
             let journal = try SeedJournal(directory: directory)
             let saved = try journal.load()
+
             guard saved != nil || !catchUpOnly else {
                 throw SeedError("Run the initial import before using --catch-up-only.")
             }
+
             let state = saved ?? initial
             guard state.scenario == DemoGenerator.version else {
                 throw SeedError("Checkpoint uses scenario \(state.scenario); this executable generates scenario \(DemoGenerator.version).")
             }
+
             try state.validate()
             let cloud = try await CloudSeedDestination()
             try journal.save(state)
@@ -62,16 +65,20 @@ package enum SeedCommand {
                 progress.message("Ctrl+C | Finishing the current CloudKit request.")
             }
             let catchUp = state.layers.map { $0.completed && $0.through < end ? $0.through : nil }
+
             var writer = SeedWriter(
                 destination: cloud, journal: journal,
                 pause: { delay in
-                    progress.message("CloudKit rate limit | Retrying in \(Int(ceil(delay))) s.")
                     let deadline = ContinuousClock.now + .seconds(max(0, delay))
                     while ContinuousClock.now < deadline, !interrupt.requested {
                         try await Task.sleep(for: min(.milliseconds(250), ContinuousClock.now.duration(to: deadline)))
                     }
                     return !interrupt.requested
-                }, state: state)
+                },
+                onThrottle: { retryDelay, batchDelay in
+                    progress.message("CloudKit rate limit | Checking the batch in \(Int(ceil(retryDelay))) s | Subsequent batches spaced by \(Int(batchDelay)) s.")
+                },
+                state: state)
 
             for (layer, progress) in state.layers.enumerated() {
                 if let slice = progress.slice, slice.pending != nil {
@@ -83,14 +90,24 @@ package enum SeedCommand {
                 }
             }
 
-            while !interrupt.requested, let layer = writer.state.next(until: end, catchUpOnly: catchUpOnly),
-                let slice = writer.state.layers[layer].slice
-            {
+            while !interrupt.requested, let layer = writer.state.next(until: end, catchUpOnly: catchUpOnly), let slice = writer.state.layers[layer].slice {
                 let records = slice.records(layer: layer + 1, startingAt: state.origin)
                 let catchUpFrom = catchUp.indices.contains(layer) ? catchUp[layer] : nil
-                progress.update(state: writer.state, layer: layer, target: max(state.initialEnd, end), catchUpFrom: catchUpFrom)
+
+                progress.update(
+                    state: writer.state,
+                    layer: layer,
+                    target: max(state.initialEnd, end),
+                    catchUpFrom: catchUpFrom
+                )
+
                 do {
-                    let finished = try await writer.writeSlice(records, layer: layer, shouldStop: { interrupt.requested }, didWrite: progress.wrote)
+                    let finished = try await writer.writeSlice(
+                        records,
+                        layer: layer,
+                        shouldStop: { interrupt.requested },
+                        didWrite: progress.wrote
+                    )
                     if !finished { break }
                 } catch {
                     progress.message("Stopped | \(CloudSeedDestination.containerID) | layer \(layer + 1) | \(slice.start.seedLabel) to \(slice.end.seedLabel)")
@@ -101,9 +118,7 @@ package enum SeedCommand {
                 }
             }
 
-            if let index = writer.state.layers.firstIndex(where: { $0.slice != nil }),
-                let slice = writer.state.layers[index].slice
-            {
+            if let index = writer.state.layers.firstIndex(where: { $0.slice != nil }), let slice = writer.state.layers[index].slice {
                 progress.message("Checkpoint saved | next: layer \(index + 1), \(slice.start.seedLabel), offset \(slice.offset)")
             } else if let last = writer.state.layers.last {
                 progress.message("Checkpoint saved | layer \(writer.state.layers.count) through \(last.through.seedLabel)")
@@ -117,13 +132,20 @@ package enum SeedCommand {
 #if os(macOS)
     extension SeedCommand {
         @MainActor fileprivate static func verifyEntitlements() throws {
-            guard let task = SecTaskCreateFromSelf(nil),
-                let containers = SecTaskCopyValueForEntitlement(task, "com.apple.developer.icloud-container-identifiers" as CFString, nil) as? [String],
-                containers.contains(CloudSeedDestination.containerID),
-                let environment = SecTaskCopyValueForEntitlement(task, "com.apple.developer.icloud-container-environment" as CFString, nil) as? String,
+            let error = SeedError("Build the app with scripts/build-scout-seed.sh using a development provisioning profile for \(CloudSeedDestination.containerID), then run its scout-seed executable.")
+
+            guard let task = SecTaskCreateFromSelf(nil) else {
+                throw error
+            }
+            guard let containers = SecTaskCopyValueForEntitlement(task, "com.apple.developer.icloud-container-identifiers" as CFString, nil) as? [String],
+                containers.contains(CloudSeedDestination.containerID)
+            else {
+                throw error
+            }
+            guard let environment = SecTaskCopyValueForEntitlement(task, "com.apple.developer.icloud-container-environment" as CFString, nil) as? String,
                 environment == "Development"
             else {
-                throw SeedError("Build the app with scripts/build-scout-seed.sh using a development provisioning profile for \(CloudSeedDestination.containerID), then run its scout-seed executable.")
+                throw error
             }
         }
     }
