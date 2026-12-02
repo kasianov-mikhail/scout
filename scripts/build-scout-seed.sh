@@ -37,7 +37,8 @@ profile_allows() {
 
 if ! profile_allows com.apple.developer.icloud-container-identifiers "$container" ||
    ! profile_allows com.apple.developer.icloud-container-environment Development ||
-   ! profile_allows com.apple.developer.icloud-services CloudKit; then
+   { ! profile_allows com.apple.developer.icloud-services CloudKit &&
+     ! profile_allows com.apple.developer.icloud-services '*'; }; then
     printf 'The profile must permit CloudKit Development for %s.\n' "$container" >&2
     exit 1
 fi
