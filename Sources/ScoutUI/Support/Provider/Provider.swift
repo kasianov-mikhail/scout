@@ -8,6 +8,10 @@
 import Scout
 import SwiftUI
 
+#if DEBUG
+    import DemoConnector
+#endif
+
 typealias ProviderResult<T> = Result<T, Error>
 
 @MainActor
@@ -51,9 +55,15 @@ extension Provider {
     }
 
     private func fetchKeepingResult(in database: DatabaseReader) async -> Error? {
-        if ProcessInfo.processInfo.isPreview {
-            return nil
-        }
+        #if DEBUG
+            if ProcessInfo.processInfo.isPreview && !isDemoDatabase(database) {
+                return nil
+            }
+        #else
+            if ProcessInfo.processInfo.isPreview {
+                return nil
+            }
+        #endif
         do {
             let output = try await fetch(in: database)
             try Task.checkCancellation()

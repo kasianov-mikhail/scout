@@ -14,9 +14,9 @@ import Testing
 
 @Suite struct DemoDatabaseTests {
     static let now = Date()
-    static let corpus = DemoCorpus.Corpus(now: now)
+    static let database = DemoDatabase(now: now)
 
-    let database = DemoDatabase(corpus: DemoDatabaseTests.corpus)
+    let database = DemoDatabaseTests.database
     let range = DemoDatabaseTests.now.trailingYear
 
     private func records(_ type: any RecordDecodable.Type) async throws -> [Record] {
@@ -241,7 +241,7 @@ import Testing
     }
 
     @Test func retentionMaturityFollowsCorpusNow() async throws {
-        let pinned = DemoDatabase(corpus: DemoCorpus.Corpus(now: Date().addingTimeInterval(-200 * 86400)))
+        let pinned = DemoDatabase(now: Date().addingTimeInterval(-200 * 86400))
         let cohorts = try await pinned.retention(in: range)
 
         #expect(!cohorts.isEmpty)

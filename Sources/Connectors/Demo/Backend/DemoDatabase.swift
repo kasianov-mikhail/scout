@@ -8,17 +8,30 @@
 import Foundation
 import Scout
 
+#if DEBUG
+    package func isDemoDatabase(_ database: DatabaseReader) -> Bool {
+        database is DemoDatabase
+    }
+#endif
+
 struct DemoDatabase: DatabaseWriter, Sendable {
     let records: [Record]
     let samples: [DemoSample]
     let activityPoints: [ActivityPoint]
     let retention: DemoRetention
 
-    init(corpus: DemoCorpus.Corpus) {
-        records = corpus.records
-        samples = corpus.samples
-        activityPoints = corpus.activity
-        retention = corpus.retention
+    init(now: Date, startingAt: Date? = nil) {
+        let origin = min(startingAt ?? now.addingYear(-1), now).startOfDay
+        let range = origin..<now
+        let records = generateDemoRecords(in: range, layer: 1, startingAt: origin)
+        self.init(records: records, in: range, now: now)
+    }
+
+    init(records: [Record], in range: Range<Date>, now: Date) {
+        self.records = records
+        self.samples = records.compactMap(DemoSample.init(record:))
+        self.activityPoints = DemoActivity(records: records, in: range).points
+        self.retention = DemoRetention(records: records, now: now)
     }
 
     func write(record: Record) async throws {}

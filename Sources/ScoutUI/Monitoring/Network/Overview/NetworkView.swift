@@ -109,11 +109,14 @@ struct NetworkView: View {
     }
 }
 
-#Preview("Network") {
-    NavigationStack {
-        NetworkView(.success(.sample(range: .today)))
+#if DEBUG
+    @available(iOS 18.0, macOS 15.0, *)
+    #Preview("Network", traits: .modifier(DemoPreviewModifier())) {
+        NavigationStack {
+            NetworkView(range: .week)
+        }
     }
-}
+#endif
 
 #Preview("Loading") {
     NavigationStack {

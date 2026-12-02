@@ -85,6 +85,7 @@ let package = Package(
             name: "ScoutUI",
             dependencies: [
                 "Scout",
+                "DemoConnector",
                 "SymbolTable",
                 .product(name: "Logging", package: "swift-log"),
             ],
