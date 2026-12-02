@@ -17,21 +17,21 @@ import Testing
     @Test func stopsAfterConfirmedBatchAndResumesWithoutRepeatingIt() async throws {
         let destination = Destination()
         let journal = try makeJournal()
-        let records = makeRecords(count: 110)
+        let records = makeRecords(count: 210)
         var writer = makeWriter(destination, journal: journal)
         var stop = false
 
         let completed = try await writer.writeSlice(records, layer: 0, shouldStop: { stop }, didWrite: { _ in stop = true })
         #expect(!completed)
         let saved = try #require(try journal.load())
-        #expect(saved.layers[0].slice?.offset == 100)
+        #expect(saved.layers[0].slice?.offset == 200)
         #expect(saved.layers[0].slice?.pending == nil)
 
         writer.state = saved
         let resumed = try await writer.writeSlice(records, layer: 0, shouldStop: { false }, didWrite: { _ in })
         #expect(resumed)
-        #expect(destination.sizes == [100, 10])
-        #expect(destination.stored.count == 110)
+        #expect(destination.sizes == [200, 10])
+        #expect(destination.stored.count == 210)
     }
 
     @Test func rateLimitRetriesOnceAfterHint() async throws {

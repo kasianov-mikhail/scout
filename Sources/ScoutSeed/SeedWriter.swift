@@ -15,6 +15,8 @@ protocol SeedDestination {
     func containsAny(_ records: [Record]) async throws -> Bool
 }
 
+private let batchSize = 200
+
 @MainActor
 struct SeedWriter {
     let destination: any SeedDestination
@@ -39,7 +41,7 @@ struct SeedWriter {
         guard var slice = state.layers[layer].slice, slice.offset >= 0, slice.offset <= records.count else {
             throw SeedError("The checkpoint does not match the generated slice.")
         }
-        var size = 100
+        var size = batchSize
         var retry = true
 
         if let pending = slice.pending {
@@ -88,7 +90,7 @@ struct SeedWriter {
             state.layers[layer].slice = slice
             try journal.save(state)
             didWrite(count)
-            size = 100
+            size = batchSize
             retry = true
         }
 
