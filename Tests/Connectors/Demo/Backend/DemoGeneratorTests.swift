@@ -20,10 +20,10 @@ import Testing
     @Test func partitionsAndLayers() throws {
         let end = origin.addingDay(9)
         let split = origin.addingDay(5).addingTimeInterval(13 * 3600 + 310)
-        let whole = DemoGenerator.records(in: origin..<end, layer: 1, startingAt: origin)
-        let before = DemoGenerator.records(in: origin..<split, layer: 1, startingAt: origin)
-        let after = DemoGenerator.records(in: split..<end, layer: 1, startingAt: origin)
-        let next = DemoGenerator.records(in: origin..<end, layer: 2, startingAt: origin)
+        let whole = generateDemoRecords(in: origin..<end, layer: 1, startingAt: origin)
+        let before = generateDemoRecords(in: origin..<split, layer: 1, startingAt: origin)
+        let after = generateDemoRecords(in: split..<end, layer: 1, startingAt: origin)
+        let next = generateDemoRecords(in: origin..<end, layer: 2, startingAt: origin)
 
         let ids = Set(whole.map(\.recordID))
         #expect(ids.count == whole.count)
@@ -45,7 +45,7 @@ import Testing
 
     @Test func yearlyEventChartUsesAggregates() async throws {
         let range = origin..<origin.addingYear()
-        let events = DemoGenerator.records(in: range, layer: 1, startingAt: origin)
+        let events = generateDemoRecords(in: range, layer: 1, startingAt: origin)
             .filter { $0.recordType == EventEntry.recordType }
         let cloud = InMemoryDatabase()
         let native = try await makeNative(cloud: cloud, records: events)
@@ -63,13 +63,8 @@ import Testing
     @Test func nativeAcceptsAndAggregatesTheSameRecords() async throws {
         let now = Date()
         let range = now.startOfDay.addingDay(-38)..<now.startOfDay
-        let records = DemoGenerator.records(in: range, layer: 1, startingAt: range.lowerBound)
-        let activity = DemoActivity(records: records, in: range)
-        let offline = DemoDatabase(
-            corpus: .init(
-                records: records, samples: records.compactMap(DemoSample.init(record:)),
-                activity: activity.points, retention: DemoRetention(records: records, now: now)
-            ))
+        let records = generateDemoRecords(in: range, layer: 1, startingAt: range.lowerBound)
+        let offline = DemoDatabase(records: records, in: range, now: now)
         let cloud = InMemoryDatabase()
         let native = try await makeNative(cloud: cloud, records: records)
 
@@ -94,7 +89,7 @@ import Testing
         #expect(nativeRetention.map(\.retention) == offlineRetention.map(\.retention))
 
         let baseline = try await measureDevices(in: range, native: native, cloud: cloud)
-        let added = DemoGenerator.records(in: range, layer: 2, startingAt: range.lowerBound).filter {
+        let added = generateDemoRecords(in: range, layer: 2, startingAt: range.lowerBound).filter {
             [Device.recordType, Session.recordType, Crash.recordType].contains($0.recordType)
         }
         try await native.write(records: added)

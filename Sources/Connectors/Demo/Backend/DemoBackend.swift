@@ -17,14 +17,17 @@ extension Backend {
     /// can drive `scoutHome(isPresented:backends:)` for previews, screenshots,
     /// and App Store demos.
     ///
-    /// - Parameter now: The reference moment to generate the corpus relative to. Passing `nil` reuses the
-    ///   shared corpus built for the current date, so repeated calls don't rebuild it.
+    /// - Parameter now: The end of the demo history. Passing `nil` uses the current date.
     /// - Returns: A `Backend` whose database is a seeded ``DemoDatabase``.
     ///
     public static func demo(now: Date? = nil) -> Backend {
+        demo(now: now ?? Date(), startingAt: nil)
+    }
+
+    package static func demo(now: Date, startingAt: Date?) -> Backend {
         Backend(
             id: "scout.demo",
-            database: DemoDatabase(corpus: now.map(DemoCorpus.Corpus.init(now:)) ?? DemoCorpus.shared),
+            database: DemoDatabase(now: now, startingAt: startingAt),
             displayName: "Demo",
             engine: .local,
             checkAccess: {}

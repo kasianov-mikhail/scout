@@ -15,7 +15,7 @@ private let demoReleaseDays = 56
 extension Date {
     func demoSeed(layer: Int, stream: UInt64) -> UInt64 {
         let dayNumber = Int64(timeIntervalSince1970 / .day)
-        let key = "\(DemoGenerator.version):\(dayNumber):\(layer):\(stream)"
+        let key = "\(demoScenarioVersion):\(dayNumber):\(layer):\(stream)"
         return SHA256.hash(data: Data(key.utf8)).prefix(8).reduce(0) { ($0 << 8) | UInt64($1) }
     }
 

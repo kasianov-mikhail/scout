@@ -128,14 +128,21 @@ struct HomeOverview: View {
     }
 }
 
-#Preview("Home") {
-    NavigationStack {
-        HomeOverview(snapshot: .sample, path: .constant(NavigationPath()))
-            .navigationTitle(en: "Home")
-            .inlineNavigationTitle(divider: nil)
+#if DEBUG
+    @available(iOS 18.0, macOS 15.0, *)
+    #Preview("Home", traits: .modifier(DemoPreviewModifier())) {
+        @Previewable @State var path = NavigationPath()
+        @Previewable @StateObject var tint = Tint()
+
+        NavigationStack(path: $path) {
+            HomeOverview(path: $path)
+                .navigationTitle(en: "Home")
+                .inlineNavigationTitle(divider: nil)
+        }
+        .environmentObject(tint)
+        .tint(tint.value)
     }
-    .environmentObject(Tint())
-}
+#endif
 
 #Preview("Empty") {
     NavigationStack {

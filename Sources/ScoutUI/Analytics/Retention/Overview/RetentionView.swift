@@ -80,11 +80,16 @@ struct RetentionView: View {
     }
 }
 
-#Preview("Retention") {
-    NavigationStack {
-        RetentionView(provider: .init(.success(.samples)))
+#if DEBUG
+    @available(iOS 18.0, macOS 15.0, *)
+    #Preview("Retention", traits: .modifier(DemoPreviewModifier())) {
+        @Previewable @StateObject var provider = RetentionProvider()
+
+        NavigationStack {
+            RetentionView(provider: provider)
+        }
     }
-}
+#endif
 
 #Preview("Loading") {
     NavigationStack {

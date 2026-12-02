@@ -14,7 +14,7 @@ import Testing
 
 @MainActor
 @Suite struct DemoScreensTests {
-    let database = DemoDatabase(corpus: DemoDatabaseTests.corpus)
+    let database = DemoDatabaseTests.database
 
     @Test func releaseHealthLightsUp() async throws {
         let health = try await ReleaseHealthProvider().fetch(in: database)
