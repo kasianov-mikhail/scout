@@ -20,10 +20,12 @@ extension Date {
     }
 
     var isDemoIncidentDay: Bool {
+        (8...10).contains(demoReleaseOffset)
+    }
+
+    private var demoReleaseOffset: Int {
         let day = Int(startOfDay.timeIntervalSince(demoEpoch) / .day)
-        let days = demoReleaseDays
-        let offset = (day % days + days) % days
-        return (8...10).contains(offset)
+        return (day % demoReleaseDays + demoReleaseDays) % demoReleaseDays
     }
 
     var demoDayNumber: Int {
@@ -31,10 +33,11 @@ extension Date {
     }
 
     var isDemoCrashDay: Bool {
-        let dayNumber = demoDayNumber
-        let isScheduledCrashDay = dayNumber.isMultiple(of: 19)
-        let isIncidentCrashDay = isDemoIncidentDay && dayNumber.isMultiple(of: 3)
-        return isScheduledCrashDay || isIncidentCrashDay
+        // Start in the incident window after the release has had time to gain installs.
+        switch demoReleaseOffset {
+        case 9, 28, 47: true
+        default: false
+        }
     }
 
     var demoAppVersion: DemoScenario.AppVersion {
