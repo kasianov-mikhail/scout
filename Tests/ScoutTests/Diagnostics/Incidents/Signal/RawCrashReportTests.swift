@@ -27,7 +27,7 @@ struct RawCrashReportTests {
     }
 
     func writeRawReport(to url: URL, signal: Int32 = SIGSEGV, addresses: [UInt64] = [0x1000, 0x2000], images: [LoadedImage] = []) throws {
-        let trailer = RawCrashFormat.trailer(identity: identity, appVersion: "1.2.3", images: images)
+        let trailer = identity.trailer(appVersion: "1.2.3", images: images)
 
         FileManager.default.createFile(atPath: url.path, contents: nil)
         let fd = open(url.path, O_WRONLY)

@@ -129,3 +129,24 @@ extension IncidentGroup: Comparable {
         return lhs.name < rhs.name
     }
 }
+
+extension IncidentGroup {
+    func firstAppVersion(in breakdown: IncidentBreakdown?) -> String? {
+        guard hasAllRecords else {
+            return nil
+        }
+        guard let firstDate = firstDate else {
+            return nil
+        }
+        guard let earliest = records.min(by: { ($0.date ?? .distantPast) < ($1.date ?? .distantPast) }) else {
+            return nil
+        }
+        guard let date = earliest.date, date < firstDate.addingTimeInterval(.hour) else {
+            return nil
+        }
+        guard let sessionID = earliest.sessionID else {
+            return nil
+        }
+        return breakdown?.appVersionsBySession[sessionID]
+    }
+}

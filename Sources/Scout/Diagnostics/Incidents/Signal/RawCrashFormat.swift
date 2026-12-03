@@ -15,31 +15,6 @@ enum RawCrashFormat {
     static let pathExtension = "rawcrash"
     static let missingUUID = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
 
-    static func trailer(identity: Identity, appVersion: String?, images: [LoadedImage]) -> [UInt8] {
-        var bytes: [UInt8] = []
-
-        append(identity.install.uuid, to: &bytes)
-        append(identity.launch.uuid, to: &bytes)
-        append(identity.device.uuid, to: &bytes)
-
-        let version = Array((appVersion ?? "").utf8)
-        append(UInt32(version.count), to: &bytes)
-        bytes += version
-
-        append(UInt32(images.count), to: &bytes)
-        for image in images {
-            append(image.base, to: &bytes)
-            append(image.size, to: &bytes)
-            append((image.uuid ?? missingUUID).uuid, to: &bytes)
-
-            let name = Array(image.name.utf8)
-            append(UInt32(name.count), to: &bytes)
-            bytes += name
-        }
-
-        return bytes
-    }
-
     static func writeFromSignalHandler(fd: Int32, signal: Int32, time: Int64, session: uuid_t, frames: UnsafeBufferPointer<UInt64>, trailer: UnsafeRawBufferPointer) {
         writeValue(magic, to: fd)
         writeValue(version, to: fd)
@@ -51,11 +26,38 @@ enum RawCrashFormat {
         _ = Darwin.write(fd, trailer.baseAddress, trailer.count)
     }
 
-    private static func append<T>(_ value: T, to bytes: inout [UInt8]) {
-        withUnsafeBytes(of: value) { bytes += $0 }
-    }
-
     private static func writeValue<T>(_ value: T, to fd: Int32) {
         withUnsafeBytes(of: value) { _ = Darwin.write(fd, $0.baseAddress, $0.count) }
+    }
+}
+
+extension Identity {
+    func trailer(appVersion: String?, images: [LoadedImage]) -> [UInt8] {
+        var bytes: [UInt8] = []
+
+        append(install.uuid, to: &bytes)
+        append(launch.uuid, to: &bytes)
+        append(device.uuid, to: &bytes)
+
+        let version = Array((appVersion ?? "").utf8)
+        append(UInt32(version.count), to: &bytes)
+        bytes += version
+
+        append(UInt32(images.count), to: &bytes)
+        for image in images {
+            append(image.base, to: &bytes)
+            append(image.size, to: &bytes)
+            append((image.uuid ?? RawCrashFormat.missingUUID).uuid, to: &bytes)
+
+            let name = Array(image.name.utf8)
+            append(UInt32(name.count), to: &bytes)
+            bytes += name
+        }
+
+        return bytes
+    }
+
+    private func append<T>(_ value: T, to bytes: inout [UInt8]) {
+        withUnsafeBytes(of: value) { bytes += $0 }
     }
 }
