@@ -48,8 +48,7 @@ private func prepareRawReport(identity: Identity) {
     let fileName = "\(UUID().uuidString).\(RawCrashFormat.pathExtension)"
     reportPath = strdup(directory.appendingPathComponent(fileName).path)
 
-    let trailer = RawCrashFormat.trailer(
-        identity: identity,
+    let trailer = identity.trailer(
         appVersion: Bundle.main.marketingVersion,
         images: LoadedImage.loaded()
     )
