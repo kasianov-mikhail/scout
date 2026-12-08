@@ -1,7 +1,10 @@
 // swift-tools-version: 6.2
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
+import Foundation
 import PackageDescription
+
+let scoutDBSeedPath = ProcessInfo.processInfo.environment["SCOUT_DB_SEED_PATH"]
 
 let package = Package(
     name: "Scout",
@@ -35,10 +38,12 @@ let package = Package(
             targets: ["ScoutSymbols"]
         ),
     ],
+    traits: [.trait(name: "AggregateSeeding")],
     dependencies: [
         .package(url: "https://github.com/apple/swift-log.git", from: "1.11.0"),
         .package(url: "https://github.com/apple/swift-metrics.git", from: "2.4.0"),
-        .package(url: "https://github.com/kasianov-mikhail/scout-db.git", from: "0.5.1"),
+        scoutDBSeedPath.map { .package(name: "scout-db", path: $0) }
+            ?? .package(url: "https://github.com/kasianov-mikhail/scout-db.git", from: "0.5.1"),
     ],
     targets: [
         .target(
@@ -70,8 +75,10 @@ let package = Package(
                 "Scout",
                 "ConnectorSupport",
                 .product(name: "ScoutDB", package: "scout-db"),
+                .target(name: "DemoConnector", condition: scoutDBSeedPath == nil ? .when(traits: ["AggregateSeeding"]) : nil),
             ],
-            path: "Sources/Connectors/Native"
+            path: "Sources/Connectors/Native",
+            swiftSettings: [.define("SCOUT_AGGREGATE_SEED", scoutDBSeedPath == nil ? .when(traits: ["AggregateSeeding"]) : nil)]
         ),
         .target(
             name: "HostedConnector",
