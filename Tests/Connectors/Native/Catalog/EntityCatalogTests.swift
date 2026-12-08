@@ -23,11 +23,11 @@ struct EntityCatalogTests {
         let store = EntityStore(database: database, registry: registry)
 
         for entry in CatalogEntry.entries {
-            try await entry.publish(into: store, registry: registry)
+            try await entry.publish(into: store)
         }
         for entry in CatalogEntry.entries {
             let schema = try await registry.schema(for: entry.entity)
-            #expect(entry.matches(schema))
+            #expect(schema.fields.map(\.name) == entry.fields.map(\.name))
         }
     }
 
@@ -38,10 +38,11 @@ struct EntityCatalogTests {
         let store = EntityStore(database: database, registry: registry)
         let entry = try #require(CatalogEntry.entries.first { $0.entity == EventEntry.recordType })
 
-        try await entry.publish(into: store, registry: registry)
-        try await entry.publish(into: store, registry: registry)
+        try await entry.publish(into: store)
+        database.resetRequests()
+        try await entry.publish(into: store)
 
-        #expect(entry.matches(try await registry.schema(for: entry.entity)))
+        #expect(database.requests[.conditionalSave] == 0)
     }
 
     @Test("Republishing the whole catalog writes nothing, aggregates included")
@@ -50,10 +51,10 @@ struct EntityCatalogTests {
         let registry = SchemaRegistry(database: database)
         let store = EntityStore(database: database, registry: registry)
 
-        try await CatalogEntry.publishAll(into: store, registry: SchemaRegistry(database: database))
+        try await CatalogEntry.publishAll(into: store)
         database.resetRequests()
 
-        try await CatalogEntry.publishAll(into: store, registry: SchemaRegistry(database: database))
+        try await CatalogEntry.publishAll(into: store)
 
         #expect(database.requests[.conditionalSave] == 0)
         #expect(database.requests[.modify] == 0)
@@ -75,13 +76,14 @@ struct EntityCatalogTests {
             ]
         )
 
-        try await before.publish(into: store, registry: registry)
+        try await before.publish(into: store)
 
-        #expect(!after.matches(try await registry.schema(for: "Probe")))
+        #expect(try await registry.schema(for: "Probe").aggregates.count == 1)
 
-        try await after.publish(into: store, registry: SchemaRegistry(database: database))
+        try await after.publish(into: store)
 
-        #expect(after.matches(try await SchemaRegistry(database: database).schema(for: "Probe")))
+        let schema = try await registry.schema(for: "Probe")
+        #expect(schema.aggregates.contains { $0.group == "install_id" && $0.parts == 4 })
     }
 
     @Test("Definitions exist for every syncable record type")

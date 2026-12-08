@@ -333,7 +333,7 @@ struct SchemaBootstrapTests {
     // Built the way Backend.cloudKit builds it — the catalog is published
     // before the store is handed to a read or a write.
     private var database: NativeDatabase {
-        let registration = Task { try await CatalogEntry.publishAll(into: store, registry: registry) }
+        let registration = Task { try await CatalogEntry.publishAll(into: store) }
 
         return NativeDatabase {
             try await registration.value
@@ -374,8 +374,8 @@ struct SchemaBootstrapTests {
             .field("device_id", .string)
             .count(by: "device_id", at: "start_date", parts: CatalogEntry.devicePageParts)
             .create()
-        try await CatalogEntry.crash.publish(into: store, registry: registry)
-        try await CatalogEntry.device.publish(into: store, registry: registry)
+        try await CatalogEntry.crash.publish(into: store)
+        try await CatalogEntry.device.publish(into: store)
 
         let date = TestDate.reference.addingTimeInterval(.hour)
         try await store.write(

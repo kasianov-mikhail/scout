@@ -19,7 +19,7 @@ extension NativeDatabase {
         let registry = SchemaRegistry(database: cloud)
         let store = EntityStore(database: cloud, registry: registry)
 
-        let registration = Task { try await CatalogEntry.publishAll(into: store, registry: registry) }
+        let registration = Task { try await CatalogEntry.publishAll(into: store) }
 
         return NativeDatabase {
             try await registration.value

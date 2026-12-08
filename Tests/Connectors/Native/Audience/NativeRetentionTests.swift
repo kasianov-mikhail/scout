@@ -132,7 +132,7 @@ struct NativeRetentionTests {
         let cloud = ScoutDBTesting.InMemoryDatabase()
         let registry = SchemaRegistry(database: cloud)
         let store = EntityStore(database: cloud, registry: registry)
-        try await CatalogEntry.publishAll(into: store, registry: registry)
+        try await CatalogEntry.publishAll(into: store)
 
         let database = NativeDatabase { .init(store: store, registry: registry) }
         for index in 0..<installs {

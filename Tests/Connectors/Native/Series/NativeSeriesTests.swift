@@ -338,7 +338,7 @@ struct NativeSeriesTests {
         let probe = ConcurrencyProbe(cloud)
         let registry = SchemaRegistry(database: probe)
         let store = EntityStore(database: probe, registry: registry)
-        let registration = Task { try await CatalogEntry.publishAll(into: store, registry: registry) }
+        let registration = Task { try await CatalogEntry.publishAll(into: store) }
 
         return NativeDatabase {
             try await registration.value

@@ -40,7 +40,7 @@ private struct AudienceStore {
         let writer = EntityStore(database: cloud, registry: registry)
 
         for entry in CatalogEntry.entries {
-            try await (legacy ? entry.legacy : entry).publish(into: writer, registry: registry)
+            try await (legacy ? entry.legacy : entry).publish(into: writer)
         }
 
         try await NativeDatabase { .init(store: writer, registry: registry) }.write(records: makeAudienceRecords())
@@ -53,7 +53,7 @@ private struct AudienceStore {
 
         let published = SchemaRegistry(database: cloud)
         let reader = EntityStore(database: cloud, registry: published)
-        try await CatalogEntry.publishAll(into: reader, registry: published)
+        try await CatalogEntry.publishAll(into: reader)
 
         store = reader
         database = NativeDatabase { .init(store: reader, registry: published) }

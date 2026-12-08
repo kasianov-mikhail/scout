@@ -103,7 +103,7 @@ import Testing
     private func makeNative(cloud: InMemoryDatabase, records: [Record]) async throws -> NativeDatabase {
         let registry = SchemaRegistry(database: cloud)
         let store = EntityStore(database: cloud, registry: registry)
-        try await CatalogEntry.publishAll(into: store, registry: registry)
+        try await CatalogEntry.publishAll(into: store)
         let database = NativeDatabase { .init(store: store, registry: registry) }
         try await database.write(records: records)
         return database

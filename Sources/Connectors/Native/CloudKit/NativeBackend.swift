@@ -42,7 +42,7 @@ extension Backend {
             do {
                 return try await stores.value(id: id) {
                     try await container.accountStatus().verify()
-                    try await CatalogEntry.publishAll(into: store, registry: registry)
+                    try await CatalogEntry.publishAll(into: store)
                     return storage
                 }
             } catch is Backend.AccountError {

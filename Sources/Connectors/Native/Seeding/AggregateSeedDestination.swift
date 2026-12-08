@@ -43,7 +43,7 @@
                 }
             }
 
-            try await CatalogEntry.publishAll(into: store, registry: registry)
+            try await CatalogEntry.publishAll(into: store)
         }
 
         public func writeControls(_ input: AggregateSeedInput) async throws {

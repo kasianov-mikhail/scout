@@ -175,7 +175,7 @@ private func makeDatabase(cloud: ScoutDBTesting.InMemoryDatabase, records: [Reco
     let registry = SchemaRegistry(database: cloud)
     let store = EntityStore(database: cloud, registry: registry)
 
-    try await CatalogEntry.publishAll(into: store, registry: registry)
+    try await CatalogEntry.publishAll(into: store)
 
     let database = NativeDatabase { .init(store: store, registry: registry) }
     try await database.write(records: records)
