@@ -16,7 +16,7 @@ extension RecordReader {
 
         let records = try await readAll(
             type: SymbolsFileRecord.self,
-            field: "uuid",
+            field: SymbolsFileRecord.idField,
             values: Array(images.keys),
             fields: SymbolsFileRecord.desiredKeys
         )
@@ -26,7 +26,7 @@ extension RecordReader {
                 continue
             }
             do {
-                tables[image] = try SymbolTable(data: SymbolsFileRecord(record: record).file)
+                tables[image] = try SymbolTable(data: SymbolsFileRecord(record: record).data)
             } catch {
                 print("Failed to decode symbol table \(record.recordID): \(error)")
             }
@@ -34,30 +34,4 @@ extension RecordReader {
 
         return tables
     }
-}
-
-private struct SymbolsFileRecord: RecordDecodable {
-    static let recordType = BundledSymbols.fileType
-    static let desiredKeys = ["file"]
-
-    let id: String
-    let file: Data
-
-    init(record: Record) throws {
-        guard let file: Data = record["file"] else {
-            throw IncompleteSymbolsFileError(recordID: record.recordID)
-        }
-        self.id = record.recordID
-        self.file = file
-    }
-
-    var record: Record {
-        var record = Record(recordType: Self.recordType, recordID: id)
-        record["file"] = file
-        return record
-    }
-}
-
-private struct IncompleteSymbolsFileError: Error {
-    let recordID: String
 }

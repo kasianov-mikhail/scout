@@ -10,7 +10,7 @@ import SymbolTable
 
 package struct BundledSymbols: Sendable {
     package static let indexType = "Symbols"
-    package static let fileType = "SymbolsFile"
+    package static let fileType = SymbolsFileRecord.recordType
 
     static let main = BundledSymbols(bundle: .main, executable: LoadedImage.loaded().first?.uuid)
 
@@ -42,13 +42,7 @@ package struct BundledSymbols: Sendable {
     }
 
     var file: Record {
-        let id = UUID(symbolsFile: uuid)
-        var record = Record(recordType: Self.fileType, recordID: id.uuidString)
-        record["uuid"] = id.uuidString
-        record["image_uuid"] = uuid.uuidString
-        record["file"] = data
-        record["date"] = Date()
-        return record
+        SymbolsFileRecord(image: uuid, data: data, date: Date()).record
     }
 }
 

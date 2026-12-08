@@ -116,11 +116,11 @@ extension CatalogEntry {
     )
 
     static let symbolsFile = CatalogEntry(
-        entity: BundledSymbols.fileType,
+        entity: SymbolsFileRecord.recordType,
         fields: [
-            .init(name: "image_uuid", type: .string),
-            .init(name: "file", type: .asset),
-            .init(name: "date", type: .timestamp),
+            .init(name: SymbolsFileRecord.imageField, type: .string),
+            .init(name: SymbolsFileRecord.dataField, type: .asset),
+            .init(name: SymbolsFileRecord.dateField, type: .timestamp),
         ]
     )
 }
