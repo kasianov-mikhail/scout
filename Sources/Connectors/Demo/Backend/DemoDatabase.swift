@@ -18,10 +18,10 @@ struct DemoDatabase: DatabaseWriter, Sendable {
     let activityPoints: [ActivityPoint]
     let retention: DemoRetention
 
-    init(now: Date, startingAt: Date? = nil) {
+    init(now: Date, startingAt: Date? = nil, story: DemoStory? = nil) {
         let origin = min(startingAt ?? now.addingYear(-1), now).startOfDay
         let range = origin..<now
-        let records = generateDemoRecords(in: range, layer: 1, startingAt: origin)
+        let records = generateDemoRecords(in: range, layer: 1, startingAt: origin, story: story)
         self.init(records: records, in: range, now: now)
     }
 
