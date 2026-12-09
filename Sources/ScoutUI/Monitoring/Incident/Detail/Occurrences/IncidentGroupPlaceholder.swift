@@ -16,13 +16,14 @@ struct IncidentGroupPlaceholder: View {
         LazyVStack(alignment: .leading, spacing: 0) {
             message
 
-            SectionGap()
+            Separator()
+                .padding(.horizontal, .gutter)
 
             cards
 
             Section(title: "Affected") {
                 ForEach(Array(IncidentAffected.titles.enumerated()), id: \.offset) { item in
-                    affectedRow(title: item.element, delay: 0.16 + Double(item.offset) * 0.08)
+                    incidentGroupAffectedRow(title: item.element, delay: 0.16 + Double(item.offset) * 0.08)
                         .overlay(alignment: .bottom) {
                             if item.offset < IncidentAffected.titles.count - 1 {
                                 Separator()
@@ -37,11 +38,9 @@ struct IncidentGroupPlaceholder: View {
 
             Section(title: "Occurrences") {
                 ForEach(0..<4, id: \.self) { index in
-                    occurrenceRow(index: index)
+                    incidentGroupOccurrenceRow(index: index)
                         .overlay(alignment: .bottom) {
-                            if index < 3 {
-                                Separator()
-                            }
+                            Separator()
                         }
                 }
             }
@@ -68,6 +67,44 @@ struct IncidentGroupPlaceholder: View {
         .padding(.horizontal, .gutter)
         .padding(.bottom, .space16)
     }
+}
+
+private func incidentGroupAffectedRow(title: String, delay: Double) -> some View {
+    VStack(alignment: .leading, spacing: .space8) {
+        HStack {
+            Text(verbatim: title)
+                .font(.scoutRow)
+
+            Spacer()
+
+            SkeletonBar(width: 28, height: 11, delay: delay)
+        }
+
+        SkeletonBar(height: 8, delay: delay, cornerRadius: .radiusBadge, fill: .surfaceGrey)
+
+        HStack(spacing: .space12) {
+            SkeletonBar(width: 74, height: 9, delay: delay)
+                .matchingLineHeight(.scoutFootnote)
+            SkeletonBar(width: 46, height: 9, delay: delay)
+            SkeletonBar(width: 46, height: 9, delay: delay)
+        }
+    }
+    .padding(.vertical, .space16)
+}
+
+private func incidentGroupOccurrenceRow(index: Int) -> some View {
+    let delay = 0.88 + Double(index) * 0.08
+
+    let valueWidths: [CGFloat] = [127, 103, 127, 89]
+
+    return HStack {
+        SkeletonBar(width: index < 2 ? 85 : 119, height: 11, delay: delay)
+
+        Spacer()
+
+        SkeletonBar(width: valueWidths[index], height: 9, delay: delay)
+    }
+    .frame(height: .rowRegular)
 }
 
 #Preview("Crash group loading") {

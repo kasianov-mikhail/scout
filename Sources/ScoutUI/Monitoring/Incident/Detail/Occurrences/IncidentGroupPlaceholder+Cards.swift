@@ -35,7 +35,7 @@ extension IncidentGroupPlaceholder {
             }
             .frame(height: 28)
 
-            SkeletonBar(height: 52, delay: 0.08, cornerRadius: .radiusBadge)
+            SkeletonBar(height: 52, delay: 0.08, cornerRadius: .radiusBadge, fill: .surfaceGrey)
                 .padding(.top, .space4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

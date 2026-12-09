@@ -20,50 +20,16 @@ extension IncidentGroupPlaceholder {
         }
     }
 
-    func affectedRow(title: String, delay: Double) -> some View {
-        VStack(alignment: .leading, spacing: .space8) {
-            HStack {
-                Text(verbatim: title)
-                    .font(.scoutRow)
-
-                Spacer()
-
-                SkeletonBar(width: 28, height: 11, delay: delay)
-            }
-
-            SkeletonBar(height: 8, delay: delay, cornerRadius: .radiusBadge)
-
-            HStack(spacing: .space12) {
-                SkeletonBar(width: 74, height: 9, delay: delay)
-                    .matchingLineHeight(.scoutFootnote)
-                SkeletonBar(width: 46, height: 9, delay: delay)
-                SkeletonBar(width: 46, height: 9, delay: delay)
-            }
-        }
-        .padding(.vertical, .space16)
-    }
-
     var frames: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(0..<6, id: \.self) { index in
+        let symbolWidths: [CGFloat] = [158, 115, 196, 86, 158, 115]
+
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(symbolWidths.indices, id: \.self) { index in
                 let delay = 0.40 + Double(index) * 0.08
 
-                IncidentStackSkeletonRow(symbolWidth: [158, 115, 141, 92, 126, 104][index], delay: delay)
+                IncidentStackSkeletonRow(symbolWidth: symbolWidths[index], delay: delay)
             }
         }
         .padding(.vertical, .space16)
-    }
-
-    func occurrenceRow(index: Int) -> some View {
-        let delay = 0.88 + Double(index) * 0.08
-
-        return HStack {
-            SkeletonBar(width: 74, height: 11, delay: delay)
-
-            Spacer()
-
-            SkeletonBar(width: 120, height: 9, delay: delay)
-        }
-        .frame(height: .rowRegular)
     }
 }
