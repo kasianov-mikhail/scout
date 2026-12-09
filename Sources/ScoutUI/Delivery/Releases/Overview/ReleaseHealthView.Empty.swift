@@ -47,23 +47,12 @@ extension ReleaseHealthView {
 
         private var message: some View {
             VStack(spacing: 0) {
-                Image(systemName: "tag")
-                    .font(.book(size: 24))
-                    .foregroundStyle(Color.textMuted)
-                    .frame(width: 64, height: 64)
-                    .background(Color.surfaceGrey, in: Circle())
-                    .accessibilityHidden(true)
-
-                Text(verbatim: "No releases yet")
-                    .font(.scoutTitle)
-                    .padding(.top, .space12)
-
-                Text(verbatim: "A release appears when your app reports data for that version.")
-                    .font(.scoutRow)
-                    .foregroundStyle(Color.textMuted)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 338)
-                    .padding(.top, .space4)
+                FeedbackMessage(
+                    systemImage: "tag",
+                    title: "No releases yet",
+                    description: "A release appears when your app reports data for that version.",
+                    descriptionWidth: 338
+                )
             }
             .frame(maxWidth: .infinity)
         }

@@ -78,7 +78,7 @@ extension IncidentList {
 #Preview("Crashes loading") {
     NavigationStack {
         ScrollView {
-            IncidentList<Crash, EmptyView>.Placeholder(range: .constant(.week))
+            IncidentList<Crash, EmptyView, EmptyView>.Placeholder(range: .constant(.week))
         }
         .scrollIndicators(.hidden)
         .navigationTitle(en: "Crashes")
