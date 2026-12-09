@@ -56,6 +56,7 @@ extension Timeline {
                     .font(.scoutRow)
                     .foregroundStyle(Color.textMuted)
                     .multilineTextAlignment(.center)
+                    .frame(maxWidth: 333)
                     .padding(.top, .space4)
             }
             .frame(maxWidth: .infinity)
