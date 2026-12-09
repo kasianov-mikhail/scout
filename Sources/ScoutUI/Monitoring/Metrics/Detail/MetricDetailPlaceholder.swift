@@ -67,8 +67,14 @@ struct MetricDetailPlaceholder: View {
                     .padding(.horizontal, .gutter)
 
                 Section(title: "Distribution", note: distributionCaption(telemetry), bottomGap: .space8) {
-                    chartSkeleton(height: 126, delay: 0.24)
-                        .padding(.top, .space8)
+                    MetricHistogramChart(
+                        counts: [],
+                        bounds: telemetry == .timer ? LatencyHistogram.bounds : RecorderHistogram.bounds,
+                        percentiles: nil,
+                        format: telemetry == .timer ? .timer : .recorder,
+                        isLoading: true
+                    )
+                    .padding(.top, .space8)
                 }
 
                 Section(title: range.sectionTitle, note: trailingTitle(telemetry)) {
