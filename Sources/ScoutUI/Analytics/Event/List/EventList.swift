@@ -22,6 +22,7 @@ struct EventList<Header: View>: View {
     @Environment(\.database) var database
     @ObservedObject var provider: EventProvider
     var retry: (() async -> Void)? = nil
+    var loadingQuery: EventQuery? = nil
     @ViewBuilder let header: () -> Header
 
     @State private var anchor = EventScrollAnchor()
@@ -60,21 +61,16 @@ struct EventList<Header: View>: View {
                     description: "Events will appear here once your app starts logging",
                     code: "logger.info(\"button_tapped\")"
                 )
-            } else {
+            } else if let events = provider.records {
                 ScrollView {
-                    if let events = provider.records {
-                        LazyVStack(alignment: .leading, spacing: 0) {
-                            header()
-                            rows(for: events)
-                        }
-                        .padding(.horizontal, .gutter)
-                        .animation(nil, value: UUID())
-                        .transition(.opacity)
-                    } else {
-                        Placeholder()
-                            .transition(.opacity)
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        header()
+                        rows(for: events)
                     }
+                    .padding(.horizontal, .gutter)
+                    .animation(nil, value: UUID())
                 }
+                .transition(.opacity)
                 .scrollIndicators(.hidden)
                 .coordinateSpace(name: eventScrollSpace)
                 .onPreferenceChange(EventRowFramesKey.self) { frames in
@@ -83,6 +79,10 @@ struct EventList<Header: View>: View {
                     }
                     anchor.track(frames: frames)
                 }
+            } else {
+                Loading()
+                    .id(loadingQuery)
+                    .transition(.opacity)
             }
         }
     }
@@ -131,8 +131,8 @@ struct EventList<Header: View>: View {
 }
 
 extension EventList where Header == EmptyView {
-    init(provider: EventProvider, retry: (() async -> Void)? = nil) {
-        self.init(provider: provider, retry: retry) { EmptyView() }
+    init(provider: EventProvider, retry: (() async -> Void)? = nil, loadingQuery: EventQuery? = nil) {
+        self.init(provider: provider, retry: retry, loadingQuery: loadingQuery) { EmptyView() }
     }
 }
 
