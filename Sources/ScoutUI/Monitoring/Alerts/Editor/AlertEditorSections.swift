@@ -107,7 +107,6 @@ struct AlertSaveButton: View {
     private var fallbackButton: some View {
         button
             .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.circle)
             .tint(Color.fillAccent)
     }
 
