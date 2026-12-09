@@ -9,51 +9,26 @@ import SwiftUI
 
 extension SkeletonRowView {
     var rails: some View {
-        Canvas { context, size in
-            switch row.track {
-            case .milestone, .event:
-                stroke(x: 24, height: size.height, dashed: false, context: &context)
-            case .fork:
-                stroke(x: 24, height: size.height, dashed: false, context: &context)
-                fork(context: &context)
-            case .merge:
-                stroke(x: 24, height: size.height, dashed: false, context: &context)
-                stroke(x: 48, height: size.height, dashed: false, context: &context)
-                merge(context: &context)
-            case .gap:
-                stroke(x: 24, height: size.height, dashed: true, context: &context)
-            }
+        let color = Color.timelineTrack
+        let track = TimelineEntry.Lane(color: color, dashed: false, top: 0, bottom: 0)
 
-            if row.track == .event {
-                stroke(x: 48, height: size.height, dashed: false, context: &context)
-            }
-        }
-        .frame(height: height)
-    }
-
-    private func stroke(x: CGFloat, height: CGFloat, dashed: Bool, context: inout GraphicsContext) {
-        var path = Path()
-        path.move(to: CGPoint(x: x, y: 0))
-        path.addLine(to: CGPoint(x: x, y: height))
-
-        context.stroke(
-            path,
-            with: .color(Color.timelineTrack),
-            style: StrokeStyle(lineWidth: 2, dash: dashed ? [4, 4] : [])
+        return TimelineRails(
+            launch: row.track == .gap ? TimelineEntry.Lane(color: color, dashed: true, top: 0, bottom: 0) : track,
+            session: row.track == .event ? track : nil,
+            connector: connector(color: color),
+            height: height,
+            forkColor: color
         )
     }
 
-    private func fork(context: inout GraphicsContext) {
-        var path = Path()
-        path.move(to: CGPoint(x: 24, y: 6))
-        path.addCurve(to: CGPoint(x: 48, y: 36), control1: CGPoint(x: 24, y: 26), control2: CGPoint(x: 48, y: 14))
-        context.stroke(path, with: .color(Color.timelineTrack), style: StrokeStyle(lineWidth: 2))
-    }
-
-    private func merge(context: inout GraphicsContext) {
-        var path = Path()
-        path.move(to: CGPoint(x: 48, y: 0))
-        path.addCurve(to: CGPoint(x: 24, y: 30), control1: CGPoint(x: 48, y: 22), control2: CGPoint(x: 24, y: 10))
-        context.stroke(path, with: .color(Color.timelineTrack), style: StrokeStyle(lineWidth: 2))
+    private func connector(color: Color) -> TimelineEntry.Connector? {
+        switch row.track {
+        case .fork:
+            .fork
+        case .merge:
+            .merge(color: color, dashed: false)
+        case .milestone, .event, .gap:
+            nil
+        }
     }
 }
