@@ -54,22 +54,11 @@ extension NetworkView {
 
         private var message: some View {
             VStack(spacing: 0) {
-                Image(systemName: "globe")
-                    .font(.book(size: 24))
-                    .foregroundStyle(Color.textMuted)
-                    .frame(width: 64, height: 64)
-                    .background(Color.surfaceGrey, in: Circle())
-                    .accessibilityHidden(true)
-
-                Text(verbatim: "No requests")
-                    .font(.scoutTitle)
-                    .padding(.top, .space12)
-
-                Text(verbatim: "No network requests have been recorded in this period.")
-                    .font(.scoutRow)
-                    .foregroundStyle(Color.textMuted)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, .space4)
+                FeedbackMessage(
+                    systemImage: "globe",
+                    title: "No requests",
+                    description: "No network requests have been recorded in this period."
+                )
             }
             .frame(maxWidth: .infinity)
         }
