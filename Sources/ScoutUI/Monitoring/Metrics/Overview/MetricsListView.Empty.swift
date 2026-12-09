@@ -56,6 +56,7 @@ extension MetricsListView {
 
                 EmptyBar(height: 28)
                     .padding(.top, .space8)
+                    .padding(.trailing, .space12)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 14)
