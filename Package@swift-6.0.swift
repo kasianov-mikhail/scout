@@ -92,7 +92,7 @@ let package = Package(
             ],
             resources: [
                 .copy("PrivacyInfo.xcprivacy"),
-                .process("AlertAssets.xcassets"),
+                .process("Artwork.xcassets"),
             ]
         ),
         .target(
