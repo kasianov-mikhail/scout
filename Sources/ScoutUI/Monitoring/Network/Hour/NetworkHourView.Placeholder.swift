@@ -6,9 +6,8 @@
 // https://opensource.org/licenses/MIT.
 
 import Foundation
+import Scout
 import SwiftUI
-
-private let latencySkeletonHeights: [CGFloat] = [22, 64, 52, 23, 12, 7, 3]
 
 extension NetworkHourView {
     struct Placeholder: View {
@@ -27,34 +26,15 @@ extension NetworkHourView {
                         .padding(.top, .space12)
                         .padding(.bottom, .space6)
 
-                    ForEach(0..<3, id: \.self) { index in
-                        NetworkStatusRowPlaceholder(index: index, showsDivider: index < 2)
+                    ForEach([0, 2, 3], id: \.self) { index in
+                        NetworkStatusRowPlaceholder(label: StatusBuckets.classes[index], showsDivider: index != 3)
                     }
                 }
 
                 Section(title: "Latency", bottomGap: 0) {
-                    HStack(alignment: .bottom, spacing: .space4) {
-                        ForEach(latencySkeletonHeights.indices, id: \.self) { index in
-                            VStack(spacing: .space4) {
-                                SkeletonBar(width: 34, height: latencySkeletonHeights[index], delay: 0.72, cornerRadius: 0)
-                                SkeletonBar(width: 24, height: 8, delay: 0.72)
-                                    .matchingLineHeight(.scoutAxis)
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                    }
-                    .padding(.top, .space12)
+                    NetworkLatencyChart(histogram: LatencyHistogram(), isLoading: true)
 
-                    HStack(spacing: .space16) {
-                        SkeletonBar(width: 76, height: 9, delay: 0.8)
-                            .matchingLineHeight(.scoutCode)
-                        SkeletonBar(width: 76, height: 9, delay: 0.8)
-                            .matchingLineHeight(.scoutCode)
-                        SkeletonBar(width: 76, height: 9, delay: 0.8)
-                            .matchingLineHeight(.scoutCode)
-                    }
-                    .padding(.top, .space10)
-                    .padding(.bottom, .space12)
+                    NetworkPercentileRow(percentiles: nil, isLoading: true)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -64,20 +44,21 @@ extension NetworkHourView {
 }
 
 private struct NetworkStatusRowPlaceholder: View {
-    let index: Int
+    let label: String
     let showsDivider: Bool
 
     var body: some View {
-        let delay = 0.24 + Double(index) * 0.08
-
         HStack(spacing: .space8) {
-            SkeletonBar(width: 8, height: 8, delay: delay, cornerRadius: .radiusBar)
+            SkeletonBar(width: 8, height: 8, delay: 0.24, cornerRadius: .radiusBar)
                 .frame(width: 14, alignment: .leading)
-            SkeletonBar(width: 24, height: 9, delay: delay)
+
+            Text(verbatim: label)
+                .font(.weighted(size: 13, weight: .regular, design: .monospaced))
+                .foregroundStyle(Color.textMuted)
                 .frame(width: 44, alignment: .leading)
-            SkeletonBar(width: 28, height: 9, delay: delay)
+            SkeletonBar(width: 28, height: 9, delay: 0.24)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            SkeletonBar(width: 28, height: 9, delay: delay)
+            SkeletonBar(width: 28, height: 9, delay: 0.24)
                 .frame(width: 56, alignment: .trailing)
         }
         .frame(height: .rowTable)
