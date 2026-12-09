@@ -26,7 +26,7 @@ struct AlertHistoryTests {
 
         #expect(history.summary == "Crash-free sessions · 4 armed · 1 muted")
         #expect(history.rulesLabel == "6 rules")
-        #expect(history.firing == 1)
+        #expect(history.statusLabel == "1 firing")
     }
 
     @Test("More than one firing rule adds a count")
@@ -55,6 +55,16 @@ struct AlertHistoryTests {
         )
 
         #expect(history.rulesLabel == "1 rule")
+        #expect(history.statusLabel == "All clear")
+        #expect(history.summary == "1 armed · 0 muted")
+    }
+
+    @Test("An all-muted history shows only the muted count")
+    func allMuted() {
+        let history = AlertHistory(statuses: [.mutedSample])
+
+        #expect(history.statusLabel == "All muted")
+        #expect(history.summary == "1 muted")
     }
 
     @Test("A history without rules is empty")
@@ -63,6 +73,8 @@ struct AlertHistoryTests {
 
         #expect(history.isEmpty)
         #expect(history.rulesLabel == "0 rules")
+        #expect(history.statusLabel == "Add rule")
+        #expect(history.summary == "Get notified about crashes and spikes.")
         #expect(!AlertHistory.sample.isEmpty)
     }
 }
