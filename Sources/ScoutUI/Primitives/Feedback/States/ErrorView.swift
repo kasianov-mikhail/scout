@@ -5,13 +5,20 @@
 // license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
 
+import CloudKit
 import Foundation
 import SwiftUI
 
 struct ErrorView: View {
+    private enum Presentation: Equatable {
+        case generic
+        case offline
+        case iCloudUnavailable(container: String)
+    }
+
     let description: Text
     let retry: (() async -> Void)?
-    private var isOffline = false
+    private var presentation = Presentation.generic
 
     @State private var isRetrying = false
 
@@ -20,22 +27,34 @@ struct ErrorView: View {
         self.retry = retry
     }
 
-    init(error: Error, retry: (() async -> Void)?) {
+    init(error: Error, cloudContainer: String? = nil, retry: (() async -> Void)?) {
         self.init(description: error.localizedDescription, retry: retry)
 
         let failure = error as NSError
-        let cause = failure.userInfo[NSUnderlyingErrorKey] as? NSError ?? failure
-        isOffline = cause.domain == NSURLErrorDomain && cause.code == URLError.notConnectedToInternet.rawValue
+        let failures = [failure, failure.userInfo[NSUnderlyingErrorKey] as? NSError].compactMap { $0 }
+
+        if failures.contains(where: { $0.domain == NSURLErrorDomain && $0.code == URLError.notConnectedToInternet.rawValue }) {
+            presentation = .offline
+        } else if let cloudContainer, failures.contains(where: { $0.domain == CKErrorDomain && $0.code == CKError.serviceUnavailable.rawValue }) {
+            presentation = .iCloudUnavailable(container: cloudContainer)
+        }
     }
 
     var body: some View {
-        if isOffline {
+        switch presentation {
+        case .offline:
             OfflineScreen {
                 if let retry {
                     retryControl(retry)
                 }
             }
-        } else {
+        case .iCloudUnavailable(let container):
+            ICloudUnavailableView(container: container) {
+                if let retry {
+                    retryControl(retry)
+                }
+            }
+        case .generic:
             genericError
         }
     }
@@ -85,13 +104,16 @@ struct ErrorView: View {
                 isRetrying = false
             }
         } label: {
-            Text(verbatim: isOffline ? "Try again" : "Retry")
+            Text(verbatim: presentation == .offline ? "Try again" : "Retry")
         }
 
         Group {
-            if isOffline {
+            switch presentation {
+            case .offline:
                 button.buttonStyle(ErrorActionButtonStyle(role: .secondary))
-            } else {
+            case .iCloudUnavailable:
+                button.buttonStyle(ErrorActionButtonStyle(role: .primary))
+            case .generic:
                 button.buttonStyle(.prominent)
             }
         }
