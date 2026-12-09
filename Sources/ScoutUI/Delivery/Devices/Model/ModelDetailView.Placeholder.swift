@@ -41,7 +41,7 @@ extension ModelDetailView {
                     }
                 }
             }
-            .accessibilityElement(children: .ignore)
+            .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(verbatim: "Loading"))
         }
 
