@@ -10,7 +10,7 @@ import SwiftUI
 struct SkeletonBar: View {
     var width: CGFloat?
     let height: CGFloat
-    let delay: Double
+    let delay: Double?
     var cornerRadius: CGFloat = 3
     var fill = Color.surfaceSkeleton
 
@@ -32,9 +32,9 @@ struct SkeletonBar: View {
             .fill(fill)
             .frame(width: width, height: height)
             .opacity(dimmed ? 0.6 : 1)
-            .animation(.easeInOut(duration: 0.809).repeatForever(autoreverses: true).delay(delay), value: dimmed)
+            .animation(.easeInOut(duration: 0.809).repeatForever(autoreverses: true).delay(delay ?? 0), value: dimmed)
             .onAppear {
-                dimmed = true
+                dimmed = delay != nil
             }
             .accessibilityHidden(true)
     }

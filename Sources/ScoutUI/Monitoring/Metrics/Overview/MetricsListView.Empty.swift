@@ -71,22 +71,11 @@ extension MetricsListView {
 
         private var message: some View {
             VStack(spacing: 0) {
-                Image(systemName: "chart.bar")
-                    .font(.book(size: 24))
-                    .foregroundStyle(Color.textMuted)
-                    .frame(width: 64, height: 64)
-                    .background(Color.surfaceGrey, in: Circle())
-                    .accessibilityHidden(true)
-
-                Text(verbatim: "No metrics yet")
-                    .font(.scoutTitle)
-                    .padding(.top, .space12)
-
-                Text(verbatim: "Record a counter, timer or gauge from your code.")
-                    .font(.scoutRow)
-                    .foregroundStyle(Color.textMuted)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, .space4)
+                FeedbackMessage(
+                    systemImage: "chart.bar",
+                    title: "No metrics yet",
+                    description: "Record a counter, timer or gauge from your code."
+                )
 
                 Text(example)
                     .lineSpacing(.space4)
