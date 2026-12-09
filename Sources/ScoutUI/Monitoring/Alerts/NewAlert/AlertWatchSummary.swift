@@ -27,14 +27,12 @@ struct AlertWatchSummary: View {
                 Spacer(minLength: 0)
 
                 Button(action: change) {
-                    Text(verbatim: "Change")
-                        .font(.scoutRowStrong)
-                        .foregroundStyle(Color.textLink)
+                    AlertChangeLabel()
                 }
                 .buttonStyle(.solid)
             }
             .frame(height: .rowSubtitle)
-            .padding(.horizontal, .space8)
+            .padding(.leading, .space8)
         }
     }
 }
