@@ -26,7 +26,8 @@ extension IncidentDetailView {
                 }
 
                 Section(title: "Stack Trace", bottomGap: 0) {
-                    SkeletonBar(width: 120, height: 9, delay: 0.72)
+                    SkeletonBar(height: 9, delay: 0.72)
+                        .frame(maxWidth: stackCaptionWidth)
                 } content: {
                     stack
                 }
@@ -36,20 +37,42 @@ extension IncidentDetailView {
         }
 
         private var summary: some View {
-            VStack(alignment: .leading, spacing: .space6) {
-                VStack(alignment: .leading, spacing: .space6) {
-                    SkeletonBar(height: 9, delay: 0.08)
-                        .frame(maxWidth: 300)
-                    SkeletonBar(width: 120, height: 9, delay: 0.16)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(reasonWidths.indices, id: \.self) { index in
+                    SkeletonBar(height: 9, delay: 0.08 * Double(index + 1))
+                        .frame(maxWidth: reasonWidths[index])
+                        .frame(height: 21, alignment: .top)
                 }
 
-                SkeletonBar(width: 120, height: 9, delay: 0.24)
-
-                SkeletonBar(height: 82, delay: 0.32, cornerRadius: .radiusBadge)
+                SkeletonBar(width: 120, height: 9, delay: 0.32)
+                    .frame(height: 24, alignment: .top)
+                SkeletonBar(height: 95, delay: 0.36, cornerRadius: .radiusBadge, fill: .surfaceGrey)
                     .padding(.top, .space4)
             }
-            .padding(.top, .space18)
-            .padding(.bottom, .space16)
+            .padding(.top, .space24)
+            .padding(.bottom, .space18)
+        }
+
+        private var reasonWidths: [CGFloat] {
+            switch Element.kind {
+            case .crash:
+                [300, 120]
+            case .hang:
+                [300, 300, 120]
+            case .resource:
+                [120]
+            }
+        }
+
+        private var stackCaptionWidth: CGFloat {
+            switch Element.kind {
+            case .crash:
+                188
+            case .hang:
+                168
+            case .resource:
+                190
+            }
         }
 
         private var stack: some View {

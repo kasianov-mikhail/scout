@@ -70,11 +70,12 @@ struct IncidentContextRows<Element: Incident & IncidentDetailInfo>: View {
             IncidentContextRow(
                 systemImage: "list.bullet.rectangle.portrait",
                 color: .fillResource,
-                label: "Session",
+                label: fullyLoading ? nil : "Session",
                 value: isLoading ? nil : sessionValue(sessionID),
                 skeleton: isLoading,
                 showsDivider: hasTimeline || hasGroup,
-                delay: 0.48
+                delay: 0.48,
+                skeletonLabelWidth: 56
             )
         }
         .buttonStyle(.solid)
@@ -91,11 +92,12 @@ struct IncidentContextRows<Element: Incident & IncidentDetailInfo>: View {
             IncidentContextRow(
                 systemImage: "calendar.day.timeline.left",
                 color: .fillAccent,
-                label: "Timeline",
+                label: fullyLoading ? nil : "Timeline",
                 value: isLoading ? nil : "this device",
                 skeleton: isLoading,
                 showsDivider: hasGroup,
-                delay: 0.56
+                delay: 0.56,
+                skeletonLabelWidth: 60
             )
         }
         .buttonStyle(.solid)
@@ -105,12 +107,24 @@ struct IncidentContextRows<Element: Incident & IncidentDetailInfo>: View {
         IncidentContextRow(
             systemImage: "square.on.square",
             color: Element.kind.color,
-            label: element.detailGroupTitle,
+            label: fullyLoading ? nil : element.detailGroupTitle,
             value: fullyLoading ? nil : groupText(group),
             skeleton: fullyLoading,
             showsDivider: false,
-            delay: 0.64
+            delay: 0.64,
+            skeletonLabelWidth: groupLabelWidth
         )
+    }
+
+    private var groupLabelWidth: CGFloat {
+        switch Element.kind {
+        case .crash:
+            80
+        case .hang:
+            78
+        case .resource:
+            108
+        }
     }
 
     private func groupText(_ group: IncidentGroup<Element>) -> String {

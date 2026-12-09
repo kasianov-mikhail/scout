@@ -16,6 +16,7 @@ struct IncidentContextRow: View {
     let skeleton: Bool
     let showsDivider: Bool
     let delay: Double
+    var skeletonLabelWidth: CGFloat = 88
 
     var body: some View {
         HStack(spacing: .space10) {
@@ -30,7 +31,7 @@ struct IncidentContextRow: View {
             }
 
             if skeleton, label == nil {
-                SkeletonBar(width: 88, height: 9, delay: delay)
+                SkeletonBar(width: skeletonLabelWidth, height: 9, delay: delay)
             } else if let label {
                 Text(verbatim: label)
                     .font(.scoutRow)
