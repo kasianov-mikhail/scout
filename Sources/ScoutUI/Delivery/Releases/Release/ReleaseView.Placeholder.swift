@@ -33,9 +33,9 @@ extension ReleaseView {
                         .font(.scoutNumberXL)
                         .tracking(-0.5)
 
-                    SkeletonBar(width: 200, height: 9, delay: 0.08)
+                    SkeletonBar(width: 194, height: 9, delay: 0.08)
                         .matchingLineHeight(.scoutRow)
-                    SkeletonBar(width: 120, height: 9, delay: 0.08)
+                    SkeletonBar(width: 171, height: 9, delay: 0.08)
                         .matchingLineHeight(.scoutRow)
                 }
 
@@ -82,15 +82,19 @@ extension ReleaseView {
         }
 
         private func cell(kind: ReleaseTileValue.Kind, delay: Double, isLeading: Bool) -> some View {
-            VStack(alignment: .leading, spacing: .space6) {
+            let layout = ReleaseTilePlaceholderLayout(kind: kind)
+
+            return VStack(alignment: .leading, spacing: .space6) {
                 Text(verbatim: kind.title)
                     .font(.scoutCaption)
                     .foregroundStyle(Color.textMuted)
 
-                SkeletonBar(width: 74, height: 14, delay: delay)
+                SkeletonBar(width: layout.valueWidth, height: layout.valueHeight, delay: delay)
                     .matchingLineHeight(.scoutNumberM)
-                SkeletonBar(height: 24, delay: delay, cornerRadius: .radiusBadge)
-                SkeletonBar(width: 120, height: 6, delay: delay)
+                SkeletonBar(height: layout.chartHeight, delay: delay, cornerRadius: .radiusBadge, fill: .surfaceGrey)
+                    .frame(height: 24)
+
+                SkeletonBar(width: layout.footerWidth, height: 6, delay: delay)
                     .matchingLineHeight(.scoutFootnote)
             }
             .releaseGridCell(isLeading: isLeading)
@@ -103,9 +107,60 @@ extension ReleaseView {
 
                 Spacer()
 
-                SkeletonBar(width: 74, height: 9, delay: 0.56)
+                SkeletonBar(width: 113, height: 9, delay: 0.56)
             }
             .frame(height: .rowRegular)
+        }
+    }
+}
+
+private struct ReleaseTilePlaceholderLayout {
+    let kind: ReleaseTileValue.Kind
+
+    var valueWidth: CGFloat {
+        switch kind {
+        case .crashFree:
+            89
+        case .adoption:
+            52
+        case .crashes:
+            28
+        case .hangs, .resources:
+            16
+        case .exits, .peakMemory:
+            72
+        case .launchTime:
+            85
+        }
+    }
+
+    var valueHeight: CGFloat {
+        kind == .crashFree || kind == .adoption ? 16 : 14
+    }
+
+    var chartHeight: CGFloat {
+        switch kind {
+        case .crashFree, .adoption, .exits:
+            6
+        case .crashes, .hangs, .resources, .launchTime, .peakMemory:
+            24
+        }
+    }
+
+    var footerWidth: CGFloat {
+        switch kind {
+        case .crashFree:
+            78
+        case .adoption:
+            87
+        case .crashes, .hangs:
+            42
+        case .resources:
+            129
+        case .exits:
+            114
+        case .launchTime, .peakMemory:
+            126
         }
     }
 }
