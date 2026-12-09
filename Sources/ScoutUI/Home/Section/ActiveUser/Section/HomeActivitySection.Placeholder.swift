@@ -10,8 +10,12 @@ import SwiftUI
 
 extension HomeActivitySection {
     struct Placeholder: View {
+        var now = Date()
+
         var body: some View {
-            Section(title: "Activity", bottomGap: .space10) {
+            let end = now.startOfDay
+
+            return Section(title: "Activity", bottomGap: .space10) {
                 ReadoutTabStrip(
                     values: HomeActivitySelection.allCases,
                     isSelected: { _ in false },
@@ -22,30 +26,28 @@ extension HomeActivitySection {
                     metric(kind: kind)
                 }
 
-                SkeletonBar(height: 72, delay: 0.56)
+                SkeletonBar(height: 72, delay: 0.56, fill: .surfaceGrey)
                     .padding(.top, .space12)
 
-                axis
+                HomeActivityAxis(start: end.addingDay(-29), end: end)
 
-                SkeletonBar(width: 194, height: 8, delay: 0.64)
-                    .matchingLineHeight(.scoutCaption)
+                stickiness
                     .padding(.top, .space10)
                     .padding(.bottom, .space6)
             }
         }
 
-        private var axis: some View {
-            HStack(spacing: 0) {
-                SkeletonBar(width: 34, height: 8, delay: 0.64)
-                    .matchingLineHeight(.scoutAxis)
-                Spacer()
-                SkeletonBar(width: 34, height: 8, delay: 0.64)
-                    .matchingLineHeight(.scoutAxis)
-                Spacer()
-                SkeletonBar(width: 34, height: 8, delay: 0.64)
-                    .matchingLineHeight(.scoutAxis)
+        private var stickiness: some View {
+            HStack(spacing: .space4) {
+                Text(verbatim: "Stickiness")
+                    .font(.scoutCaption)
+                    .foregroundStyle(Color.textMuted)
+                    .lineLimit(1)
+
+                SkeletonBar(width: 28, height: 8, delay: 0.64)
+                SkeletonBar(height: 8, delay: 0.64)
+                    .frame(maxWidth: 140)
             }
-            .padding(.top, 6)
         }
 
         private func metric(kind: HomeActivitySelection) -> some View {

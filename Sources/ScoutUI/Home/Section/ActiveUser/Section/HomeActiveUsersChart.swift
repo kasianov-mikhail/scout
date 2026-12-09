@@ -14,11 +14,13 @@ struct HomeActiveUsersChart: View {
     let end: Date
 
     var body: some View {
-        BarChart(
+        let axis = HomeActivityAxis(start: start, end: end)
+
+        return BarChart(
             values: metric.series,
-            startLabel: DateFormatter.monthDay.string(from: start),
-            middleLabel: DateFormatter.monthDay.string(from: middle),
-            endLabel: "today",
+            startLabel: axis.startLabel,
+            middleLabel: axis.middleLabel,
+            endLabel: axis.endLabel,
             height: 72,
             spacing: .space2,
             cornerRadius: .radiusBar,
@@ -28,9 +30,25 @@ struct HomeActiveUsersChart: View {
             roundBottomCorners: false
         )
     }
+}
 
-    private var middle: Date {
-        start.addingTimeInterval(end.timeIntervalSince(start) / 2)
+struct HomeActivityAxis: View {
+    let start: Date
+    let end: Date
+
+    var startLabel: String {
+        DateFormatter.monthDay.string(from: start)
+    }
+
+    var middleLabel: String {
+        let middle = start.addingTimeInterval(end.timeIntervalSince(start) / 2)
+        return DateFormatter.monthDay.string(from: middle)
+    }
+
+    let endLabel = "today"
+
+    var body: some View {
+        AxisLabelRow(start: startLabel, middle: middleLabel, end: endLabel, topInset: 6, design: .monospaced)
     }
 }
 
