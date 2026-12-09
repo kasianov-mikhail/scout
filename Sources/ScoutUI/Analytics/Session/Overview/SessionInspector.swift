@@ -22,7 +22,7 @@ struct SessionInspector: View {
             case .success(let timeline):
                 SessionTimelineView(timeline: timeline)
             case .failure(let error):
-                ErrorView(description: Text(verbatim: error.localizedDescription)) {
+                ErrorView(error: error) {
                     await provider.fetchAgain(in: database)
                 }
             case nil:

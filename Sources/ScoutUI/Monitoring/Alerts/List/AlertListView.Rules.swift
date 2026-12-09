@@ -26,7 +26,7 @@ extension AlertListView {
 
         @ViewBuilder private var content: some View {
             if let error = provider.error {
-                ErrorView(description: error.localizedDescription) {
+                ErrorView(error: error) {
                     await provider.fetchAgain(in: database)
                 }
             } else if case .success(let statuses) = provider.result, statuses.isEmpty {

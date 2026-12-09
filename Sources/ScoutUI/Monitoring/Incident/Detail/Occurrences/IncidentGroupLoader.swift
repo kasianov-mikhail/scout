@@ -30,7 +30,7 @@ struct IncidentGroupLoader<Element: RecordDecodable & Incident, Content: View>: 
                         .transition(.opacity)
                 }
             } else if let error = provider.error {
-                ErrorView(description: error.localizedDescription) {
+                ErrorView(error: error) {
                     await provider.fetchIfNeeded(in: database)
                 }
                 .monospacedNavigationTitle(en: provider.name, divider: Element.kind.border)

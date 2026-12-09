@@ -37,7 +37,7 @@ struct ResourceGroupDetailView: View {
     var body: some View {
         Group {
             if let error = occurrences.error {
-                ErrorView(description: error.localizedDescription) {
+                ErrorView(error: error) {
                     await occurrences.fetchIfNeeded(in: database)
                 }
             } else if occurrences.records != nil, occurrences.currentRecords.isEmpty {

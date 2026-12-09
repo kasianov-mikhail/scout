@@ -29,7 +29,7 @@ struct Timeline: View {
                 Placeholder()
                     .transition(.opacity)
             case .failure(let error):
-                ErrorView(description: Text(verbatim: error.localizedDescription)) {
+                ErrorView(error: error) {
                     await load()
                 }
             case .success where provider.entries.isEmpty:

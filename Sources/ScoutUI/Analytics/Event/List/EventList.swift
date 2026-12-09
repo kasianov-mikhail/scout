@@ -52,7 +52,7 @@ struct EventList<Header: View>: View {
     private var content: some View {
         Group {
             if let error = provider.error {
-                ErrorView(description: error.localizedDescription, retry: retryLoad)
+                ErrorView(error: error, retry: retryLoad)
             } else if let events = provider.records, events.isEmpty {
                 ScoutUI.Placeholder(
                     text: "No results",

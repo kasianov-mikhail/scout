@@ -17,7 +17,7 @@ struct MetricsListView: View {
     var body: some View {
         Group {
             if let error = provider.error {
-                ErrorView(description: Text(verbatim: error.localizedDescription)) {
+                ErrorView(error: error) {
                     await provider.load(in: database)
                 }
             } else if case .success(let tiles) = provider.result, tiles.isEmpty {
