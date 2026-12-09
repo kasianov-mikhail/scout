@@ -24,23 +24,17 @@ struct BarChart: View {
     let labelDesign: Font.Design
     let accent: Accent?
     var roundBottomCorners = true
+    var isLoading = false
 
     var body: some View {
         let maximum = values.max() ?? 0
 
         return VStack(spacing: 0) {
-            HStack(alignment: .bottom, spacing: spacing) {
-                ForEach(values.indices, id: \.self) { index in
-                    let value = values[index]
-
-                    barShape(value: value)
-                        .fill(color(index: index, value: value))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: barHeight(value: value, maximum: maximum))
-                }
+            if isLoading {
+                SkeletonBar(height: height, delay: 0.16, cornerRadius: .radiusBadge)
+            } else {
+                bars(maximum: maximum)
             }
-            .frame(height: height, alignment: .bottom)
-            .animation(.barResize, value: values)
 
             AxisLabelRow(
                 start: startLabel,
@@ -50,6 +44,21 @@ struct BarChart: View {
                 design: labelDesign
             )
         }
+    }
+
+    private func bars(maximum: Int) -> some View {
+        HStack(alignment: .bottom, spacing: spacing) {
+            ForEach(values.indices, id: \.self) { index in
+                let value = values[index]
+
+                barShape(value: value)
+                    .fill(color(index: index, value: value))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: barHeight(value: value, maximum: maximum))
+            }
+        }
+        .frame(height: height, alignment: .bottom)
+        .animation(.barResize, value: values)
     }
 
     private func color(index: Int, value: Int) -> Color {

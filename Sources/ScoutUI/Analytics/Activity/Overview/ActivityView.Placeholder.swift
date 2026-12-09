@@ -5,10 +5,13 @@
 // license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
 
+import Scout
 import SwiftUI
 
 extension ActivityView {
     struct Placeholder: View {
+        var now = Date()
+
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 metrics
@@ -65,27 +68,14 @@ extension ActivityView {
         }
 
         private var chart: some View {
-            VStack(spacing: 0) {
-                SkeletonBar(height: 96, delay: 0.16, cornerRadius: .radiusBadge)
-
-                HStack(spacing: 0) {
-                    SkeletonBar(width: 34, height: 8, delay: 0.2)
-                        .matchingLineHeight(.scoutAxis)
-                    Spacer()
-                    SkeletonBar(width: 34, height: 8, delay: 0.2)
-                        .matchingLineHeight(.scoutAxis)
-                    Spacer()
-                    SkeletonBar(width: 34, height: 8, delay: 0.2)
-                        .matchingLineHeight(.scoutAxis)
-                }
-                .padding(.top, 6)
-            }
+            ActivityChart(series: ActivitySeries(points: [], metric: .daily, now: now), isLoading: true)
         }
 
         private var stickiness: some View {
-            HStack(spacing: .space6) {
-                SkeletonBar(width: 74, height: 9, delay: 0.24)
-                    .frame(height: 16, alignment: .leading)
+            HStack(spacing: .space4) {
+                Text(verbatim: "Stickiness")
+                    .font(.scoutCaption)
+                    .foregroundStyle(Color.textMuted)
 
                 SkeletonBar(width: 28, height: 9, delay: 0.24)
                 SkeletonBar(width: 194, height: 9, delay: 0.24)

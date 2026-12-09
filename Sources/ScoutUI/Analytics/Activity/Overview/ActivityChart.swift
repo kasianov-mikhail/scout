@@ -11,6 +11,7 @@ import SwiftUI
 
 struct ActivityChart: View {
     let series: ActivitySeries
+    var isLoading = false
 
     var body: some View {
         let values = series.values
@@ -27,7 +28,8 @@ struct ActivityChart: View {
             cornerRadius: 0,
             labelGap: 6,
             labelDesign: .monospaced,
-            accent: values.indices.last.map { BarChart.Accent(index: $0, color: .fillSuccess) }
+            accent: values.indices.last.map { BarChart.Accent(index: $0, color: .fillSuccess) },
+            isLoading: isLoading
         )
     }
 }
