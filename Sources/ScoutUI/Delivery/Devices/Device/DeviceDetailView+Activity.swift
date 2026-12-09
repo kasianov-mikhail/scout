@@ -52,7 +52,8 @@ struct DeviceActivityChart: View {
                     Text(verbatim: point.showsLabel ? point.label : "")
                         .font(point.isCurrent ? .system(size: 10, weight: .semibold) : .book(size: 10))
                         .foregroundStyle(point.isCurrent ? Color.textPrimary : Color.fillLevel)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(width: 0)
                 }
                 .frame(maxWidth: .infinity)
             }
