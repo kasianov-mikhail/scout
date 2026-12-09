@@ -82,6 +82,7 @@ runs:
       id: test
       shell: bash
       run: |
+        set -o pipefail
         xcodebuild \
           -scheme Scout-Package \
           -configuration ${{ inputs.configuration }} \
@@ -92,7 +93,7 @@ runs:
           -skipMacroValidation \
           -parallel-testing-enabled NO \
           -resultBundlePath /tmp/test.xcresult \
-          test-without-building
+          test-without-building 2>&1 | tee "$RUNNER_TEMP/scout-ios-tests.log"
 
     # A failing test and a dead runner both leave xcodebuild with exit 65, so the bundle below tells them apart.
     # The caller fails the leg on this output, because a step inside a composite action is invisible to the jobs API.
@@ -115,7 +116,11 @@ runs:
           failed="$(jq -r '.failedTests // 0' <<< "$summary" 2>/dev/null || echo 0)"
           [[ "$failed" =~ ^[0-9]+$ ]] || failed=0
           echo "Failed tests: $failed"
-          if (( failed > 0 )); then
+          # XCTest counts a runner that never connected as one failed test.
+          if (( failed == 1 )) && grep -Eq '^[[:space:]]*xctest \([0-9]+\) encountered an error \(The test runner hung before establishing connection\.\)[[:space:]]*$' "$RUNNER_TEMP/scout-ios-tests.log"; then
+            echo "XCTest counted the runner startup timeout as a failed test."
+            echo "kind=infrastructure" >> "$GITHUB_OUTPUT"
+          elif (( failed > 0 )); then
             echo "kind=test" >> "$GITHUB_OUTPUT"
           else
             echo "kind=infrastructure" >> "$GITHUB_OUTPUT"
