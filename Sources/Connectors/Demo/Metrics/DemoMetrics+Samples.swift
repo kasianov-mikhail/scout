@@ -9,7 +9,7 @@ import Foundation
 import Scout
 
 extension DemoMetrics {
-    init(day: Date, layer: Int) {
+    init(day: Date, layer: Int, outage: Bool = false) {
         var random = DemoRandom(seed: day.demoSeed(layer: layer, stream: 0x0FF1_CE_5EED))
         var samples: [DemoSample] = []
 
@@ -120,6 +120,18 @@ extension DemoMetrics {
                 center: 0.55,
                 scale: 140
             )
+        }
+
+        if outage {
+            let start = day.addingTimeInterval(14 * 3600 + 40 * 60)
+            for endpoint in Self.endpoints {
+                for offset in stride(from: 0, to: 40 * 60, by: 10 * 60) {
+                    let date = start.addingTimeInterval(Double(offset))
+                    let count = 70
+                    appendBins([0, 0, 0, 1], categories: StatusBuckets.categories, name: endpoint, date: date, count: count)
+                    appendBins([1], categories: Array(LatencyBuckets.categories.suffix(1)), name: endpoint, date: date, count: count)
+                }
+            }
         }
 
         self.samples = samples
