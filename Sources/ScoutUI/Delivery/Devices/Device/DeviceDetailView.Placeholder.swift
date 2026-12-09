@@ -63,7 +63,7 @@ extension DeviceDetailView {
                     .padding(.bottom, .space16)
                 }
             }
-            .accessibilityElement(children: .ignore)
+            .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(verbatim: "Loading"))
         }
 

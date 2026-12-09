@@ -29,12 +29,12 @@ extension DevicesView {
                 columns
                     .columnHeaderStyle(topPadding: 12)
 
-                ForEach(0..<9, id: \.self) { index in
-                    row(index: index, isLast: index == 8)
+                ForEach(0..<8, id: \.self) { index in
+                    row(index: index, isLast: index == 7)
                 }
             }
             .padding(.horizontal, .gutter)
-            .accessibilityElement(children: .ignore)
+            .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(verbatim: "Loading"))
         }
 
