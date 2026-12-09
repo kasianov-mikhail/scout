@@ -39,8 +39,13 @@ extension EventView {
                     }
                 case nil:
                     ChipRow {
-                        ForEach([120, 74, 74], id: \.self) { width in
-                            SkeletonBar(width: CGFloat(width), height: .outlineChipHeight, delay: 0.08, cornerRadius: .radiusBlock)
+                        ForEach(0..<3) { index in
+                            SkeletonBar(
+                                width: index == 0 ? 120 : 74,
+                                height: .outlineChipHeight,
+                                delay: 0.08,
+                                cornerRadius: .radiusRound
+                            )
                         }
                     }
                     sessionRow {

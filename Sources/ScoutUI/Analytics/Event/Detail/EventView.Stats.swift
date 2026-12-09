@@ -15,10 +15,7 @@ extension EventView {
 
         var body: some View {
             Section(title: "Stats", bottomGap: .space4) {
-                if stat.result == nil {
-                    SkeletonBar(width: 74, height: 8, delay: 0.72)
-                        .frame(height: 16, alignment: .leading)
-                } else {
+                if stat.result != nil {
                     Text(verbatim: "average per day")
                         .font(.scoutCaption)
                         .foregroundStyle(Color.textMuted)

@@ -18,10 +18,7 @@ extension EventView {
                         Text(verbatim: "Today")
                             .font(.scoutRowStrong)
 
-                        if stats == nil {
-                            SkeletonBar(width: 24, height: 7, delay: 0.72)
-                                .frame(height: 13, alignment: .leading)
-                        } else {
+                        if stats != nil {
                             Text(verbatim: "so far")
                                 .font(.scoutMicro)
                                 .foregroundStyle(Color.textMuted)
@@ -42,7 +39,7 @@ extension EventView {
                     if let stats {
                         TodayBar(stats: stats)
                     } else {
-                        SkeletonBar(height: 8, delay: 0.72, cornerRadius: .radiusBar)
+                        SkeletonBar(height: 8, delay: 0.72, cornerRadius: .radiusBar, fill: .surfaceGrey)
                     }
                 }
                 .frame(height: 8)
@@ -54,11 +51,7 @@ extension EventView {
                             Spacer(minLength: 0)
                         }
 
-                        if stats == nil {
-                            SkeletonBar(width: 24, height: 7, delay: 0.72)
-                        } else {
-                            Text(verbatim: label)
-                        }
+                        Text(verbatim: label)
                     }
                 }
                 .font(.scoutAxis)
@@ -155,7 +148,7 @@ extension EventView {
 
         var body: some View {
             PeriodLayout(title: period.title) {
-                SkeletonBar(height: 8, delay: delay, cornerRadius: .radiusBar)
+                SkeletonBar(height: 8, delay: delay, cornerRadius: .radiusBar, fill: .surfaceGrey)
             } value: {
                 SkeletonBar(width: 28, height: 11, delay: delay)
             }
