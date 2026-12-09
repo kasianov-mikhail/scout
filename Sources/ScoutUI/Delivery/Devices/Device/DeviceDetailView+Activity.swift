@@ -10,6 +10,7 @@ import SwiftUI
 struct DeviceActivityChart: View {
     let points: [DeviceActivityPoint]
     let showsCounts: Bool
+    var isLoading = false
 
     var body: some View {
         let maxCount = points.map(\.count).max() ?? 0
@@ -18,20 +19,35 @@ struct DeviceActivityChart: View {
             ForEach(points) { point in
                 VStack(spacing: .space4) {
                     if showsCounts {
-                        Text(verbatim: point.count > 0 ? "\(point.count)" : "—")
-                            .font(.scoutAxis)
-                            .monospacedDigit()
-                            .foregroundStyle(point.count > 0 ? Color.fillLevel : Color.pending)
-                            .lineLimit(1)
+                        if isLoading {
+                            Text(verbatim: "0")
+                                .font(.scoutAxis)
+                                .hidden()
+                                .frame(maxWidth: .infinity)
+                                .overlay {
+                                    SkeletonBar(height: 6, delay: 1.28)
+                                        .frame(maxWidth: 28)
+                                }
+                        } else {
+                            Text(verbatim: point.count > 0 ? "\(point.count)" : "—")
+                                .font(.scoutAxis)
+                                .monospacedDigit()
+                                .foregroundStyle(point.count > 0 ? Color.fillLevel : Color.pending)
+                                .lineLimit(1)
+                        }
                     }
 
-                    VStack {
-                        Spacer(minLength: 0)
-                        RoundedRectangle(cornerRadius: .radiusBlock)
-                            .fill(color(for: point))
-                            .frame(height: height(for: point, maxCount: maxCount))
+                    if isLoading {
+                        SkeletonBar(height: 56, delay: 1.28, cornerRadius: .radiusBlock, fill: .deviceShade)
+                    } else {
+                        VStack {
+                            Spacer(minLength: 0)
+                            RoundedRectangle(cornerRadius: .radiusBlock)
+                                .fill(color(for: point))
+                                .frame(height: height(for: point, maxCount: maxCount))
+                        }
+                        .frame(height: 56)
                     }
-                    .frame(height: 56)
 
                     Text(verbatim: point.showsLabel ? point.label : "")
                         .font(point.isCurrent ? .system(size: 10, weight: .semibold) : .book(size: 10))
