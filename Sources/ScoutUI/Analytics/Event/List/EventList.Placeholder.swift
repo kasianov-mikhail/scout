@@ -18,7 +18,7 @@ extension EventList {
 
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(0..<16, id: \.self) { index in
+                ForEach(0..<(showsSlowNotice ? 18 : 16), id: \.self) { index in
                     row(index)
                         .padding(.horizontal, -16)
                 }
