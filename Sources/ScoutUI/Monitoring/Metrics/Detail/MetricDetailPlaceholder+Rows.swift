@@ -19,17 +19,23 @@ extension MetricDetailPlaceholder {
     private func row(index: Int, dates: [Date], now: Date) -> some View {
         let date = dates[index]
         let delay = 0.24 + Double(index) * 0.08
+        let isCurrent = range.isCurrent(date: date, now: now)
 
         return HStack(spacing: .space8) {
-            SkeletonBar(width: 40, height: 9, delay: delay)
+            Text(verbatim: range.rowLabel(date: date))
+                .font(.scoutValue)
+                .monospacedDigit()
+                .foregroundStyle(Color.textMuted)
                 .frame(width: 56, alignment: .leading)
 
             HStack(spacing: .space6) {
-                SkeletonBar(height: 8, delay: delay, cornerRadius: .radiusBar)
+                SkeletonBar(height: 8, delay: delay, cornerRadius: .radiusBar, fill: .surfaceGrey)
                     .frame(maxWidth: .infinity)
 
-                if range.isCurrent(date: date, now: now) {
-                    SkeletonBar(width: 24, height: 7, delay: delay)
+                if isCurrent {
+                    Text(verbatim: "so far")
+                        .font(.scoutFootnote)
+                        .foregroundStyle(Color.textMuted)
                         .frame(width: 34, alignment: .leading)
                 }
             }
@@ -38,8 +44,12 @@ extension MetricDetailPlaceholder {
             SkeletonBar(width: 28, height: 10, delay: delay)
                 .frame(width: 56, alignment: .trailing)
 
-            SkeletonBar(width: 28, height: 9, delay: delay)
-                .frame(width: 48, alignment: .trailing)
+            if isCurrent {
+                Color.clear.frame(width: 48)
+            } else {
+                SkeletonBar(width: 28, height: 9, delay: delay)
+                    .frame(width: 48, alignment: .trailing)
+            }
         }
         .frame(height: .rowTable)
         .overlay(alignment: .bottom) {

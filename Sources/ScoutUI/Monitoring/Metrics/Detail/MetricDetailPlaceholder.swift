@@ -36,10 +36,10 @@ struct MetricDetailPlaceholder: View {
                     .padding(.top, .space16)
                     .padding(.horizontal, .gutter)
 
-                axis(now: now)
+                MetricAxisLabels(labels: range.axisLabels(now: now))
                     .padding(.horizontal, .gutter)
 
-                legend
+                MetricLegend(title: range.previousTitle, note: nil)
                     .padding(.horizontal, .gutter)
 
                 Section(title: range.sectionTitle, note: trailingTitle(telemetry)) {
@@ -60,10 +60,10 @@ struct MetricDetailPlaceholder: View {
                     .padding(.top, .space16)
                     .padding(.horizontal, .gutter)
 
-                axis(now: now)
+                MetricAxisLabels(labels: range.axisLabels(now: now))
                     .padding(.horizontal, .gutter)
 
-                legend
+                MetricLegend(title: range.previousTitle, note: nil)
                     .padding(.horizontal, .gutter)
 
                 Section(title: "Distribution", note: distributionCaption(telemetry), bottomGap: .space8) {
@@ -86,21 +86,16 @@ struct MetricDetailPlaceholder: View {
                 SkeletonBar(width: 74, height: 24, delay: 0.08)
                     .matchingLineHeight(.scoutNumberXL)
 
-                SkeletonBar(width: 74, height: telemetry == .meter ? 11 : 9, delay: 0.08)
-                    .matchingLineHeight(.scoutRow)
+                if telemetry == .meter {
+                    SkeletonBar(width: 74, height: 11, delay: 0.08)
+                        .matchingLineHeight(.scoutRow)
+                }
             }
 
             SkeletonBar(width: 120, height: 9, delay: 0.08)
                 .matchingLineHeight(.scoutCaption)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var legend: some View {
-        SkeletonBar(width: 74, height: 8, delay: 0.2)
-            .matchingLineHeight(.scoutFootnote)
-            .padding(.top, .space10)
-            .padding(.bottom, .space16)
     }
 }
 

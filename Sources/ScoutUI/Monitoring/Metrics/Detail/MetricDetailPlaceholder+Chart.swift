@@ -10,20 +10,6 @@ import Scout
 import SwiftUI
 
 extension MetricDetailPlaceholder {
-    func axis(now: Date) -> some View {
-        HStack(spacing: 0) {
-            ForEach(Array(range.axisLabels(now: now).enumerated()), id: \.offset) { index, _ in
-                if index > 0 {
-                    Spacer(minLength: 0)
-                }
-
-                SkeletonBar(width: 30, height: 8, delay: 0.16)
-            }
-        }
-        .frame(height: 12)
-        .padding(.top, .space4)
-    }
-
     var percentileSelector: some View {
         ReadoutTabStrip(
             values: MetricQuantile.allCases,
@@ -53,6 +39,6 @@ extension MetricDetailPlaceholder {
     }
 
     func chartSkeleton(height: CGFloat, delay: Double) -> some View {
-        SkeletonBar(height: height, delay: delay, cornerRadius: .radiusBadge)
+        SkeletonBar(height: height, delay: delay, cornerRadius: .radiusBadge, fill: .surfaceGrey)
     }
 }
