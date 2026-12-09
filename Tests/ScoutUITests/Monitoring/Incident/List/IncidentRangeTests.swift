@@ -40,6 +40,13 @@ struct IncidentRangeTests {
         #expect(IncidentRange.allCases.map(\.title) == ["7 days", "30 days", "Year"])
     }
 
+    @Test("The empty state offers the next wider range up to a year")
+    func wider() {
+        #expect(IncidentRange.week.wider == .month)
+        #expect(IncidentRange.month.wider == .year)
+        #expect(IncidentRange.year.wider == nil)
+    }
+
     @Test("A range splits into seven contiguous slices")
     func slices() {
         for range in IncidentRange.allCases {

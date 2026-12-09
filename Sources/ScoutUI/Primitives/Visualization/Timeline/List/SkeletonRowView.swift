@@ -9,7 +9,7 @@ import SwiftUI
 
 struct SkeletonRowView: View {
     let row: SkeletonRow
-    let delay: Double
+    let delay: Double?
     let showsSeparator: Bool
 
     var body: some View {
@@ -51,7 +51,7 @@ struct SkeletonRowView: View {
                     .fill(Color.timelineBackground)
                     .frame(width: 26, height: 26)
 
-                SkeletonBar(width: 20, height: 20, delay: delay, cornerRadius: .radiusBlock, fill: Color.timelineTrack)
+                SkeletonBar(width: 20, height: 20, delay: delay, cornerRadius: delay == nil ? .radiusRound : .radiusBlock, fill: Color.timelineTrack)
             }
             .offset(x: 11, y: height / 2 - 13)
         case .event:

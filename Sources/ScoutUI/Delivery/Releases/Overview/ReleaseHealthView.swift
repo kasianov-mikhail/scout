@@ -19,17 +19,16 @@ struct ReleaseHealthView: View {
                 ErrorView(description: Text(error.localizedDescription)) {
                     await provider.fetchAgain(in: database)
                 }
-            } else if case .success(let releases) = provider.result, releases.isEmpty {
-                ScoutUI.Placeholder(
-                    text: "No releases",
-                    systemImage: "shippingbox",
-                    description: "Release health appears once your app reports versions"
-                )
             } else {
                 ScrollView {
                     if case .success(let releases) = provider.result {
-                        content(releases: releases)
-                            .transition(.opacity)
+                        if releases.isEmpty {
+                            Empty()
+                                .transition(.opacity)
+                        } else {
+                            content(releases: releases)
+                                .transition(.opacity)
+                        }
                     } else {
                         Placeholder()
                             .transition(.opacity)

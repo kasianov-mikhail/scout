@@ -40,22 +40,11 @@ extension AlertListView {
 
         private var message: some View {
             VStack(spacing: 0) {
-                Image(systemName: "bell")
-                    .font(.book(size: 24))
-                    .foregroundStyle(Color.textMuted)
-                    .frame(width: 64, height: 64)
-                    .background(Color.surfaceGrey, in: Circle())
-                    .accessibilityHidden(true)
-
-                Text(verbatim: "No alert rules")
-                    .font(.scoutTitle)
-                    .padding(.top, .space12)
-
-                Text(verbatim: "Get notified when crash-free sessions drop or an event spikes.")
-                    .font(.scoutRow)
-                    .foregroundStyle(Color.textMuted)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, .space4)
+                FeedbackMessage(
+                    systemImage: "bell",
+                    title: "No alert rules",
+                    description: "Get notified when crash-free sessions drop or an event spikes."
+                )
 
                 Button(action: onShowTemplates) {
                     Text(verbatim: "Start from a template")
