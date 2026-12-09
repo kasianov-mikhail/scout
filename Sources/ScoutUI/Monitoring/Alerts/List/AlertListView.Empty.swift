@@ -40,7 +40,8 @@ extension AlertListView {
 
         private var message: some View {
             VStack(spacing: 0) {
-                Image("EmptyAlertBell", bundle: .module)
+                Image(systemName: "bell")
+                    .font(.book(size: 24))
                     .foregroundStyle(Color.textMuted)
                     .frame(width: 64, height: 64)
                     .background(Color.surfaceGrey, in: Circle())
