@@ -24,6 +24,7 @@ struct AlertNowCard: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: status)
+        .loadingInk(isLoading: status == nil)
     }
 
     private var value: some View {
@@ -35,20 +36,15 @@ struct AlertNowCard: View {
                     .monospacedDigit()
             } else {
                 SkeletonBar(width: 74, height: 16, delay: 0)
-                    .matchingLineHeight(.scoutNumberS)
             }
 
-            if status == nil {
-                SkeletonBar(width: 74, height: 8, delay: 0)
-                    .frame(height: 16, alignment: .leading)
-                    .padding(.leading, .space4)
-            } else {
+            if status != nil {
                 Text(verbatim: " \(unit)")
                     .font(.scoutCaption)
                     .foregroundStyle(Color.textMuted)
             }
         }
-        .padding(.vertical, .space10)
+        .frame(height: .rowRegular)
         .padding(.horizontal, .space8)
         .frame(maxWidth: .infinity, alignment: .leading)
     }

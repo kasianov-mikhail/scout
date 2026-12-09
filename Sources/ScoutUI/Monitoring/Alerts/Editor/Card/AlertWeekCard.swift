@@ -32,6 +32,7 @@ struct AlertWeekCard: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: week)
+        .loadingInk(isLoading: isLoading)
     }
 
     var dates: [Date] {
@@ -41,12 +42,12 @@ struct AlertWeekCard: View {
         return AlertWeek.weekDays(ending: Date().startOfDay)
     }
 
-    var isLoading: Bool {
+    private var isLoading: Bool {
         week == nil && !isFailed
     }
 
     private func summary(_ counts: [AlertDraft.Sensitivity: Int]?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
+        HStack(alignment: isLoading ? .center : .firstTextBaseline, spacing: .space4) {
             if let count = counts?[draft.sensitivity] {
                 Text(verbatim: "\(count)")
                     .font(.scoutNumberS)
@@ -55,21 +56,14 @@ struct AlertWeekCard: View {
                 Text(verbatim: "—")
                     .font(.scoutNumberS)
             } else {
-                SkeletonBar(width: 28, height: 16, delay: 0)
-                    .matchingLineHeight(.scoutNumberS)
+                SkeletonBar(width: 13, height: 16, delay: 0)
             }
 
-            if isLoading {
-                SkeletonBar(width: 120, height: 8, delay: 0)
-                    .frame(height: 16, alignment: .leading)
-                    .padding(.leading, .space4)
-            } else {
-                Text(verbatim: " alerts with \(draft.sensitivity.title)")
-                    .font(.scoutCaption)
-                    .foregroundStyle(Color.textMuted)
-            }
+            Text(verbatim: "alerts with \(draft.sensitivity.title)")
+                .font(.scoutCaption)
+                .foregroundStyle(Color.textMuted)
         }
-        .padding(.vertical, .space10)
+        .frame(height: .rowRegular)
         .padding(.horizontal, .space8)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
