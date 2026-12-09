@@ -41,22 +41,11 @@ extension HangListView {
 
         private var message: some View {
             VStack(spacing: 0) {
-                Image(systemName: "hourglass")
-                    .font(.book(size: 24))
-                    .foregroundStyle(Color.textMuted)
-                    .frame(width: 64, height: 64)
-                    .background(Color.surfaceGrey, in: Circle())
-                    .accessibilityHidden(true)
-
-                Text(verbatim: title)
-                    .font(.scoutTitle)
-                    .padding(.top, .space12)
-
-                Text(verbatim: "No unresponsive main threads in this period.")
-                    .font(.scoutRow)
-                    .foregroundStyle(Color.textMuted)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, .space4)
+                FeedbackMessage(
+                    systemImage: "hourglass",
+                    title: title,
+                    description: "No unresponsive main threads in this period."
+                )
 
                 if let widerRange = range.wider {
                     Button {
