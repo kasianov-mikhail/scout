@@ -91,8 +91,7 @@ let package = Package(
                 .product(name: "Logging", package: "swift-log"),
             ],
             resources: [
-                .copy("PrivacyInfo.xcprivacy"),
-                .process("Artwork.xcassets"),
+                .copy("PrivacyInfo.xcprivacy")
             ]
         ),
         .target(
