@@ -41,23 +41,12 @@ extension Timeline {
 
         private var message: some View {
             VStack(spacing: 0) {
-                Image(systemName: "calendar.day.timeline.left")
-                    .font(.book(size: 24))
-                    .foregroundStyle(Color.textMuted)
-                    .frame(width: 64, height: 64)
-                    .background(Color.surfaceGrey, in: Circle())
-                    .accessibilityHidden(true)
-
-                Text(verbatim: "Nothing on the timeline yet")
-                    .font(.scoutTitle)
-                    .padding(.top, .space12)
-
-                Text(verbatim: "App launches, sessions and crashes line up here as they happen.")
-                    .font(.scoutRow)
-                    .foregroundStyle(Color.textMuted)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 333)
-                    .padding(.top, .space4)
+                FeedbackMessage(
+                    systemImage: "calendar.day.timeline.left",
+                    title: "Nothing on the timeline yet",
+                    description: "App launches, sessions and crashes line up here as they happen.",
+                    descriptionWidth: 333
+                )
             }
             .frame(maxWidth: .infinity)
         }
