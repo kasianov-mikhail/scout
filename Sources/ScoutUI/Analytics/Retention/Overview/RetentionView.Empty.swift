@@ -87,7 +87,11 @@ extension RetentionView {
                         .multilineTextAlignment(.center)
 
                     if let availableDate {
-                        Text(verbatim: "First results expected \(availableDate.formatted(.dateTime.day().month(.abbreviated))).")
+                        let format = Date.FormatStyle(locale: Locale(identifier: "en_US"), timeZone: .gmt)
+                            .month(.abbreviated)
+                            .day()
+
+                        Text(verbatim: "First results expected \(availableDate.formatted(format)).")
                             .font(.scoutCaptionStrong)
                             .foregroundStyle(Color.textMuted)
                             .padding(.top, .space4)
