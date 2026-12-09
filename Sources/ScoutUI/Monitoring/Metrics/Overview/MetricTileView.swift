@@ -12,18 +12,19 @@ struct MetricTileView: View {
     let isLeading: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: .space4) {
+        MetricTileLayout(isLeading: isLeading) {
             Text(verbatim: tile.displayName)
                 .font(.scoutCode)
                 .foregroundStyle(Color.textMuted)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .fadingEdge(width: 28)
+                .fadingEdge(width: .space12)
 
-            HStack(alignment: .firstTextBaseline, spacing: .space6) {
+            HStack(alignment: .firstTextBaseline, spacing: .space12) {
                 Text(verbatim: tile.valueLabel)
                     .font(.scoutNumberM)
                     .monospacedDigit()
+                    .layoutPriority(1)
 
                 Text(verbatim: tile.suffix)
                     .font(.scoutFootnote)
@@ -33,18 +34,6 @@ struct MetricTileView: View {
 
             MetricSparkline(values: tile.series)
                 .frame(height: 28)
-        }
-        .padding(.vertical, .space12)
-        .padding(.leading, isLeading ? 0 : 12)
-        .padding(.trailing, isLeading ? 12 : 0)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .overlay(alignment: .trailing) {
-            if isLeading {
-                Separator(axis: .vertical)
-            }
-        }
-        .overlay(alignment: .bottom) {
-            Separator()
         }
         .contentShape(.rect)
     }
