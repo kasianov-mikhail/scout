@@ -13,58 +13,43 @@ extension RetentionView {
 
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
-                hero
+                RetentionHero(subtitle: "people kept", placeholderWidth: 99)
                     .padding(.horizontal, .gutter)
+                    .accessibilityHidden(true)
 
                 RetentionDayTabs(overview: nil, day: $day)
                     .padding(.horizontal, .gutter)
                     .zIndex(1)
 
                 Section(title: "Kept per install week", note: "day \(day.rawValue)") {
-                    ForEach(0..<12, id: \.self) { index in
-                        row(index: index)
+                    ForEach(0..<8, id: \.self) { index in
+                        retentionLoadingRow(index: index)
                     }
                 }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: "Loading"))
-        }
-
-        private var hero: some View {
-            HStack(alignment: .firstTextBaseline, spacing: .space8) {
-                SkeletonBar(width: 120, height: 24, delay: 0.08)
-                    .frame(height: 40, alignment: .leading)
-                    .alignmentGuide(.firstTextBaseline) { _ in 32 }
-
-                SkeletonBar(width: 74, height: 9, delay: 0.08)
-                    .matchingLineHeight(.scoutBody)
-            }
-            .padding(.top, .space16)
-            .padding(.bottom, .space12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .bottom) {
-                Separator()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "Loading"))
             }
         }
+    }
+}
 
-        private func row(index: Int) -> some View {
-            let delay = 0.24 + Double(index) * 0.08
+@MainActor
+private func retentionLoadingRow(index: Int) -> some View {
+    let delay = 0.24 + Double(index) * 0.08
 
-            return HStack(spacing: .space8) {
-                SkeletonBar(width: 46, height: 9, delay: delay)
-                    .frame(width: 52, alignment: .leading)
+    return HStack(spacing: .space8) {
+        SkeletonBar(width: 46, height: 9, delay: delay)
+            .frame(width: 52, alignment: .leading)
 
-                SkeletonBar(height: 18, delay: delay)
+        SkeletonBar(height: 18, delay: delay, fill: .surfaceGrey)
 
-                SkeletonBar(width: 74, height: 9, delay: delay)
-                    .frame(width: 76, alignment: .trailing)
-            }
-            .frame(height: .rowTable)
-            .overlay(alignment: .bottom) {
-                if index < 11 {
-                    Separator.dashed
-                }
-            }
+        SkeletonBar(width: 74, height: 9, delay: delay)
+            .frame(width: 76, alignment: .trailing)
+    }
+    .frame(height: .rowTable)
+    .overlay(alignment: .bottom) {
+        if index < 7 {
+            Separator.dashed
         }
     }
 }
