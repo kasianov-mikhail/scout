@@ -69,6 +69,7 @@ struct IncidentGroupPlaceholder: View {
     }
 }
 
+@MainActor
 private func incidentGroupAffectedRow(title: String, delay: Double) -> some View {
     VStack(alignment: .leading, spacing: .space8) {
         HStack {
@@ -92,6 +93,7 @@ private func incidentGroupAffectedRow(title: String, delay: Double) -> some View
     .padding(.vertical, .space16)
 }
 
+@MainActor
 private func incidentGroupOccurrenceRow(index: Int) -> some View {
     let delay = 0.88 + Double(index) * 0.08
 
