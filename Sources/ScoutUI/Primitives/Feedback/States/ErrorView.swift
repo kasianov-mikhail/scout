@@ -5,11 +5,13 @@
 // license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
 
+import Foundation
 import SwiftUI
 
 struct ErrorView: View {
     let description: Text
     let retry: (() async -> Void)?
+    private var isOffline = false
 
     @State private var isRetrying = false
 
@@ -18,7 +20,27 @@ struct ErrorView: View {
         self.retry = retry
     }
 
+    init(error: Error, retry: (() async -> Void)?) {
+        self.init(description: error.localizedDescription, retry: retry)
+
+        let failure = error as NSError
+        let cause = failure.userInfo[NSUnderlyingErrorKey] as? NSError ?? failure
+        isOffline = cause.domain == NSURLErrorDomain && cause.code == URLError.notConnectedToInternet.rawValue
+    }
+
     var body: some View {
+        if isOffline {
+            OfflineScreen {
+                if let retry {
+                    retryControl(retry)
+                }
+            }
+        } else {
+            genericError
+        }
+    }
+
+    private var genericError: some View {
         VStack(spacing: .space16) {
             Spacer()
 
@@ -46,23 +68,35 @@ struct ErrorView: View {
 
     private func retryControl(_ retry: @escaping () async -> Void) -> some View {
         ZStack {
-            Button {
-                isRetrying = true
-                Task {
-                    await retry()
-                    isRetrying = false
-                }
-            } label: {
-                Text(verbatim: "Retry")
-            }
-            .buttonStyle(.prominent)
-            .opacity(isRetrying ? 0 : 1)
-            .disabled(isRetrying)
+            retryButton(retry)
 
             if isRetrying {
                 RingIndicator(size: 22)
             }
         }
+    }
+
+    @ViewBuilder
+    private func retryButton(_ retry: @escaping () async -> Void) -> some View {
+        let button = Button {
+            isRetrying = true
+            Task {
+                await retry()
+                isRetrying = false
+            }
+        } label: {
+            Text(verbatim: isOffline ? "Try again" : "Retry")
+        }
+
+        Group {
+            if isOffline {
+                button.buttonStyle(ErrorActionButtonStyle(role: .secondary))
+            } else {
+                button.buttonStyle(.prominent)
+            }
+        }
+        .opacity(isRetrying ? 0 : 1)
+        .disabled(isRetrying)
     }
 }
 
