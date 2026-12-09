@@ -8,12 +8,19 @@
 import Scout
 import SwiftUI
 
-private let nameWidths: [CGFloat] = [86, 62, 109, 47]
-private let rowCount = 8
+private struct IncidentTileSkeleton {
+    let count: CGFloat
+    let change: CGFloat
+    let name: CGFloat
 
-private enum PlaceholderSide {
-    case leading
-    case trailing
+    static let tiles = [
+        Self(count: 37, change: 27, name: 129),
+        Self(count: 22, change: 17, name: 173),
+        Self(count: 22, change: 18, name: 113),
+        Self(count: 22, change: 27, name: 173),
+        Self(count: 21, change: 15, name: 161),
+        Self(count: 17, change: 27, name: 57),
+    ]
 }
 
 extension IncidentList {
@@ -30,49 +37,52 @@ extension IncidentList {
                     .padding(.top, .space4)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                SectionGap()
-                    .padding(.top, .space8)
-                    .padding(.horizontal, -.gutter)
+                Separator()
+                    .padding(.top, 14)
 
-                IncidentGrid(count: rowCount) { index in
-                    tile(index: index, side: index.isMultiple(of: 2) ? .leading : .trailing)
+                IncidentGrid(count: IncidentTileSkeleton.tiles.count) { index in
+                    tile(index: index)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "Loading"))
             }
             .padding(.horizontal, .gutter)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: "Loading"))
         }
 
-        private func tile(index: Int, side: PlaceholderSide) -> some View {
+        private func tile(index: Int) -> some View {
             let delay = Double(index / 2) * 0.08
-            let nameWidth = nameWidths[index % nameWidths.count]
+            let tile = IncidentTileSkeleton.tiles[index]
+            let isLeading = index.isMultiple(of: 2)
 
             return VStack(alignment: .leading, spacing: .space6) {
                 HStack(alignment: .bottom, spacing: .space8) {
-                    SkeletonBar(width: 28, height: 24, delay: delay)
-                    SkeletonBar(width: 28, height: 10, delay: delay)
+                    SkeletonBar(width: tile.count, height: 24, delay: delay)
+                        .padding(.bottom, .space4)
+                    SkeletonBar(width: tile.change, height: 10, delay: delay)
                 }
                 .frame(height: 34, alignment: .bottom)
 
-                line(size: 13, width: nameWidth, height: 9, delay: delay)
-                line(size: 11, width: 120, height: 8, delay: delay)
-                SkeletonBar(height: 28, delay: delay, cornerRadius: .radiusBar)
+                incidentSkeletonLine(font: .scoutValue, width: tile.name, height: 9, delay: delay)
+                incidentSkeletonLine(font: .scoutMonoCaption, width: 120, height: 8, delay: delay)
+                SkeletonBar(height: 28, delay: delay, cornerRadius: .radiusBar, fill: .surfaceGrey)
                     .padding(.top, .space4)
             }
             .padding(.top, .space16)
             .padding(.bottom, .space12)
-            .padding(.leading, side == .trailing ? 14 : 0)
-            .padding(.trailing, side == .leading ? 14 : 0)
-        }
-
-        private func line(size: CGFloat, width: CGFloat, height: CGFloat, delay: Double) -> some View {
-            Text(verbatim: " ")
-                .font(.book(size: size, design: .monospaced))
-                .overlay(alignment: .leading) {
-                    SkeletonBar(width: width, height: height, delay: delay)
-                }
+            .padding(.leading, isLeading ? 0 : .space12)
+            .padding(.trailing, isLeading ? .space12 : 0)
         }
     }
+}
+
+private func incidentSkeletonLine(font: Font, width: CGFloat, height: CGFloat, delay: Double) -> some View {
+    Text(verbatim: " ")
+        .font(font)
+        .hidden()
+        .frame(maxWidth: width, alignment: .leading)
+        .overlay(alignment: .leading) {
+            SkeletonBar(height: height, delay: delay)
+        }
 }
 
 #Preview("Crashes loading") {
