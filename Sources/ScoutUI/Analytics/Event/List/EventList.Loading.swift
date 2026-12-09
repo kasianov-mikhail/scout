@@ -9,9 +9,8 @@ import SwiftUI
 
 extension EventList {
     struct Loading: View {
-        @Environment(\.dismiss) private var dismiss
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @State private var showsSlowNotice = false
+        @Binding var showsSlowNotice: Bool
 
         var body: some View {
             ScrollView {
@@ -20,14 +19,9 @@ extension EventList {
             }
             .scrollIndicators(.hidden)
             .scrollDisabled(showsSlowNotice)
-            .overlay {
-                if showsSlowNotice {
-                    SlowNotice(cancel: dismiss.callAsFunction)
-                        .padding(.bottom, 60)
-                        .transition(.opacity)
-                }
-            }
             .task {
+                showsSlowNotice = false
+
                 guard (try? await Task.sleep(for: .seconds(3))) != nil, !Task.isCancelled else {
                     return
                 }
