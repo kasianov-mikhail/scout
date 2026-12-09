@@ -35,6 +35,15 @@ struct RetentionOverview {
         kept(day: day).formatted(.count)
     }
 
+    func firstPendingDate(day: RetentionDay, now: Date) -> Date? {
+        guard maturedCount(day: day) == 0, let oldest = weeks.last else {
+            return nil
+        }
+
+        let date = day.availableDate(forWeek: oldest.id)
+        return date > now ? date : nil
+    }
+
     func average(day: RetentionDay) -> Double? {
         weeks.matured(onDay: day).average(onDay: day.rawValue)
     }

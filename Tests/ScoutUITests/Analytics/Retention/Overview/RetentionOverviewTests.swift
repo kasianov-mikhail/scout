@@ -127,6 +127,24 @@ struct RetentionOverviewTests {
         #expect(metric.pointsLabel == "+10 pt")
     }
 
+    @Test("Uses the oldest visible week to estimate the first pending result")
+    func firstPendingDate() {
+        let overview = RetentionOverview(cohorts: cohorts(day7: [nil, nil]))
+
+        #expect(overview.firstPendingDate(day: .day7, now: now) == now.addingDay(7))
+    }
+
+    @Test("Omits the estimate for absent, overdue and mature cohorts")
+    func noPendingDate() {
+        let empty = RetentionOverview(cohorts: [])
+        let overdue = RetentionOverview(cohorts: cohorts(day7: [nil, nil, nil]))
+        let mature = RetentionOverview(cohorts: cohorts(day7: [nil, 0]))
+
+        #expect(empty.firstPendingDate(day: .day7, now: now) == nil)
+        #expect(overdue.firstPendingDate(day: .day7, now: now) == nil)
+        #expect(mature.firstPendingDate(day: .day7, now: now) == nil)
+    }
+
     @Test("The widest bar is the largest install count in the window")
     func maxInstalls() {
         let overview = RetentionOverview(cohorts: cohorts(day7: [Double?](repeating: 0.2, count: 10)))

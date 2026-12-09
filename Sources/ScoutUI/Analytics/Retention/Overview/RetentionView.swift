@@ -24,8 +24,13 @@ struct RetentionView: View {
             } else {
                 ScrollView {
                     if case .success(let cohorts) = provider.result {
-                        content(cohorts: cohorts)
-                            .transition(.opacity)
+                        if cohorts.isEmpty {
+                            Empty()
+                                .transition(.opacity)
+                        } else {
+                            content(cohorts: cohorts)
+                                .transition(.opacity)
+                        }
                     } else {
                         Placeholder(day: $day)
                             .transition(.opacity)
@@ -51,14 +56,21 @@ struct RetentionView: View {
 
     private func content(cohorts: [RetentionCohort]) -> some View {
         let overview = RetentionOverview(cohorts: cohorts)
+        let isPending = overview.maturedCount(day: day) == 0
 
         return LazyVStack(alignment: .leading, spacing: 0) {
-            RetentionHero(value: overview.keptLabel(day: day), subtitle: subtitle(overview: overview))
+            RetentionHero(value: isPending ? "—" : overview.keptLabel(day: day), subtitle: subtitle(overview: overview))
                 .padding(.horizontal, .gutter)
 
             RetentionDayTabs(overview: overview, day: $day)
                 .padding(.horizontal, .gutter)
                 .zIndex(1)
+
+            if isPending {
+                Empty.Message(day: day, availableDate: overview.firstPendingDate(day: day, now: .now))
+                    .padding(.horizontal, .gutter)
+                    .padding(.vertical, .space24)
+            }
 
             Section(title: "Kept per install week", note: "day \(day.rawValue)") {
                 ForEach(Array(overview.weeks.enumerated()), id: \.element.id) { index, cohort in
