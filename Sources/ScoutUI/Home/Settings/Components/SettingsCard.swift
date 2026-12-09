@@ -36,10 +36,11 @@ struct SettingsReadoutRow: View {
     var skeletonWidth: CGFloat = 74
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: .space4) {
+        HStack(alignment: value == nil ? .center : .firstTextBaseline, spacing: .space4) {
             if let value {
                 Text(verbatim: value)
                     .font(.scoutNumberS)
+                    .lineLimit(1)
             } else {
                 SkeletonBar(width: skeletonWidth, height: 16, delay: 0)
             }
@@ -48,6 +49,7 @@ struct SettingsReadoutRow: View {
                 Text(verbatim: caption)
                     .font(.scoutCaption)
                     .foregroundStyle(Color.textMuted)
+                    .lineLimit(1)
             } else if let captionSkeletonWidth {
                 SkeletonBar(width: captionSkeletonWidth, height: 9, delay: 0)
             }
@@ -55,7 +57,7 @@ struct SettingsReadoutRow: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, .space8)
-        .padding(.vertical, .space10)
+        .frame(height: .rowRegular)
     }
 }
 

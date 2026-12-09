@@ -12,6 +12,7 @@ import SwiftUI
 struct SettingsColumn: View {
     let title: String
     let value: String?
+    var skeletonWidth: CGFloat = 46
     var isLast = false
 
     var body: some View {
@@ -26,13 +27,13 @@ struct SettingsColumn: View {
                     .font(.scoutRowStrong)
                     .lineLimit(1)
             } else {
-                SkeletonBar(width: 46, height: 11, delay: 0)
+                SkeletonBar(width: skeletonWidth, height: 11, delay: 0)
                     .frame(height: 18, alignment: .center)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, .space8)
-        .padding(.vertical, .space8)
+        .frame(height: 50)
         .overlay(alignment: .trailing) {
             if !isLast {
                 Separator(axis: .vertical)
