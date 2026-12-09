@@ -133,6 +133,8 @@ struct EventList<Header: View>: View {
 
         if let cursor = provider.cursor {
             PaginationFooter {
+                EventPagePlaceholder()
+            } action: {
                 await provider.fetchMore(cursor: cursor, in: database)
             }
         }

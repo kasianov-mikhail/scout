@@ -19,8 +19,7 @@ extension EventList {
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(0..<(showsSlowNotice ? 18 : 16), id: \.self) { index in
-                    row(index)
-                        .padding(.horizontal, -16)
+                    EventLoadingRow(index: index, showsSlowNotice: showsSlowNotice)
                 }
             }
             .padding(.horizontal, .gutter)
@@ -40,37 +39,65 @@ extension EventList {
 
             return .easeInOut(duration: 1.2).repeatForever(autoreverses: true)
         }
+    }
+}
 
-        private func row(_ index: Int) -> some View {
-            let delay = Double(index) * 0.08
+struct EventPagePlaceholder: View {
+    private let opacities = [1.0, 0.6, 0.3]
 
-            return HStack(spacing: .space10) {
-                bar(width: 13, height: 13, delay: delay, cornerRadius: showsSlowNotice ? .radiusRound : .radiusBadge)
-                    .frame(width: 16, height: 16)
-
-                bar(width: nameWidths[index % nameWidths.count], height: 10, delay: delay)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                bar(width: 46, height: 8, delay: delay)
-                    .frame(width: 68, alignment: .trailing)
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(opacities.indices, id: \.self) { index in
+                EventLoadingRow(index: index, isPage: true)
+                    .opacity(opacities[index])
             }
-            .padding(.horizontal, .gutter)
-            .frame(height: .rowRegular)
-            .overlay(alignment: .bottom) {
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "Loading more events"))
+    }
+}
+
+private struct EventLoadingRow: View {
+    let index: Int
+    var showsSlowNotice = false
+    var isPage = false
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var delay: Double {
+        Double(index) * 0.08
+    }
+
+    var body: some View {
+        HStack(spacing: .space10) {
+            bar(width: 13, height: 13, cornerRadius: showsSlowNotice || isPage ? .radiusRound : .radiusBadge)
+                .frame(width: 16, height: 16)
+
+            bar(width: nameWidths[index % nameWidths.count], height: 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            bar(width: 46, height: 8)
+                .frame(width: 68, alignment: .trailing)
+        }
+        .padding(.horizontal, .gutter)
+        .frame(height: .rowRegular)
+        .overlay(alignment: .bottom) {
+            if !isPage || index < 2 {
                 Separator()
                     .padding(.leading, 42)
             }
         }
+        .padding(.horizontal, -.gutter)
+    }
 
-        @ViewBuilder
-        private func bar(width: CGFloat, height: CGFloat, delay: Double, cornerRadius: CGFloat = .radiusBlock) -> some View {
-            if showsSlowNotice || reduceMotion {
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .fill(Color.surfaceSkeleton)
-                    .frame(width: width, height: height)
-            } else {
-                SkeletonBar(width: width, height: height, delay: delay, cornerRadius: cornerRadius)
-            }
+    @ViewBuilder
+    private func bar(width: CGFloat, height: CGFloat, cornerRadius: CGFloat = .radiusBlock) -> some View {
+        if showsSlowNotice || isPage || reduceMotion {
+            RoundedRectangle(cornerRadius: cornerRadius)
+                .fill(Color.surfaceSkeleton)
+                .frame(width: width, height: height)
+        } else {
+            SkeletonBar(width: width, height: height, delay: delay, cornerRadius: cornerRadius)
         }
     }
 }
