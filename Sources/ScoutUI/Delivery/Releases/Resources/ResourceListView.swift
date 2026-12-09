@@ -12,14 +12,16 @@ struct ResourceListView: View {
     @StateObject var provider = IncidentTilesProvider<ResourceException>()
 
     var body: some View {
-        IncidentList(
-            provider: provider,
-            placeholder: Placeholder(
+        IncidentList(provider: provider) { _ in
+            SectionGap()
+                .padding(.top, .space8)
+
+            Placeholder(
                 text: "No resource exceptions",
                 systemImage: "checkmark.shield",
                 description: "No resource exceptions in this period"
             )
-        ) { tally, range in
+        } destination: { tally, range in
             IncidentGroupLoader(tally: tally, range: range) { occurrences in
                 ResourceGroupDetailView(occurrences: occurrences)
             }

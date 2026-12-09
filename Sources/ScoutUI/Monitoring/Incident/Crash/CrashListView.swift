@@ -12,14 +12,16 @@ struct CrashListView: View {
     @StateObject var provider = IncidentTilesProvider<Crash>()
 
     var body: some View {
-        IncidentList(
-            provider: provider,
-            placeholder: Placeholder(
+        IncidentList(provider: provider) { _ in
+            SectionGap()
+                .padding(.top, .space8)
+
+            Placeholder(
                 text: "No crashes",
                 systemImage: "checkmark.shield",
                 description: "No crash reports in this period"
             )
-        ) { tally, range in
+        } destination: { tally, range in
             IncidentGroupLoader(tally: tally, range: range) { occurrences in
                 CrashGroupDetailView(occurrences: occurrences)
             }
