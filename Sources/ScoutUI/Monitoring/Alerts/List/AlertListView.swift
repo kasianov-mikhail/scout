@@ -22,7 +22,7 @@ struct AlertListView: View {
     }
 
     var body: some View {
-        Rules(provider: provider)
+        Rules(provider: provider, onShowTemplates: { creation = .templates })
             .animation(.easeOut(duration: 0.2), value: provider.isLoading)
             .loadingInk(isLoading: provider.isLoading)
             .navigationTitle(en: "Alerts")
