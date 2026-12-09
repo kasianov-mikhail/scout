@@ -11,6 +11,7 @@ import SwiftUI
 extension AlertListView {
     struct Rules: View {
         @ObservedObject var provider: AlertProvider
+        let onShowTemplates: () -> Void
 
         @Environment(\.database) private var database
         @State private var selected: AlertStatus?
@@ -30,11 +31,8 @@ extension AlertListView {
                     await provider.fetchAgain(in: database)
                 }
             } else if case .success(let statuses) = provider.result, statuses.isEmpty {
-                ScoutUI.Placeholder(
-                    text: "No alert rules",
-                    systemImage: "bell.badge",
-                    description: "Add a rule to get notified when a metric misbehaves."
-                )
+                Empty(onShowTemplates: onShowTemplates)
+                    .transition(.opacity)
             } else {
                 ScrollView {
                     if case .success(let statuses) = provider.result {

@@ -38,24 +38,13 @@ extension EventList {
 
         var body: some View {
             VStack(spacing: 0) {
-                Image(systemName: "clock")
-                    .font(.book(size: 24))
-                    .foregroundStyle(Color.textMuted)
-                    .frame(width: 64, height: 64)
-                    .background(Color.surfaceGrey, in: Circle())
-                    .accessibilityHidden(true)
-
-                Text(verbatim: "Taking longer than usual")
-                    .font(.scoutTitle)
-                    .padding(.top, .space12)
-                    .accessibilityAddTraits(.isHeader)
-
-                Text(verbatim: "Scout is still loading events. You can wait or come back later.")
-                    .font(.scoutRow)
-                    .foregroundStyle(Color.textMuted)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 342)
-                    .padding(.top, .space4)
+                FeedbackMessage(
+                    systemImage: "clock",
+                    title: "Taking longer than usual",
+                    description: "Scout is still loading events. You can wait or come back later.",
+                    descriptionWidth: 342,
+                    titleIsHeader: true
+                )
 
                 Button(action: cancel) {
                     Text(verbatim: "Cancel")
