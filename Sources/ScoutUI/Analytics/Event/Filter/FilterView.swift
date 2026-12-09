@@ -42,22 +42,19 @@ struct FilterView: View {
     }
 
     private var resetBar: some View {
-        Button(action: draft.reset) {
-            Text(verbatim: "Reset Filter")
-                .font(.scoutRowStrong)
-                .foregroundStyle(Color.filterDestructive)
-                .frame(maxWidth: .infinity)
-                .frame(height: 47)
-                .background(Color.surface)
-                .overlay {
-                    RoundedRectangle(cornerRadius: .radiusBlock)
-                        .strokeBorder(Color.lineSeparator, lineWidth: 0.5)
-                }
+        FilterBox {
+            Button(action: draft.reset) {
+                Text(verbatim: "Reset Filter")
+                    .font(.scoutRowStrong)
+                    .foregroundStyle(Color.textDanger)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 48)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.solid)
         }
-        .buttonStyle(.solid)
         .padding(.horizontal, .gutter)
         .background(Color.surface)
-        .accessibilityLabel(Text(verbatim: "Reset Filter"))
     }
 
     private func apply() {

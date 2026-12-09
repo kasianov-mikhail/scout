@@ -15,12 +15,12 @@ struct FilterHeader: View {
     var body: some View {
         HStack(spacing: 0) {
             Button(action: close) {
-                CloseGlyph()
-                    .fill(Color.textPrimary)
-                    .frame(width: 14, height: 14)
-                    .frame(width: 44, height: 44)
+                Image(systemName: "xmark")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color.textPrimary)
+                    .frame(width: .touchTarget, height: .touchTarget)
                     .background(Circle().fill(Color.surface.opacity(0.72)))
-                    .overlay(Circle().strokeBorder(Color.textPrimary.opacity(0.08), lineWidth: 0.5))
+                    .overlay(Circle().strokeBorder(Color.textPrimary.opacity(0.08), lineWidth: .hairline))
                     .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
             }
             .buttonStyle(.solid)
@@ -33,10 +33,10 @@ struct FilterHeader: View {
                 .frame(maxWidth: .infinity)
 
             Button(action: apply) {
-                CheckGlyph()
-                    .fill(Color.textOnFill)
-                    .frame(width: 18, height: 14)
-                    .frame(width: 44, height: 44)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.textOnFill)
+                    .frame(width: .touchTarget, height: .touchTarget)
                     .background(Circle().fill(Color.filterAccent.opacity(isApplyEnabled ? 1 : 0.35)))
                     .shadow(color: Color.filterAccent.opacity(isApplyEnabled ? 0.3 : 0), radius: 4, y: 1)
             }
@@ -46,9 +46,6 @@ struct FilterHeader: View {
             .accessibilityLabel(Text(verbatim: "Show Events"))
         }
         .frame(height: 52)
-        .overlay(alignment: .bottom) {
-            Separator()
-        }
     }
 }
 
@@ -76,7 +73,7 @@ struct FilterBox<Content: View>: View {
             .clipShape(RoundedRectangle(cornerRadius: .radiusBlock))
             .overlay {
                 RoundedRectangle(cornerRadius: .radiusBlock)
-                    .strokeBorder(Color.lineSeparator, lineWidth: 0.5)
+                    .strokeBorder(Color.lineSeparator, lineWidth: .hairline)
             }
     }
 }

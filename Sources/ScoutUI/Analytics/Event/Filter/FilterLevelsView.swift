@@ -18,7 +18,7 @@ struct FilterLevelsView: View {
 
     var body: some View {
         FilterSection(title: "Levels") {
-            VStack(alignment: .leading, spacing: .space4) {
+            VStack(alignment: .leading, spacing: .space6) {
                 FilterBox {
                     VStack(spacing: 0) {
                         ForEach(Self.rows.indices, id: \.self) { index in
@@ -49,28 +49,22 @@ struct FilterLevelsView: View {
 
                 Text(verbatim: "Pick none to see every level.")
                     .font(.scoutCaption)
+                    .frame(height: 17)
                     .foregroundStyle(Color.textMuted)
             }
         }
     }
 }
 
-private let warningInk = Color.textCaution
-private let warningFill = Color.tintCaution
-private let errorInk = Color.textWarning
-private let errorFill = Color.tintWarning
-private let criticalInk = Color.textDanger
-private let criticalFill = Color.tintDanger
-
 extension EventLevel {
     fileprivate var filterInk: Color {
         switch self {
         case .warning:
-            warningInk
+            .textCaution
         case .error:
-            errorInk
+            .textWarning
         case .critical:
-            criticalInk
+            .textDanger
         default:
             .textPrimary
         }
@@ -79,11 +73,11 @@ extension EventLevel {
     fileprivate var filterTint: Color {
         switch self {
         case .warning:
-            warningFill
+            .tintCaution
         case .error:
-            errorFill
+            Color.fillWarning.opacity(0.14)
         case .critical:
-            criticalFill
+            .tintDanger
         default:
             .surfaceGrey
         }
