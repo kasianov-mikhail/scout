@@ -76,7 +76,7 @@ struct NetworkHourView: View {
             ListTitle(title: DateFormatter.networkHourLabel.string(from: date))
                 .padding(.horizontal, .gutter)
 
-            NetworkEndpointHeader(endpoint: endpoint, descriptor: "on " + DateFormatter.networkDayFull.string(from: date))
+            NetworkEndpointHeader(endpoint: endpoint, descriptor: DateFormatter.networkDayFull.string(from: date), descriptorAtEnd: true)
                 .padding(.horizontal, .gutter)
 
             if breakdown.total > 0 {

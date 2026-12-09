@@ -10,6 +10,7 @@ import SwiftUI
 struct NetworkEndpointHeader: View {
     let endpoint: NetworkEndpoint
     let descriptor: String
+    var descriptorAtEnd = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: .space6) {
@@ -42,13 +43,17 @@ struct NetworkEndpointHeader: View {
 
     private var phrase: String {
         let count = "\(endpoint.requests.networkCount) \(endpoint.requests == 1 ? "request" : "requests")"
-        var parts = ["\(count) \(descriptor)"]
+        var parts = [descriptorAtEnd ? count : "\(count) \(descriptor)"]
 
         if let successRate = endpoint.successRate {
             parts.append("\(successRate.networkPercent) ok")
         }
         if let p99 = endpoint.p99 {
             parts.append("p99 \(p99.duration)")
+        }
+
+        if descriptorAtEnd {
+            parts.append(descriptor)
         }
 
         return parts.joined(separator: " · ")
