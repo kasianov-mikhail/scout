@@ -15,17 +15,17 @@ extension BackendDetailView {
         SettingsColumnRow {
             switch backend.engine {
             case .cloudKit:
-                SettingsColumn(title: "Database", value: report.database)
-                SettingsColumn(title: "Schema", value: report.schema)
-                SettingsColumn(title: report.symbolsTitle, value: report.symbolsState, isLast: true)
+                SettingsColumn(title: "Database", value: report.database ?? "Public")
+                SettingsColumn(title: "Schema", value: report.schema, skeletonWidth: 77)
+                SettingsColumn(title: report.symbolsTitle, value: report.symbolsState, skeletonWidth: 70, isLast: true)
             case let .server(info):
                 SettingsColumn(title: "Transport", value: info.isSecure ? "HTTPS" : "HTTP")
                 SettingsColumn(title: "API key", value: info.hasAPIKey ? "Set" : "Not set")
-                SettingsColumn(title: report.symbolsTitle, value: report.symbolsState, isLast: true)
+                SettingsColumn(title: report.symbolsTitle, value: report.symbolsState, skeletonWidth: 70, isLast: true)
             case .local:
                 SettingsColumn(title: "Transport", value: "On Device")
                 SettingsColumn(title: "API key", value: "Not set")
-                SettingsColumn(title: report.symbolsTitle, value: report.symbolsState, isLast: true)
+                SettingsColumn(title: report.symbolsTitle, value: report.symbolsState, skeletonWidth: 70, isLast: true)
             }
         }
     }
@@ -37,8 +37,8 @@ extension BackendDetailView {
                 HStack(spacing: 0) {
                     SettingsReadoutRow(
                         value: report.storage,
-                        caption: report.storage == nil ? nil : report.storageCaption,
-                        captionSkeletonWidth: report.storage == nil ? 74 : nil
+                        caption: report.storageCaption ?? "counted by Scout as it writes",
+                        skeletonWidth: 68
                     )
 
                     SettingsCardAction(title: "Console") {
@@ -48,8 +48,9 @@ extension BackendDetailView {
             } else {
                 SettingsReadoutRow(
                     value: report.storage,
-                    caption: report.storage == nil ? nil : report.storageCaption,
-                    captionSkeletonWidth: report.storage == nil ? 74 : nil
+                    caption: report.storageCaption,
+                    captionSkeletonWidth: report.storage == nil ? 92 : nil,
+                    skeletonWidth: 62
                 )
 
                 SettingsColumnRow {
@@ -69,9 +70,8 @@ extension BackendDetailView {
             SettingsCard {
                 SettingsReadoutRow(
                     value: report.sendErrors,
-                    caption: report.sendErrors == nil ? nil : "devices could not send",
-                    captionSkeletonWidth: report.sendErrors == nil ? 74 : nil,
-                    skeletonWidth: 28
+                    caption: "devices could not send",
+                    skeletonWidth: 13
                 )
             }
 
@@ -83,14 +83,14 @@ extension BackendDetailView {
                 SettingsReadoutRow(
                     value: report.errorRate,
                     caption: report.errorRate == nil ? nil : report.requestCount,
-                    captionSkeletonWidth: report.requestCount == nil ? 120 : nil,
-                    skeletonWidth: 46
+                    captionSkeletonWidth: report.requestCount == nil ? 160 : nil,
+                    skeletonWidth: 50
                 )
 
                 SettingsColumnRow {
-                    SettingsColumn(title: "Server 5xx", value: report.serverErrors)
-                    SettingsColumn(title: "Too large", value: report.tooLarge)
-                    SettingsColumn(title: "Bad key", value: report.badKey, isLast: true)
+                    SettingsColumn(title: "Server 5xx", value: report.serverErrors, skeletonWidth: 40)
+                    SettingsColumn(title: "Too large", value: report.tooLarge, skeletonWidth: 10)
+                    SettingsColumn(title: "Bad key", value: report.badKey, skeletonWidth: 10, isLast: true)
                 }
             }
         }

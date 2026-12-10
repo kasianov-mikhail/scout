@@ -74,8 +74,7 @@ extension SettingsOverviewView {
             HStack(spacing: 0) {
                 SettingsReadoutRow(
                     value: cacheStatus.bytes == nil ? nil : cacheStatus.sizeLabel,
-                    caption: cacheStatus.bytes == nil ? nil : "on this iPhone",
-                    captionSkeletonWidth: cacheStatus.bytes == nil ? 74 : nil
+                    caption: "on this iPhone"
                 )
 
                 SettingsCardAction(title: "Clear", color: .textDanger) {

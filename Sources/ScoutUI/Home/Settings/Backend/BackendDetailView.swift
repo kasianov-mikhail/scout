@@ -47,7 +47,7 @@ struct BackendDetailView: View {
                             value: backend.status == nil ? nil : backend.status.healthLabel,
                             caption: report.statusDetail,
                             captionSkeletonWidth: backend.status == nil ? 120 : nil,
-                            skeletonWidth: 120
+                            skeletonWidth: 107
                         )
                     }
 
@@ -66,8 +66,8 @@ struct BackendDetailView: View {
                     SettingsCard {
                         SettingsReadoutRow(
                             value: report.latestEvent,
-                            caption: report.latestEvent == nil ? nil : (backend.isCloud ? "newest event in CloudKit" : "newest event on the server"),
-                            captionSkeletonWidth: report.latestEvent == nil ? 74 : nil
+                            caption: backend.isCloud ? "newest event in CloudKit" : "newest event on the server",
+                            skeletonWidth: 88
                         )
                     }
 
@@ -76,15 +76,14 @@ struct BackendDetailView: View {
                     SettingsCard {
                         SettingsReadoutRow(
                             value: report.pendingRecords,
-                            caption: report.pendingRecords == nil ? nil : "records waiting",
-                            captionSkeletonWidth: report.pendingRecords == nil ? 74 : nil,
-                            skeletonWidth: 28
+                            caption: "records waiting",
+                            skeletonWidth: backend.isCloud ? 13 : 24
                         )
 
                         SettingsColumnRow {
-                            SettingsColumn(title: "Last sent", value: report.lastSent)
-                            SettingsColumn(title: "Given up", value: report.givenUp)
-                            SettingsColumn(title: "Last error", value: report.lastError, isLast: true)
+                            SettingsColumn(title: "Last sent", value: report.lastSent, skeletonWidth: 72)
+                            SettingsColumn(title: "Given up", value: report.givenUp, skeletonWidth: 10)
+                            SettingsColumn(title: "Last error", value: report.lastError, skeletonWidth: 36, isLast: true)
                         }
                     }
 
