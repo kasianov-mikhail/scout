@@ -13,28 +13,17 @@ struct MetricHistogramChart: View {
     let bounds: [Double]
     let percentiles: Percentiles?
     let format: MetricHistogramFormat
+    var isLoading = false
 
     var body: some View {
         let layout = MetricHistogramLayout(counts: counts, bounds: bounds)
 
         VStack(spacing: 0) {
-            GeometryReader { proxy in
-                ZStack(alignment: .topLeading) {
-                    HStack(alignment: .bottom, spacing: .space2) {
-                        ForEach(counts.indices, id: \.self) { index in
-                            RoundedRectangle(cornerRadius: .radiusBar)
-                                .fill(counts[index] > 0 ? Color.metricBar : Color.surfaceGrey)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 96 * CGFloat(layout.fraction(counts[index])))
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-
-                    if let percentiles {
-                        marker(value: percentiles.p50, color: .fillAccent, title: "p50", layout: layout, width: proxy.size.width)
-                        marker(value: percentiles.p90, color: .metricTeal, title: "p90", layout: layout, width: proxy.size.width)
-                        marker(value: percentiles.p99, color: .hangText, title: "p99", layout: layout, width: proxy.size.width)
-                    }
+            Group {
+                if isLoading {
+                    SkeletonBar(height: 110, delay: 0.24, cornerRadius: .radiusBadge, fill: .surfaceGrey)
+                } else {
+                    plot(layout: layout)
                 }
             }
             .frame(height: 110)
@@ -43,6 +32,28 @@ struct MetricHistogramChart: View {
                 .frame(height: 16)
         }
         .frame(height: 126)
+    }
+
+    private func plot(layout: MetricHistogramLayout) -> some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .topLeading) {
+                HStack(alignment: .bottom, spacing: .space2) {
+                    ForEach(counts.indices, id: \.self) { index in
+                        RoundedRectangle(cornerRadius: .radiusBar)
+                            .fill(counts[index] > 0 ? Color.metricBar : Color.surfaceGrey)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 96 * CGFloat(layout.fraction(counts[index])))
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+
+                if let percentiles {
+                    marker(value: percentiles.p50, color: .fillAccent, title: "p50", layout: layout, width: proxy.size.width)
+                    marker(value: percentiles.p90, color: .metricTeal, title: "p90", layout: layout, width: proxy.size.width)
+                    marker(value: percentiles.p99, color: .hangText, title: "p99", layout: layout, width: proxy.size.width)
+                }
+            }
+        }
     }
 
     private func marker(value: Double, color: Color, title: String, layout: MetricHistogramLayout, width: CGFloat) -> some View {
@@ -70,7 +81,7 @@ struct MetricHistogramChart: View {
                         .font(.book(size: 9, design: .monospaced))
                         .foregroundStyle(Color.textMuted)
                         .position(
-                            x: (CGFloat(index) + 0.5) / CGFloat(counts.count) * proxy.size.width,
+                            x: (CGFloat(index) + 0.5) / CGFloat(bounds.count + 1) * proxy.size.width,
                             y: 8
                         )
                 }
