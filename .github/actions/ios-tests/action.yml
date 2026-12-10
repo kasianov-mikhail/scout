@@ -81,8 +81,18 @@ runs:
     - name: Test
       id: test
       shell: bash
+      env:
+        TRACE_SQLITE: ${{ github.event_name == 'pull_request' && inputs.runtime == '17.5' }}
+        DEVICE_ID: ${{ steps.sim.outputs.udid }}
       run: |
         set -o pipefail
+        if [[ "$TRACE_SQLITE" == true ]]; then
+          diagnostics="$RUNNER_TEMP/scout-sqlite"
+          mkdir -p "$diagnostics"
+          bash .github/scripts/trace-sqlite.sh "$diagnostics" "$DEVICE_ID" &
+          trace_pid=$!
+          trap 'touch "$diagnostics/done"; wait "$trace_pid" || true' EXIT
+        fi
         xcodebuild \
           -scheme Scout-Package \
           -configuration ${{ inputs.configuration }} \
@@ -94,6 +104,18 @@ runs:
           -parallel-testing-enabled NO \
           -resultBundlePath /tmp/test.xcresult \
           test-without-building 2>&1 | tee "$RUNNER_TEMP/scout-ios-tests.log"
+
+    - name: Save SQLite failure diagnostics
+      if: ${{ !cancelled() && github.event_name == 'pull_request' && inputs.runtime == '17.5' && steps.test.outcome == 'failure' }}
+      continue-on-error: true
+      uses: actions/upload-artifact@v4
+      with:
+        name: sqlite-ios-17.5-${{ inputs.configuration }}-attempt-${{ github.run_attempt }}
+        path: |
+          ${{ runner.temp }}/scout-sqlite/*.log
+          ${{ runner.temp }}/scout-sqlite/*.jsonl
+          ${{ runner.temp }}/scout-ios-tests.log
+        retention-days: 7
 
     # A failing test and a dead runner both leave xcodebuild with exit 65, so the bundle below tells them apart.
     # The caller fails the leg on this output, because a step inside a composite action is invisible to the jobs API.
