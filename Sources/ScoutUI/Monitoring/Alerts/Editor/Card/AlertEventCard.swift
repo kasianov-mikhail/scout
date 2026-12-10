@@ -42,13 +42,12 @@ struct AlertEventCard: View {
             Spacer(minLength: 0)
 
             if showsChange {
-                Text(verbatim: "Change")
-                    .font(.scoutRowStrong)
-                    .foregroundStyle(Color.textLink)
+                AlertChangeLabel()
             }
         }
         .frame(height: .rowSubtitle)
-        .padding(.horizontal, .space8)
+        .padding(.leading, .space8)
+        .padding(.trailing, showsChange ? 0 : .space8)
         .contentShape(Rectangle())
     }
 

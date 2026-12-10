@@ -75,14 +75,58 @@ struct AlertCloseButton: View {
 
 struct AlertSaveButton: View {
     let isEnabled: Bool
+    var isProminent = false
     let action: () -> Void
 
     var body: some View {
+        styledButton
+            .disabled(!isEnabled)
+            .accessibilityLabel(Text(verbatim: "Save"))
+    }
+
+    @ViewBuilder private var styledButton: some View {
+        if isProminent {
+            #if compiler(>=6.2) && os(iOS)
+                if #available(iOS 26.0, *) {
+                    button
+                        .buttonStyle(.glassProminent)
+                        .tint(Color.fillAccent)
+                } else {
+                    fallbackButton
+                }
+            #elseif os(iOS)
+                fallbackButton
+            #else
+                button
+            #endif
+        } else {
+            button
+        }
+    }
+
+    private var fallbackButton: some View {
+        button
+            .buttonStyle(.borderedProminent)
+            .tint(Color.fillAccent)
+    }
+
+    private var button: some View {
         Button(action: action) {
             Image(systemName: "checkmark")
                 .font(.scoutRowStrong)
         }
-        .disabled(!isEnabled)
-        .accessibilityLabel(Text(verbatim: "Save"))
+    }
+}
+
+struct AlertChangeLabel: View {
+    var body: some View {
+        Text(verbatim: "Change")
+            .font(.scoutRowStrong)
+            .foregroundStyle(Color.textLink)
+            .frame(width: 88, height: .rowSubtitle)
+            .overlay(alignment: .leading) {
+                Separator(axis: .vertical)
+            }
+            .contentShape(Rectangle())
     }
 }

@@ -39,7 +39,7 @@ struct AlertFormView: View {
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    AlertSaveButton(isEnabled: draft.isValid) {
+                    AlertSaveButton(isEnabled: draft.isValid, isProminent: true) {
                         save()
                     }
                 }
