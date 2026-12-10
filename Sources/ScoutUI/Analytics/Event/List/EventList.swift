@@ -20,10 +20,13 @@ private struct EventRowFramesKey: PreferenceKey {
 
 struct EventList<Header: View>: View {
     @Environment(\.database) var database
+    @Environment(\.dismiss) private var dismiss
     @ObservedObject var provider: EventProvider
     var retry: (() async -> Void)? = nil
+    var loadingQuery: EventQuery? = nil
     @ViewBuilder let header: () -> Header
 
+    @State private var showsSlowNotice = false
     @State private var anchor = EventScrollAnchor()
     @State private var firstID: Event.ID?
 
@@ -46,6 +49,13 @@ struct EventList<Header: View>: View {
         }
         .animation(.easeOut(duration: 0.2), value: provider.records == nil)
         .loadingInk(isLoading: provider.records == nil)
+        .overlay {
+            if showsSlowNotice, provider.records == nil, provider.error == nil {
+                SlowNotice(cancel: dismiss.callAsFunction)
+                    .padding(.bottom, 60)
+                    .transition(.opacity)
+            }
+        }
         .message($provider.message)
     }
 
@@ -60,21 +70,16 @@ struct EventList<Header: View>: View {
                     description: "Events will appear here once your app starts logging",
                     code: "logger.info(\"button_tapped\")"
                 )
-            } else {
+            } else if let events = provider.records {
                 ScrollView {
-                    if let events = provider.records {
-                        LazyVStack(alignment: .leading, spacing: 0) {
-                            header()
-                            rows(for: events)
-                        }
-                        .padding(.horizontal, .gutter)
-                        .animation(nil, value: UUID())
-                        .transition(.opacity)
-                    } else {
-                        Placeholder()
-                            .transition(.opacity)
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        header()
+                        rows(for: events)
                     }
+                    .padding(.horizontal, .gutter)
+                    .animation(nil, value: UUID())
                 }
+                .transition(.opacity)
                 .scrollIndicators(.hidden)
                 .coordinateSpace(name: eventScrollSpace)
                 .onPreferenceChange(EventRowFramesKey.self) { frames in
@@ -83,6 +88,10 @@ struct EventList<Header: View>: View {
                     }
                     anchor.track(frames: frames)
                 }
+            } else {
+                Loading(showsSlowNotice: $showsSlowNotice)
+                    .id(loadingQuery)
+                    .transition(.opacity)
             }
         }
     }
@@ -131,8 +140,8 @@ struct EventList<Header: View>: View {
 }
 
 extension EventList where Header == EmptyView {
-    init(provider: EventProvider, retry: (() async -> Void)? = nil) {
-        self.init(provider: provider, retry: retry) { EmptyView() }
+    init(provider: EventProvider, retry: (() async -> Void)? = nil, loadingQuery: EventQuery? = nil) {
+        self.init(provider: provider, retry: retry, loadingQuery: loadingQuery) { EmptyView() }
     }
 }
 

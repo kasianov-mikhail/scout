@@ -17,7 +17,7 @@ struct AnalyticsView: View {
     @Environment(\.database) private var database
 
     var body: some View {
-        EventList(provider: activeProvider, retry: retry)
+        EventList(provider: activeProvider, retry: retry, loadingQuery: filter)
             .eventFilter($filter, provider: provider, search: search)
             .autoRefresh(id: filter) {
                 await refresh()
