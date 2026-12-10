@@ -44,31 +44,18 @@ extension MetricsListView {
             let delay = Double(index / 2) * 0.08
             let nameWidth = Self.nameWidths[index % Self.nameWidths.count]
 
-            return VStack(alignment: .leading, spacing: .space4) {
+            return MetricTileLayout(isLeading: isLeading) {
                 SkeletonBar(width: nameWidth, height: 9, delay: delay)
                     .matchingLineHeight(.scoutCode)
-                    .frame(maxWidth: .infinity, alignment: .leading)
 
-                HStack(alignment: .firstTextBaseline, spacing: .space6) {
+                HStack(spacing: .space6) {
                     SkeletonBar(width: 74, height: 20, delay: delay)
                         .matchingLineHeight(.scoutNumberM)
                     SkeletonBar(width: 28, height: 6, delay: delay)
                         .matchingLineHeight(.scoutFootnote)
                 }
 
-                SkeletonBar(height: 28, delay: delay, cornerRadius: .radiusBadge)
-            }
-            .padding(.vertical, .space12)
-            .padding(.leading, isLeading ? 0 : 12)
-            .padding(.trailing, isLeading ? 12 : 0)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .overlay(alignment: .trailing) {
-                if isLeading {
-                    Separator(axis: .vertical)
-                }
-            }
-            .overlay(alignment: .bottom) {
-                Separator()
+                SkeletonBar(height: 28, delay: delay, cornerRadius: .radiusBadge, fill: .surfaceGrey)
             }
         }
     }

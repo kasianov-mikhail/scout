@@ -81,6 +81,11 @@ struct MetricsListView: View {
 
                     if index + 1 < tiles.count {
                         tile(tiles[index + 1], isLeading: false)
+                    } else {
+                        Color.clear
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 0)
+                            .accessibilityHidden(true)
                     }
                 }
             }
