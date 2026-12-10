@@ -33,11 +33,11 @@ struct Timeline: View {
                     await load()
                 }
             case .success where provider.entries.isEmpty:
-                ScoutUI.Placeholder(
-                    text: "No timeline",
-                    systemImage: "calendar.day.timeline.left",
-                    description: "Activity appears here once this device reports a launch"
-                )
+                ScrollView {
+                    Empty()
+                }
+                .scrollIndicators(.hidden)
+                .transition(.opacity)
             case .success:
                 list.transition(.opacity)
             }
