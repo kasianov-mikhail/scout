@@ -21,6 +21,11 @@ struct AlertListView: View {
         var id: String { rawValue }
     }
 
+    init(provider: AlertProvider, startsCreating: Bool = false) {
+        self.provider = provider
+        self._creation = State(initialValue: startsCreating ? .composer : nil)
+    }
+
     var body: some View {
         Rules(provider: provider)
             .animation(.easeOut(duration: 0.2), value: provider.isLoading)

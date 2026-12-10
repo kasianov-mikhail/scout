@@ -9,7 +9,7 @@ import SwiftUI
 
 struct HomeAlertSection: View {
     private enum Destination: Hashable {
-        case alerts
+        case alerts(startsCreating: Bool)
     }
 
     let history: AlertHistory
@@ -25,38 +25,33 @@ struct HomeAlertSection: View {
 
     var body: some View {
         Button {
-            path.append(Destination.alerts)
+            path.append(Destination.alerts(startsCreating: history.isEmpty))
         } label: {
-            if history.isEmpty {
-                Empty(rulesLabel: history.rulesLabel)
-            } else {
-                content(history: history)
-            }
+            content
         }
         .buttonStyle(.solid)
-        .navigationDestination(for: Destination.self) { _ in
-            AlertListView(provider: alerts)
+        .navigationDestination(for: Destination.self) { destination in
+            switch destination {
+            case .alerts(let startsCreating):
+                AlertListView(provider: alerts, startsCreating: startsCreating)
+            }
         }
         .padding(.horizontal, .gutter)
     }
 
-    private func content(history: AlertHistory) -> some View {
-        VStack(alignment: .leading, spacing: .space6) {
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: "ALERTS")
                     .font(.scoutCaptionStrong)
 
                 Spacer()
 
-                if history.firing > 0 {
-                    Text(verbatim: "\(history.firing) firing")
-                        .font(.scoutCaptionStrong)
-                        .foregroundStyle(Color.textDanger)
-                }
+                status
             }
 
             AlertHealthStrip(buckets: history.buckets)
-                .padding(.top, .space4)
+                .padding(.top, .space10)
 
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: history.summary)
@@ -65,15 +60,33 @@ struct HomeAlertSection: View {
                 Spacer()
 
                 Text(verbatim: history.rulesLabel)
+                    .fixedSize(horizontal: true, vertical: false)
             }
             .font(.scoutCaption)
             .foregroundStyle(Color.textMuted)
-            .padding(.top, .space2)
+            .padding(.top, .space8)
         }
-        .padding(.top, .space12)
-        .padding(.bottom, .space16)
+        .padding(.top, .space18)
+        .padding(.bottom, .space12)
+        .overlay(alignment: .bottom) {
+            Separator()
+        }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var status: some View {
+        Text(verbatim: history.statusLabel)
+            .font(history.isEmpty || history.firing > 0 ? .scoutCaptionStrong : .scoutCaption)
+            .foregroundStyle(statusColor)
+    }
+
+    private var statusColor: Color {
+        if history.isEmpty {
+            return .textLink
+        }
+
+        return history.firing > 0 ? .textDanger : .textMuted
     }
 }
 

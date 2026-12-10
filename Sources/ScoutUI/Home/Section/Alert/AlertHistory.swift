@@ -23,7 +23,25 @@ struct AlertHistory: Equatable {
 }
 
 extension AlertHistory {
+    var statusLabel: String {
+        if isEmpty {
+            return "Add rule"
+        }
+        if firing > 0 {
+            return "\(firing) firing"
+        }
+
+        return muted == total ? "All muted" : "All clear"
+    }
+
     var summary: String {
+        if isEmpty {
+            return "Get notified about crashes and spikes."
+        }
+        if firing == 0 {
+            return muted == total ? "\(muted) muted" : "\(armed) armed · \(muted) muted"
+        }
+
         let extra = firing > 1 ? " +\(firing - 1)" : ""
         return "\(rule)\(extra) · \(armed) armed · \(muted) muted"
     }
