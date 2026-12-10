@@ -13,15 +13,17 @@ struct HomeActivitySection: View {
 
     let users: ActiveUsers
     let activity: ActivityProvider
+    let sessions: StatProvider
     let zoom: Namespace.ID
 
     @Binding private var path: NavigationPath
 
     @State private var selected = HomeActivitySelection.dau
 
-    init(users: ActiveUsers, activity: ActivityProvider, zoom: Namespace.ID, path: Binding<NavigationPath>) {
+    init(users: ActiveUsers, activity: ActivityProvider, sessions: StatProvider, zoom: Namespace.ID, path: Binding<NavigationPath>) {
         self.users = users
         self.activity = activity
+        self.sessions = sessions
         self.zoom = zoom
         self._path = path
     }
@@ -33,7 +35,7 @@ struct HomeActivitySection: View {
                 case .dau:
                     ActivityView(activity: activity)
                 case .sessions:
-                    SessionsView()
+                    SessionsView(sessions: sessions, activity: activity)
                 case .devices:
                     DevicesView()
                 }
@@ -145,6 +147,7 @@ struct HomeActivitySection: View {
             HomeActivitySection(
                 users: .sample,
                 activity: ActivityProvider(.success(ActivityPoint.samples)),
+                sessions: StatProvider(.success(.sample), subject: .sessions),
                 zoom: zoom,
                 path: $path
             )

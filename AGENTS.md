@@ -1,5 +1,11 @@
 # Scout conventions
 
+## Design references
+
+- Before editing Scout UI in Figma or in code, search the entire Scout design file for precedents. Search first by purpose, then by visual form. For example, check how Scout presents an hourly series before looking for a similar column chart.
+- At the start of each Scout UI task, load the current outline of every page in the Scout Figma file through MCP. Include screen and component names and relevant section labels, including pages outside the area being edited. Search that live context across the entire file.
+- Open the closest existing references and check their live frames or renders before editing. Reuse the relevant Scout patterns for labels, units, states, alignment, spacing, and interaction. Follow any explicit design decision the user gives for the current task.
+
 ## UI strings
 
 - Scout UI strings must always render in source English: use `Text(verbatim: …)` for literals (or `.navigationTitle(en: …)` for titles) so they don't resolve through the host app's `LocalizedStringKey` catalog.
