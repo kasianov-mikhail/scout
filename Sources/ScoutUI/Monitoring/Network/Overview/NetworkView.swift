@@ -41,18 +41,14 @@ struct NetworkView: View {
                 await provider.fetchAgain(in: database)
             }
         } else if isEmpty {
-            VStack(spacing: 0) {
-                RangeStrip(selection: $range, ranges: NetworkRange.allCases, title: \.title)
-
-                SectionGap()
-                    .padding(.top, .space8)
-
-                ScoutUI.Placeholder(
-                    text: "No requests",
-                    systemImage: "network",
-                    description: "No network requests have been recorded in this period"
-                )
+            ScrollView {
+                VStack(spacing: 0) {
+                    RangeStrip(selection: $range, ranges: NetworkRange.allCases, title: \.title)
+                    Empty()
+                }
             }
+            .scrollIndicators(.hidden)
+            .transition(.opacity)
         } else {
             ScrollView {
                 if case .success(let report) = provider.result {
