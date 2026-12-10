@@ -9,18 +9,23 @@ import SwiftUI
 
 struct NetworkLatencyChart: View {
     let histogram: LatencyHistogram
+    var isLoading = false
 
     var body: some View {
         HStack(alignment: .bottom, spacing: .space4) {
             ForEach(histogram.networkBands) { band in
                 VStack(spacing: .space4) {
-                    ZStack(alignment: .bottom) {
-                        Color.clear
-                            .frame(height: 64)
+                    if isLoading {
+                        SkeletonBar(height: 64, delay: 0.72, cornerRadius: 0)
+                    } else {
+                        ZStack(alignment: .bottom) {
+                            Color.clear
+                                .frame(height: 64)
 
-                        Rectangle()
-                            .fill(band.isSlow ? Color.networkSlow : Color.networkTrack)
-                            .frame(height: height(band))
+                            Rectangle()
+                                .fill(band.isSlow ? Color.networkSlow : Color.networkTrack)
+                                .frame(height: height(band))
+                        }
                     }
 
                     Text(verbatim: band.label)
@@ -50,6 +55,7 @@ struct NetworkLatencyChart: View {
 
 struct NetworkPercentileRow: View {
     let percentiles: Percentiles?
+    var isLoading = false
 
     var body: some View {
         HStack(spacing: .space16) {
@@ -66,9 +72,14 @@ struct NetworkPercentileRow: View {
         HStack(spacing: .space6) {
             Text(verbatim: label)
                 .foregroundStyle(Color.textMuted)
-            Text(verbatim: value)
-                .font(.weighted(size: 12, weight: weight, design: .monospaced))
-                .foregroundStyle(color)
+            if isLoading {
+                SkeletonBar(width: 34, height: 9, delay: 0.8)
+                    .matchingLineHeight(.scoutCode)
+            } else {
+                Text(verbatim: value)
+                    .font(.weighted(size: 12, weight: weight, design: .monospaced))
+                    .foregroundStyle(color)
+            }
         }
     }
 }
