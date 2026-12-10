@@ -40,8 +40,8 @@ extension CGFloat {
 
     // MARK: - Size
 
-    static let sectionGap: CGFloat = 10
-    static let sectionHeaderHeight: CGFloat = 56
+    static let sectionGap: CGFloat = 12
+    static let sectionHeaderHeight: CGFloat = 52
     static let navbarHeight: CGFloat = 106
     static let outlineChipHeight: CGFloat = 26
     static let touchTarget: CGFloat = 44
