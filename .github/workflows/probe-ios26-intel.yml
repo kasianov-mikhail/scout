@@ -1,0 +1,24 @@
+name: Probe iOS 26 on Intel
+on:
+  push:
+    branches: [probe-ios26-intel]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-26-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Record runner and available runtimes
+        run: |
+          uname -m
+          xcodebuild -version
+          xcrun simctl list runtimes
+      - uses: ./.github/actions/ios-tests
+        with:
+          ios: '26'
+          device: iPhone 17
+          configuration: Debug
+      - name: Confirm tests executed
+        run: grep -E 'Test run with [1-9][0-9]* tests.*passed' "$RUNNER_TEMP/scout-ios-tests.log"
