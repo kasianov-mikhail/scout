@@ -8,11 +8,15 @@
 import SwiftUI
 
 struct TimelineRails: View {
-    let entry: TimelineEntry
+    let launch: TimelineEntry.Lane?
+    let session: TimelineEntry.Lane?
+    let connector: TimelineEntry.Connector?
+    let height: CGFloat
+    var forkColor = Color.timelineSession
 
     var body: some View {
         Canvas { context, size in
-            if let launch = entry.launch {
+            if let launch {
                 stroke(
                     lane: launch,
                     x: 24,
@@ -21,7 +25,7 @@ struct TimelineRails: View {
                 )
             }
 
-            if let session = entry.session {
+            if let session {
                 stroke(
                     lane: session,
                     x: 48,
@@ -30,11 +34,11 @@ struct TimelineRails: View {
                 )
             }
 
-            if let connector = entry.connector {
+            if let connector {
                 connectorPath(connector, context: &context)
             }
         }
-        .frame(height: entry.height)
+        .frame(height: height)
         .allowsHitTesting(false)
     }
 
@@ -73,10 +77,10 @@ struct TimelineRails: View {
             path.move(to: CGPoint(x: 24, y: 6))
             path.addCurve(to: CGPoint(x: 48, y: 36), control1: CGPoint(x: 24, y: 26), control2: CGPoint(x: 48, y: 14))
 
-            context.stroke(path, with: .color(Color.timelineSession), style: StrokeStyle(lineWidth: 2))
+            context.stroke(path, with: .color(forkColor), style: StrokeStyle(lineWidth: 2))
             context.fill(
                 Path(ellipseIn: CGRect(x: 21, y: 3, width: 6, height: 6)),
-                with: .color(Color.timelineSession)
+                with: .color(forkColor)
             )
         case .merge(let color, let dashed):
             var path = Path()
@@ -108,5 +112,11 @@ struct TimelineRails: View {
                 with: .color(color)
             )
         }
+    }
+}
+
+extension TimelineRails {
+    init(entry: TimelineEntry) {
+        self.init(launch: entry.launch, session: entry.session, connector: entry.connector, height: entry.height)
     }
 }
