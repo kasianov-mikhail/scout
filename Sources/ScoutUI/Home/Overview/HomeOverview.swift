@@ -31,7 +31,7 @@ struct HomeOverview: View {
             if let snapshot {
                 list(snapshot)
             } else if let error = providers.compactMap(\.error).first {
-                ErrorView(description: error.localizedDescription) {
+                ErrorView(error: error) {
                     await providers.fetchIfFailed(in: database)
                 }
             } else {

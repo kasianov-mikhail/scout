@@ -18,7 +18,7 @@ struct RetentionView: View {
     var body: some View {
         Group {
             if let error = provider.error {
-                ErrorView(description: Text(error.localizedDescription)) {
+                ErrorView(error: error) {
                     await provider.fetchAgain(in: database)
                 }
             } else {

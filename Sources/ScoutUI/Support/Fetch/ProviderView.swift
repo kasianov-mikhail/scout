@@ -22,7 +22,7 @@ struct ProviderView<P: Provider, Content: View>: View {
             case .success(let data):
                 content(data)
             case .failure(let error):
-                ErrorView(description: Text(error.localizedDescription)) {
+                ErrorView(error: error) {
                     await provider.fetchAgain(in: database)
                 }
             }

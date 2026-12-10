@@ -36,7 +36,7 @@ struct NetworkMonthView: View {
     @ViewBuilder
     private var content: some View {
         if let error = provider.error {
-            ErrorView(description: Text(error.localizedDescription)) {
+            ErrorView(error: error) {
                 await provider.fetchAgain(in: database)
             }
         } else if isEmpty {

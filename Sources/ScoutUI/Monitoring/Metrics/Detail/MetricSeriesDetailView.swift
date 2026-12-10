@@ -30,7 +30,7 @@ struct MetricSeriesDetailView<T: ChartNumeric>: View {
     var body: some View {
         Group {
             if let error = series.error {
-                ErrorView(description: Text(verbatim: error.localizedDescription)) {
+                ErrorView(error: error) {
                     await series.fetchAgain(in: database)
                 }
             } else if isEmpty {

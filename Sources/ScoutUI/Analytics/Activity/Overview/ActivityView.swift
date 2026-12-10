@@ -18,7 +18,7 @@ struct ActivityView: View {
     var body: some View {
         Group {
             if let error = activity.error {
-                ErrorView(description: Text(error.localizedDescription)) {
+                ErrorView(error: error) {
                     await activity.fetchAgain(in: database)
                 }
             } else {

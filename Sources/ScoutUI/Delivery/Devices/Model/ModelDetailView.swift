@@ -22,7 +22,7 @@ struct ModelDetailView: View {
     var body: some View {
         Group {
             if let error = provider.error {
-                ErrorView(description: Text(verbatim: error.localizedDescription)) {
+                ErrorView(error: error) {
                     await provider.fetchAgain(in: database)
                 }
             } else if case .success(let detail) = provider.result, detail.devices.isEmpty {
