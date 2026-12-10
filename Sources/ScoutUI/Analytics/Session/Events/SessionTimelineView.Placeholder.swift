@@ -61,7 +61,7 @@ extension SessionTimelineView {
                         .padding(.horizontal, .space8)
                         .frame(height: .outlineChipHeight)
                         .overlay {
-                            RoundedRectangle(cornerRadius: .radiusBadge).stroke(Color.timelineTrack, lineWidth: .hairline)
+                            Capsule().stroke(Color.lineSubtle, lineWidth: .hairline)
                         }
                 }
             }
