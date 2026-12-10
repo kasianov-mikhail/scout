@@ -11,7 +11,7 @@ import UserNotifications
 
 struct HomeOverview: View {
     var snapshot: HomeSnapshot? = nil
-    var cloudContainer: String? = nil
+    var backend: Backend? = nil
 
     @Binding var path: NavigationPath
 
@@ -32,7 +32,9 @@ struct HomeOverview: View {
             if let snapshot {
                 list(snapshot)
             } else if let error = providers.compactMap(\.error).first {
-                ErrorView(error: error, cloudContainer: cloudContainer) {
+                let unavailableCloudContainer = backend.flatMap { $0.isServiceUnavailable(error) ? $0.id : nil }
+
+                ErrorView(error: error, unavailableCloudContainer: unavailableCloudContainer) {
                     await providers.fetchIfFailed(in: database)
                 }
             } else {

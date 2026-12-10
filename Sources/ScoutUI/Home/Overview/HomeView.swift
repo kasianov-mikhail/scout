@@ -37,7 +37,7 @@ struct HomeView: View {
         NavigationStack(path: $path) {
             Group {
                 if let backend {
-                    HomeOverview(cloudContainer: backend.isCloudKit ? backend.id : nil, path: $path)
+                    HomeOverview(backend: backend, path: $path)
                 } else {
                     ErrorView(description: "Pass a CloudKit backend to inspect Scout data.", retry: nil)
                 }

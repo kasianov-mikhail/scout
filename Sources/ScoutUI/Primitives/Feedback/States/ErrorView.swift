@@ -5,7 +5,6 @@
 // license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
 
-import CloudKit
 import Foundation
 import SwiftUI
 
@@ -27,7 +26,7 @@ struct ErrorView: View {
         self.retry = retry
     }
 
-    init(error: Error, cloudContainer: String? = nil, retry: (() async -> Void)?) {
+    init(error: Error, unavailableCloudContainer: String? = nil, retry: (() async -> Void)?) {
         self.init(description: error.localizedDescription, retry: retry)
 
         let failure = error as NSError
@@ -35,8 +34,8 @@ struct ErrorView: View {
 
         if failures.contains(where: { $0.domain == NSURLErrorDomain && $0.code == URLError.notConnectedToInternet.rawValue }) {
             presentation = .offline
-        } else if let cloudContainer, failures.contains(where: { $0.domain == CKErrorDomain && $0.code == CKError.serviceUnavailable.rawValue }) {
-            presentation = .iCloudUnavailable(container: cloudContainer)
+        } else if let unavailableCloudContainer {
+            presentation = .iCloudUnavailable(container: unavailableCloudContainer)
         }
     }
 
