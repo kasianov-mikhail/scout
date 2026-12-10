@@ -47,9 +47,9 @@ extension MetricChart {
 
         if filled, points.count > 1, let first = points.first, let last = points.last {
             var area = Path()
-            area.move(to: CGPoint(x: first.x, y: size.height))
-            area.addLines(points)
-            area.addLine(to: CGPoint(x: last.x, y: size.height))
+            area.addLines(
+                [CGPoint(x: first.x, y: size.height)] + points + [CGPoint(x: last.x, y: size.height)]
+            )
             area.closeSubpath()
             context.fill(area, with: .color(Color.fillAccent.opacity(0.1)))
         }
