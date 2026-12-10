@@ -67,9 +67,8 @@ struct IncidentList<Element: RecordDecodable & Incident, Destination: View>: Vie
                 .padding(.top, .space4)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            SectionGap()
-                .padding(.top, .space8)
-                .padding(.horizontal, -.gutter)
+            Separator()
+                .padding(.top, 14)
 
             IncidentGrid(count: tiles.count) { index in
                 let tile = tiles[index]

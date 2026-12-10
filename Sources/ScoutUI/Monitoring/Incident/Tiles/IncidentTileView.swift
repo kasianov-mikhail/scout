@@ -36,8 +36,8 @@ struct IncidentTileView<Element: Incident>: View {
         }
         .padding(.top, .space16)
         .padding(.bottom, .space12)
-        .padding(.leading, side == .trailing ? 14 : 0)
-        .padding(.trailing, side == .leading ? 14 : 0)
+        .padding(.leading, side == .trailing ? .space12 : 0)
+        .padding(.trailing, side == .leading ? .space12 : 0)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
