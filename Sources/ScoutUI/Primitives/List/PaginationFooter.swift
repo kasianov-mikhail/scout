@@ -7,7 +7,8 @@
 
 import SwiftUI
 
-struct PaginationFooter: View {
+struct PaginationFooter<Loading: View>: View {
+    @ViewBuilder let loading: () -> Loading
     let action: () async -> Bool
 
     @State private var page = 0
@@ -15,7 +16,7 @@ struct PaginationFooter: View {
 
     var body: some View {
         content
-            .frame(height: 68)
+            .frame(minHeight: 68)
             .frame(maxWidth: .infinity)
     }
 
@@ -23,7 +24,7 @@ struct PaginationFooter: View {
         if hasFailed {
             ErrorRow(description: "Couldn't load more", retry: load)
         } else {
-            RingIndicator(size: 22)
+            loading()
                 .task(id: page) {
                     await load()
                 }
@@ -37,6 +38,12 @@ struct PaginationFooter: View {
         } else {
             hasFailed = true
         }
+    }
+}
+
+extension PaginationFooter where Loading == RingIndicator {
+    init(action: @escaping () async -> Bool) {
+        self.init(loading: { RingIndicator(size: 22) }, action: action)
     }
 }
 
