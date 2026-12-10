@@ -22,8 +22,12 @@ enum RetentionDay: Int, CaseIterable, Identifiable {
 }
 
 extension RetentionDay {
+    func availableDate(forWeek week: Date) -> Date {
+        week.addingDay(7 + rawValue)
+    }
+
     func pendingDays(week: Date, now: Date) -> Int? {
-        let available = week.addingDay(7 + rawValue)
+        let available = availableDate(forWeek: week)
         guard available > now else {
             return nil
         }
