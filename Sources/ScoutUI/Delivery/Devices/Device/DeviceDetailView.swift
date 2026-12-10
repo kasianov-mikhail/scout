@@ -39,7 +39,7 @@ struct DeviceDetailView: View {
         .animation(.easeOut(duration: 0.2), value: provider.isLoading)
         .loadingInk(isLoading: provider.isLoading)
         .navigationTitle(en: "Device")
-        .inlineNavigationTitle()
+        .inlineNavigationTitle(divider: nil)
         .task(id: provider.range) {
             await provider.fetchAgain(in: database)
         }

@@ -41,7 +41,12 @@ extension DeviceDetailView {
                 Section(title: "Activity", bottomGap: 0) {
                     SkeletonBar(width: 74, height: 9, delay: 1.2)
                 } content: {
-                    activity
+                    DeviceActivityChart(
+                        points: DeviceActivityPoint.points(sessions: [], range: range, now: .now),
+                        showsCounts: range != .month,
+                        isLoading: true
+                    )
+                    .padding(.top, .space12)
 
                     VStack(alignment: .leading, spacing: .space8) {
                         SkeletonBar(width: 300, height: 9, delay: 1.36)
@@ -52,7 +57,7 @@ extension DeviceDetailView {
                 }
 
                 Section(title: "When it is used", bottomGap: 0) {
-                    usage
+                    UsageGrid(usage: DeviceUsage(sessions: []))
                         .padding(.top, .space12)
 
                     VStack(alignment: .leading, spacing: .space8) {
@@ -123,59 +128,6 @@ extension DeviceDetailView {
             }
             .frame(height: .rowRegular)
         }
-
-        private var activity: some View {
-            HStack(alignment: .bottom, spacing: .space6) {
-                ForEach(0..<7, id: \.self) { _ in
-                    VStack(spacing: .space4) {
-                        if range != .month {
-                            SkeletonBar(width: 28, height: 6, delay: 1.28)
-                                .matchingLineHeight(.scoutAxis)
-                        }
-                        SkeletonBar(height: 56, delay: 1.28, cornerRadius: .radiusBlock, fill: Color.deviceShade)
-                            .frame(maxWidth: .infinity)
-                        SkeletonBar(width: 24, height: 6, delay: 1.28)
-                            .matchingLineHeight(.scoutAxis, alignment: .center)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-            .padding(.top, .space12)
-        }
-
-        private var usage: some View {
-            VStack(spacing: .space2) {
-                ForEach(0..<7, id: \.self) { _ in
-                    HStack(spacing: .space6) {
-                        SkeletonBar(width: 8, height: 6, delay: 1.52)
-                            .frame(width: 10, alignment: .leading)
-
-                        HStack(spacing: .space2) {
-                            ForEach(0..<24, id: \.self) { _ in
-                                RoundedRectangle(cornerRadius: .radiusBar)
-                                    .fill(Color.deviceShade)
-                                    .frame(height: 12)
-                            }
-                        }
-                    }
-                }
-
-                HStack(spacing: 0) {
-                    SkeletonBar(width: 20, height: 6, delay: 1.52)
-                    Spacer()
-                    SkeletonBar(width: 20, height: 6, delay: 1.52)
-                    Spacer()
-                    SkeletonBar(width: 20, height: 6, delay: 1.52)
-                    Spacer()
-                    SkeletonBar(width: 20, height: 6, delay: 1.52)
-                    Spacer()
-                    SkeletonBar(width: 20, height: 6, delay: 1.52)
-                }
-                .frame(height: 12)
-                .padding(.leading, .gutter)
-                .padding(.top, .space2)
-            }
-        }
     }
 }
 
@@ -186,6 +138,6 @@ extension DeviceDetailView {
         }
         .scrollIndicators(.hidden)
         .navigationTitle(en: "Device")
-        .inlineNavigationTitle()
+        .inlineNavigationTitle(divider: nil)
     }
 }
