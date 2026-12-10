@@ -12,14 +12,13 @@ struct HangListView: View {
     @StateObject var provider = IncidentTilesProvider<Hang>()
 
     var body: some View {
-        IncidentList(
-            provider: provider,
-            placeholder: Placeholder(
-                text: "No hangs",
-                systemImage: "checkmark.shield",
-                description: "No unresponsive main threads in this period"
-            )
-        ) { tally, range in
+        IncidentList(provider: provider) { range in
+            ScrollView {
+                Empty(range: range)
+            }
+            .scrollIndicators(.hidden)
+            .transition(.opacity)
+        } destination: { tally, range in
             IncidentGroupLoader(tally: tally, range: range) { occurrences in
                 HangGroupDetailView(occurrences: occurrences)
             }

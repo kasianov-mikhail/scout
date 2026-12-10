@@ -27,6 +27,17 @@ extension IncidentRange {
         }
     }
 
+    var wider: Self? {
+        switch self {
+        case .week:
+            .month
+        case .month:
+            .year
+        case .year:
+            nil
+        }
+    }
+
     var dayCount: Int {
         switch self {
         case .week:

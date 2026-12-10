@@ -8,9 +8,9 @@
 import Scout
 import SwiftUI
 
-struct IncidentList<Element: RecordDecodable & Incident, Destination: View>: View {
+struct IncidentList<Element: RecordDecodable & Incident, Destination: View, EmptyContent: View>: View {
     @ObservedObject var provider: IncidentTilesProvider<Element>
-    let placeholder: ScoutUI.Placeholder
+    @ViewBuilder let empty: (Binding<IncidentRange>) -> EmptyContent
 
     @ViewBuilder let destination: (IncidentTally, IncidentRange) -> Destination
 
@@ -39,10 +39,7 @@ struct IncidentList<Element: RecordDecodable & Incident, Destination: View>: Vie
             VStack(spacing: 0) {
                 RangeStrip(selection: $provider.range, ranges: IncidentRange.allCases, title: \.title)
 
-                SectionGap()
-                    .padding(.top, .space8)
-
-                placeholder
+                empty($provider.range)
             }
         } else {
             ScrollView {
