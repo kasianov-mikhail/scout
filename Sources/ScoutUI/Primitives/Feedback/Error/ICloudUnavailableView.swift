@@ -8,9 +8,9 @@
 
 import SwiftUI
 
-struct ICloudUnavailableView: View {
-    var container = "iCloud.com.northwind.shop"
-    var retry: () -> Void = {}
+struct ICloudUnavailableView<Actions: View>: View {
+    let container: String
+    @ViewBuilder let actions: () -> Actions
 
     var body: some View {
         ErrorCodeScreen(
@@ -18,18 +18,20 @@ struct ICloudUnavailableView: View {
             cloud: true,
             title: "iCloud Is Unavailable",
             message: "CloudKit can't take requests right now. Events stay on the devices and upload later.",
-            endpoint: container
-        ) {
-            Button(action: retry) {
-                Text(verbatim: "Retry")
-            }
-            .buttonStyle(ErrorActionButtonStyle(role: .primary))
-        }
+            endpoint: container,
+            actions: actions
+        )
     }
 }
 
 #Preview("iCloud Unavailable") {
     NavigationStack {
-        ICloudUnavailableView()
+        ICloudUnavailableView(container: "iCloud.com.northwind.shop") {
+            Button {
+            } label: {
+                Text(verbatim: "Retry")
+            }
+            .buttonStyle(ErrorActionButtonStyle(role: .primary))
+        }
     }
 }

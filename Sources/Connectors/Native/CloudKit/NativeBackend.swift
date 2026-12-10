@@ -56,6 +56,14 @@ extension Backend {
             database: database,
             displayName: "iCloud",
             engine: .cloudKit,
+            isServiceUnavailable: { error in
+                let failure = error as NSError
+                let underlying = failure.userInfo[NSUnderlyingErrorKey] as? NSError
+
+                return [failure, underlying].compactMap { $0 }.contains {
+                    $0.domain == CKErrorDomain && $0.code == CKError.serviceUnavailable.rawValue
+                }
+            },
             checkAccess: { try await container.accountStatus().verify() }
         )
     }
