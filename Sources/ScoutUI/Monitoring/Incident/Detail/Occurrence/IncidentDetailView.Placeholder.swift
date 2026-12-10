@@ -56,15 +56,7 @@ extension IncidentDetailView {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(stackSymbolWidths.indices, id: \.self) { index in
                     let delay = 0.8 + Double(index) * 0.08
-                    HStack(spacing: .space6) {
-                        SkeletonBar(width: 8, height: 9, delay: delay)
-                            .frame(width: 18, alignment: .leading)
-                        SkeletonBar(width: 74, height: 9, delay: delay)
-                            .frame(width: 128, alignment: .leading)
-                        SkeletonBar(width: stackSymbolWidths[index], height: 9, delay: delay)
-                        Spacer(minLength: 0)
-                    }
-                    .frame(height: .codeStep)
+                    IncidentStackSkeletonRow(symbolWidth: stackSymbolWidths[index], delay: delay)
                 }
             }
             .padding(.vertical, .space16)

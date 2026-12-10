@@ -48,16 +48,7 @@ extension IncidentGroupPlaceholder {
             ForEach(0..<6, id: \.self) { index in
                 let delay = 0.40 + Double(index) * 0.08
 
-                HStack(spacing: .space6) {
-                    SkeletonBar(width: 8, height: 9, delay: delay)
-                        .frame(width: 18, alignment: .leading)
-
-                    SkeletonBar(width: 74, height: 9, delay: delay)
-                        .frame(width: 128, alignment: .leading)
-
-                    SkeletonBar(width: [158, 115, 141, 92, 126, 104][index % 6], height: 9, delay: delay)
-                }
-                .frame(height: .codeStep)
+                IncidentStackSkeletonRow(symbolWidth: [158, 115, 141, 92, 126, 104][index], delay: delay)
             }
         }
         .padding(.vertical, .space16)
