@@ -17,7 +17,8 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
         LazyVStack(alignment: .leading, spacing: 0) {
             message
 
-            SectionGap()
+            Separator()
+                .padding(.horizontal, .gutter)
 
             cards
 
