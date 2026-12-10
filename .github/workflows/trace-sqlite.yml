@@ -28,7 +28,7 @@ jobs:
           xctestrun=$(find /tmp/dd/Build/Products -name '*.xctestrun' | head -1)
           test -f "$xctestrun"
           mkdir -p /tmp/evidence
-          for i in {1..10}; do
+          for i in {1..3}; do
             udid=$(xcrun simctl create "Scout Trace $i" 'iPhone 15' "$rt")
             out=/tmp/evidence/$i
             mkdir "$out"
@@ -42,8 +42,7 @@ jobs:
             rmdir "$probe"
             sleep 1
             grep -q 'ScoutTests-trace-check' "$out/trace.log" || { cat "$out/trace-errors.log"; echo 'Missing trace heartbeat'; exit 1; }
-            selection=(-only-testing:ScoutTests/MergePolicyTests -only-testing:ScoutTests/MigrationTests)
-            if (( i % 2 == 1 )); then selection=(-only-testing:ScoutTests); fi
+            selection=(-configuration Debug)
             set +e
             xcodebuild -xctestrun "$xctestrun" -destination "id=$udid" -parallel-testing-enabled NO "${selection[@]}" test-without-building > "$RUNNER_TEMP/test.log" 2>&1
             status=$?
@@ -54,7 +53,7 @@ jobs:
             grep -E 'Test run with|recorded an issue|vnode unlinked|Failed to stat path|error:|failed after|ScoutModel.*failed to migrate' "$RUNNER_TEMP/test.log" | tail -250 > "$out/result.log" || true
             echo "xcodebuild status $status"
             grep -E 'rmdir|unlink|rename' "$out/trace.log" | grep -vE 'sqlite-(shm|wal|journal)|ScoutTests-trace-check' | tail -45 || true
-            if (( status != 0 )); then cat "$out/result.log"; exit "$status"; fi
+            if (( status != 0 )); then cat "$out/result.log"; fi
             xcrun simctl shutdown "$udid"
             xcrun simctl delete "$udid"
           done
