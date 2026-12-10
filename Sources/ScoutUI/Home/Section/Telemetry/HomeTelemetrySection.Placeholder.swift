@@ -27,46 +27,16 @@ extension HomeTelemetrySection {
         private func row(kind: TelemetryItem.Kind, index: Int) -> some View {
             let delay = 0.72 + Double(index / 2) * 0.08
 
-            return HStack(alignment: .top, spacing: .space8) {
-                SkeletonBar(width: 18, height: 18, delay: delay, cornerRadius: .radiusBadge)
-                    .frame(width: 24)
-
-                VStack(alignment: .leading, spacing: .space2) {
-                    HStack(spacing: .space8) {
-                        SkeletonBar(width: kind.skeletonWidth, height: 9, delay: delay)
-
-                        Spacer(minLength: 0)
-
-                        SkeletonBar(width: 28, height: 11, delay: delay)
-                    }
-                    .frame(height: 20)
-
-                    SkeletonBar(width: 74, height: 8, delay: delay)
-                        .frame(height: 15)
-                }
+            return TelemetryRowLayout(
+                kind: kind,
+                side: index.isMultiple(of: 2) ? .leading : .trailing,
+                showsDivider: index / 2 < 2,
+                isLoading: true
+            ) {
+                SkeletonBar(width: 74, height: 8, delay: delay)
+            } value: {
+                SkeletonBar(width: 28, height: 11, delay: delay)
             }
-            .padding(.leading, index.isMultiple(of: 2) ? 0 : 12)
-            .padding(.trailing, index.isMultiple(of: 2) ? 12 : 0)
-            .frame(height: 66)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .bottom) {
-                if index / 2 < 2 {
-                    Separator()
-                }
-            }
-        }
-    }
-}
-
-extension TelemetryItem.Kind {
-    fileprivate var skeletonWidth: CGFloat {
-        switch self {
-        case .events: 46
-        case .crashes: 56
-        case .metrics: 50
-        case .hangs: 44
-        case .network: 58
-        case .resources: 74
         }
     }
 }

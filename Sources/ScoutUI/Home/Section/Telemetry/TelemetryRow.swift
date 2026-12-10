@@ -21,71 +21,78 @@ struct TelemetryRow: View {
 
     var body: some View {
         Button(action: action) {
-            content
-                .padding(.leading, side == .trailing ? 12 : 0)
-                .padding(.trailing, side == .leading ? 12 : 0)
-                .frame(height: 66)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                .overlay(alignment: .bottom) {
-                    if showsDivider {
-                        Separator()
-                    }
+            TelemetryRowLayout(kind: item.kind, side: side, showsDivider: showsDivider) {
+                if showsValues {
+                    Text(verbatim: item.caption)
+                        .font(.telemetryCaption)
+                        .lineLimit(1)
+                        .foregroundStyle(Color.textMuted)
+                } else {
+                    EmptyBar(width: 62, height: 8)
                 }
-        }
-        .buttonStyle(.solid)
-    }
-
-    @ViewBuilder
-    private var content: some View {
-        if showsValues {
-            VStack(alignment: .leading, spacing: .space2) {
-                HStack(alignment: .firstTextBaseline, spacing: .space8) {
-                    titleWithIcon
-
-                    Spacer(minLength: 0)
-
+            } value: {
+                if showsValues {
                     Text(verbatim: item.valueLabel)
                         .font(.scoutTitle)
                         .monospacedDigit()
+                } else {
+                    EmptyBar(width: 28, height: 14)
                 }
-
-                Text(verbatim: item.caption)
-                    .font(.telemetryCaption)
-                    .foregroundStyle(Color.textMuted)
-                    .padding(.leading, iconWidth + .space8)
-            }
-        } else {
-            HStack(alignment: .center, spacing: .space8) {
-                VStack(alignment: .leading, spacing: .space6) {
-                    titleWithIcon
-
-                    GeometryReader { proxy in
-                        EmptyBar(width: proxy.size.width * 0.6, height: 8)
-                    }
-                    .frame(height: 8)
-                    .padding(.leading, iconWidth + .space8)
-                }
-
-                EmptyBar(width: 28, height: 14)
             }
         }
+        .buttonStyle(.solid)
     }
+}
 
-    private var iconWidth: CGFloat {
-        showsValues ? 24 : 22
+struct TelemetryRowLayout<Caption: View, Value: View>: View {
+    let kind: TelemetryItem.Kind
+    let side: TelemetryRow.Side
+    let showsDivider: Bool
+    var isLoading = false
+
+    @ViewBuilder let caption: () -> Caption
+    @ViewBuilder let value: () -> Value
+
+    private let iconWidth: CGFloat = 24
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: .space2) {
+            HStack(alignment: .firstTextBaseline, spacing: .space8) {
+                titleWithIcon
+
+                Spacer(minLength: 0)
+
+                value()
+            }
+            .frame(height: 20)
+
+            caption()
+                .frame(height: 16, alignment: .leading)
+                .padding(.leading, iconWidth + .space8)
+        }
+        .padding(.leading, side == .trailing ? .space12 : 0)
+        .padding(.trailing, side == .leading ? .space12 : 0)
+        .frame(height: 66)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) {
+            if showsDivider {
+                Separator()
+            }
+        }
     }
 
     private var titleWithIcon: some View {
         HStack(spacing: .space8) {
-            Image(systemName: item.kind.systemImage)
+            Image(systemName: kind.systemImage)
                 .font(.book(size: 16))
-                .foregroundStyle(item.kind.color)
+                .foregroundStyle(isLoading ? Color.surfaceBarIdle : kind.color)
                 .frame(width: iconWidth)
                 .accessibilityHidden(true)
 
-            Text(verbatim: item.kind.title)
+            Text(verbatim: kind.title)
                 .font(.telemetryTitle)
+                .lineLimit(1)
         }
     }
 }
