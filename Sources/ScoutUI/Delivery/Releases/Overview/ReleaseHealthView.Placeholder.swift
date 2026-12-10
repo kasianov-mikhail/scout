@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-private let rowCount = 8
+private let releaseSubtitleWidths: [CGFloat] = [154, 155, 154, 150, 141]
 
 extension ReleaseHealthView {
     struct Placeholder: View {
@@ -15,7 +15,7 @@ extension ReleaseHealthView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 header
 
-                ForEach(0..<rowCount, id: \.self) { index in
+                ForEach(releaseSubtitleWidths.indices, id: \.self) { index in
                     row(index: index)
                 }
             }
@@ -27,35 +27,23 @@ extension ReleaseHealthView {
         private var header: some View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: .space8) {
-                    SkeletonBar(width: 120, height: 18, delay: 0.08)
+                    SkeletonBar(width: 171, height: 18, delay: 0.08)
                         .matchingLineHeight(.scoutNumberL)
 
-                    SkeletonBar(width: 74, height: 9, delay: 0.08)
-                        .matchingLineHeight(.scoutCaption)
+                    Text(verbatim: "of sessions")
+                        .font(.scoutCaption)
+                        .foregroundStyle(Color.textMuted)
                 }
 
-                SkeletonBar(height: 32, delay: 0.08)
+                SkeletonBar(height: 32, delay: 0.08, fill: .surfaceGrey)
                     .padding(.top, .space12)
 
-                legend
+                AdoptionLegend(squareSize: 8, squareColor: nil)
                     .padding(.top, .space8)
             }
             .padding(.vertical, .space12)
             .overlay(alignment: .bottom) {
                 Separator()
-            }
-        }
-
-        private var legend: some View {
-            HStack(spacing: .space12) {
-                ForEach(0..<4, id: \.self) { _ in
-                    HStack(spacing: .space4) {
-                        SkeletonBar(width: 8, height: 8, delay: 0.08, cornerRadius: .radiusBar)
-
-                        SkeletonBar(width: 34, height: 7, delay: 0.08)
-                            .matchingLineHeight(.scoutFootnote)
-                    }
-                }
             }
         }
 
@@ -65,21 +53,21 @@ extension ReleaseHealthView {
             return HStack(spacing: .space12) {
                 Circle()
                     .inset(by: 1.5)
-                    .stroke(Color.surfaceSkeleton, lineWidth: 3)
+                    .stroke(Color.surfaceGrey, lineWidth: 3)
                     .frame(width: 30, height: 30)
 
                 VStack(alignment: .leading, spacing: .space2) {
                     SkeletonBar(width: 46, height: 12, delay: delay)
                         .frame(height: 20)
 
-                    SkeletonBar(width: 120, height: 9, delay: delay)
+                    SkeletonBar(width: releaseSubtitleWidths[index], height: 9, delay: delay)
                         .frame(height: 15)
                 }
 
                 Spacer(minLength: 0)
 
                 VStack(alignment: .trailing, spacing: .space2) {
-                    SkeletonBar(width: 46, height: 11, delay: delay)
+                    SkeletonBar(width: 56, height: 11, delay: delay)
                         .frame(height: 18, alignment: .trailing)
 
                     SkeletonBar(width: 46, height: 7, delay: delay)
@@ -88,7 +76,7 @@ extension ReleaseHealthView {
             }
             .frame(height: .rowChart)
             .overlay(alignment: .bottom) {
-                if index < rowCount - 1 {
+                if index < releaseSubtitleWidths.count - 1 {
                     Separator.dashed
                 }
             }
