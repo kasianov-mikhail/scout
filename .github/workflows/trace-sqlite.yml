@@ -28,34 +28,29 @@ jobs:
           xctestrun=$(find /tmp/dd/Build/Products -name '*.xctestrun' | head -1)
           test -f "$xctestrun"
           mkdir -p /tmp/evidence
-          for i in {1..4}; do
+          for i in {1..5}; do
             udid=$(xcrun simctl create "Scout Trace $i" 'iPhone 15' "$rt")
             out=/tmp/evidence/$i
             mkdir "$out"
             echo "Pass $i device $udid"
-            # Capture kernel filesystem activity from every process, retaining only this device's test paths.
-            sudo -n fs_usage -w -f filesys 2>"$out/trace-errors.log" | awk -v id="$udid" '/ScoutTests-trace-check|Application Support\/ScoutTests|ScoutModel\.sqlite|Seed\.sqlite/ || (/unlink|rmdir|rename|removefile/ && /CoreSimulator/ && /Application Support/) {print; fflush()}' > "$out/trace.log" &
-            tracer=$!
-            sleep 1
-            probe="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/ScoutTests-trace-check"
-            mkdir -p "$probe"
-            rmdir "$probe"
-            sleep 1
-            grep -q 'ScoutTests-trace-check' "$out/trace.log" || { cat "$out/trace-errors.log"; echo 'Missing trace heartbeat'; exit 1; }
             selection=(-configuration Debug)
-            if (( i == 2 || i == 4 )); then selection+=(-only-testing:ScoutTests/MergePolicyTests -only-testing:ScoutTests/MigrationTests -test-iterations 50); fi
+            case $i in
+              2|4) selection+=(-only-testing:ScoutTests/MergePolicyTests -test-iterations 250);;
+              3|5) selection+=(-only-testing:ScoutTests/MigrationTests -test-iterations 60);;
+            esac
+            # Keep only path, executable and process identity from unlink/rename notifications.
+            python3 .github/scripts/trace-test-stores.py "$udid" "$out" &
+            tracer=$!
+            sleep 2
             set +e
             xcodebuild -xctestrun "$xctestrun" -destination "id=$udid" -parallel-testing-enabled NO "${selection[@]}" test-without-building > "$RUNNER_TEMP/test.log" 2>&1
             status=$?
             set -e
-            sleep 1
-            grep -E 'Test Suite.*started|Test run with|recorded an issue|vnode unlinked|Test Case.*failed|Executed.*tests|failed after' "$RUNNER_TEMP/test.log" | tail -160 > "$out/timeline.log" || true
-            sudo pkill -INT -x fs_usage || true
-            wait "$tracer" || true
-            grep -E 'Test run with|recorded an issue|vnode unlinked|Failed to stat path|error:|failed after|ScoutModel.*failed to migrate' "$RUNNER_TEMP/test.log" | tail -250 > "$out/result.log" || true
+            touch "$out/done"
+            wait "$tracer"
             echo "xcodebuild status $status"
-            grep -E 'rmdir|unlink|rename' "$out/trace.log" | grep -vE 'sqlite-(shm|wal|journal)|ScoutTests-trace-check' | tail -45 || true
-            if (( status != 0 )); then cat "$out/result.log"; fi
+            grep -E 'Test run with|recorded an issue|vnode unlinked|Failed to stat path|failed after|ScoutModel.*failed to migrate|NSCocoaErrorDomain|No such file or directory' "$RUNNER_TEMP/test.log" | tail -250 > "$out/result.log" || true
+            grep -E 'recorded an issue|Test run with' "$out/result.log" | cut -c1-350 | tail -18
             xcrun simctl shutdown "$udid" || true
             xcrun simctl delete "$udid"
           done
