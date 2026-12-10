@@ -95,6 +95,7 @@ struct HomeOverview: View {
             HomeActivitySection(
                 users: snapshot.users,
                 activity: activities,
+                sessions: sessions,
                 zoom: zoom,
                 path: $path
             )
