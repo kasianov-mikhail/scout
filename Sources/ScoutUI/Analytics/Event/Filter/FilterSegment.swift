@@ -14,6 +14,7 @@ struct FilterSegment: View {
     let fill: Color
     let showsDivider: Bool
     let alignment: Alignment
+    var height: CGFloat = 35
     let action: () -> Void
 
     var body: some View {
@@ -23,7 +24,7 @@ struct FilterSegment: View {
                 .foregroundStyle(ink)
                 .lineLimit(1)
                 .padding(.horizontal, .space8)
-                .padding(.vertical, .space8)
+                .frame(height: height)
                 .frame(maxWidth: .infinity, alignment: alignment)
                 .background(isSelected ? fill : Color.clear)
                 .overlay(alignment: .trailing) {
@@ -37,30 +38,6 @@ struct FilterSegment: View {
     }
 }
 
-struct CloseGlyph: Shape {
-    func path(in rect: CGRect) -> Path {
-        let unit = min(rect.width, rect.height) / 14
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + 2 * unit, y: rect.minY + 2 * unit))
-        path.addLine(to: CGPoint(x: rect.minX + 12 * unit, y: rect.minY + 12 * unit))
-        path.move(to: CGPoint(x: rect.minX + 12 * unit, y: rect.minY + 2 * unit))
-        path.addLine(to: CGPoint(x: rect.minX + 2 * unit, y: rect.minY + 12 * unit))
-        return path.strokedPath(StrokeStyle(lineWidth: 2 * unit, lineCap: .round))
-    }
-}
-
-struct CheckGlyph: Shape {
-    func path(in rect: CGRect) -> Path {
-        let unit = min(rect.width / 18, rect.height / 14)
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + 2 * unit, y: rect.minY + 7.5 * unit))
-        path.addLine(to: CGPoint(x: rect.minX + 6.5 * unit, y: rect.minY + 12 * unit))
-        path.addLine(to: CGPoint(x: rect.minX + 16 * unit, y: rect.minY + 2 * unit))
-        return path.strokedPath(StrokeStyle(lineWidth: 2 * unit, lineCap: .round, lineJoin: .round))
-    }
-}
-
 extension Color {
     static let filterAccent = fillAccent
-    static let filterDestructive = fillDanger
 }

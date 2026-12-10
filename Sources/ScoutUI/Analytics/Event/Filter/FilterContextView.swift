@@ -42,7 +42,7 @@ private struct FilterIDField: View {
                 HStack(spacing: 0) {
                     Text(verbatim: text.isEmpty ? placeholder : text)
                         .font(text.isEmpty ? .scoutBody : .scoutRowMono)
-                        .foregroundStyle(!isValid ? Color.fillDanger : text.isEmpty ? Color.lineSeparator : Color.textPrimary)
+                        .foregroundStyle(!isValid ? Color.fillDanger : text.isEmpty ? Color.textDisabled : Color.textPrimary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .padding(.horizontal, .space8)
@@ -61,7 +61,7 @@ private struct FilterIDField: View {
                     }
                     .buttonStyle(.solid)
                 }
-                .frame(height: 45)
+                .frame(height: 46)
             }
 
             if !isValid {

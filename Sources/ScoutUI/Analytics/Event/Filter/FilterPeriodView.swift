@@ -23,7 +23,8 @@ struct FilterPeriodView: View {
                             ink: draft.period == period ? .filterAccent : .primary,
                             fill: Color.filterAccent.opacity(0.12),
                             showsDivider: period != periods.last,
-                            alignment: .leading
+                            alignment: .leading,
+                            height: 36
                         ) {
                             draft.period = period
                         }
