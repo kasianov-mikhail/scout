@@ -17,6 +17,13 @@ extension NetworkEndpointView {
                 RangeStrip(selection: $range, ranges: ranges, title: \.detailTitle)
                     .padding(.horizontal, -.gutter)
 
+                loadingContent
+            }
+            .padding(.horizontal, .gutter)
+        }
+
+        private var loadingContent: some View {
+            LazyVStack(alignment: .leading, spacing: 0) {
                 NetworkEndpointHeader.Placeholder()
 
                 SectionGap()
@@ -28,7 +35,6 @@ extension NetworkEndpointView {
                     NetworkLedgerRowView.Placeholder(index: index, showsDivider: index < 13)
                 }
             }
-            .padding(.horizontal, .gutter)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "Loading"))
         }

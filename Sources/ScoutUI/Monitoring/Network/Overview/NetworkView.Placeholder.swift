@@ -16,6 +16,13 @@ extension NetworkView {
                 RangeStrip(selection: $range, ranges: NetworkRange.allCases, title: \.title)
                     .padding(.horizontal, -.gutter)
 
+                loadingContent
+            }
+            .padding(.horizontal, .gutter)
+        }
+
+        private var loadingContent: some View {
+            LazyVStack(alignment: .leading, spacing: 0) {
                 SkeletonBar(width: 160, height: 9, delay: 0)
                     .matchingLineHeight(.scoutRow)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -31,7 +38,6 @@ extension NetworkView {
                     NetworkEndpointRow.Placeholder(index: index)
                 }
             }
-            .padding(.horizontal, .gutter)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "Loading"))
         }
