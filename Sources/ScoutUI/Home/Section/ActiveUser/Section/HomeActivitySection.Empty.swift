@@ -66,13 +66,7 @@ extension HomeActivitySection {
                     Separator(color: .lineSubtle)
                 }
 
-                AxisLabelRow(
-                    start: DateFormatter.monthDay.string(from: start),
-                    middle: DateFormatter.monthDay.string(from: middle),
-                    end: "today",
-                    topInset: 6,
-                    design: .monospaced
-                )
+                HomeActivityAxis(start: start, end: end)
             }
         }
 
@@ -81,10 +75,6 @@ extension HomeActivitySection {
             51, 54, 50, 48, 53, 56, 52, 49, 55, 58,
             54, 51, 57, 60, 56, 53, 58, 62, 59, 64,
         ]
-
-        private var middle: Date {
-            start.addingTimeInterval(end.timeIntervalSince(start) / 2)
-        }
     }
 }
 
