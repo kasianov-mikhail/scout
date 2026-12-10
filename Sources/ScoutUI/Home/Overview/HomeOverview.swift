@@ -40,6 +40,16 @@ struct HomeOverview: View {
         }
         .animation(.easeOut(duration: 0.2), value: isLoading)
         .fetchTask(snapshot == nil ? providers : [])
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                NavigationLink {
+                    ScreensView()
+                } label: {
+                    Image(systemName: "rectangle.on.rectangle")
+                }
+                .accessibilityLabel(Text(verbatim: "Screens"))
+            }
+        }
     }
 
     private var isLoading: Bool {
