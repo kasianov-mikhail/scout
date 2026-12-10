@@ -21,22 +21,15 @@ struct MetricsListView: View {
                     await provider.load(in: database)
                 }
             } else if case .success(let tiles) = provider.result, tiles.isEmpty {
-                VStack(spacing: 0) {
-                    RangeStrip(selection: $provider.range, ranges: MetricRange.allCases, title: \.title)
+                ScrollView {
+                    VStack(spacing: 0) {
+                        RangeStrip(selection: $provider.range, ranges: MetricRange.allCases, title: \.title)
 
-                    SectionGap()
-                        .padding(.top, .space8)
-
-                    ScoutUI.Placeholder(
-                        text: "No metrics",
-                        systemImage: "chart.bar",
-                        description: "Metrics appear here once your app records data",
-                        code: """
-                            Counter(label: "api_calls")
-                                .increment()
-                            """
-                    )
+                        Empty()
+                    }
                 }
+                .scrollIndicators(.hidden)
+                .transition(.opacity)
             } else {
                 ScrollView {
                     if case .success(let tiles) = provider.result {
