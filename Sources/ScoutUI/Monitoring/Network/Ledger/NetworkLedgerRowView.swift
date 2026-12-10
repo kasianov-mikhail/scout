@@ -41,17 +41,16 @@ struct NetworkLedgerRowView: View {
                     .font(.weighted(size: 13, weight: row.isCurrent ? .semibold : .regular, design: .monospaced))
                     .lineLimit(1)
 
-                if component == .day && row.isCurrent {
-                    Text(verbatim: "today")
+                if let caption {
+                    Text(verbatim: caption)
                         .font(.scoutMicro)
                         .foregroundStyle(Color.textMuted)
                 }
             }
             .frame(width: 58, alignment: .leading)
 
-            BarValue(text: row.requests.compact, fraction: fraction, color: .networkTrack, barHeight: 28, minimumWidth: 4)
+            BarValue(text: row.requests.compact, fraction: fraction, color: .networkTrack, barHeight: 24, minimumWidth: 4)
                 .frame(maxWidth: .infinity)
-                .frame(height: 18)
 
             Text(verbatim: row.successRate.networkValue)
                 .foregroundStyle(row.successRate.networkColor)
@@ -71,6 +70,21 @@ struct NetworkLedgerRowView: View {
             }
         }
         .contentShape(.rect)
+    }
+
+    private var caption: String? {
+        guard row.isCurrent else {
+            return nil
+        }
+
+        switch component {
+        case .day:
+            return "today"
+        case .month:
+            return "so far"
+        default:
+            return nil
+        }
     }
 
     private var fraction: Double {
