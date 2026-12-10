@@ -1,0 +1,66 @@
+name: Trace SQLite on iOS 17.5
+on:
+  push:
+    branches: [trace-sqlite-ios175]
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: macos-15
+    timeout-minutes: 65
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepare runtime
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes | grep -F 'iOS 17.5 (' || xcodebuild -downloadPlatform iOS -buildVersion 17.5
+          xcrun simctl list runtimes
+      - name: Build once
+        run: |
+          xcodebuild -scheme Scout-Package -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd -skipMacroValidation ENABLE_TESTABILITY=YES COPY_PHASE_STRIP=NO build-for-testing > /tmp/build.log 2>&1 || { tail -100 /tmp/build.log; exit 1; }
+      - name: Trace fresh simulator launches
+        shell: bash
+        run: |
+          set -euo pipefail
+          rt=com.apple.CoreSimulator.SimRuntime.iOS-17-5
+          xctestrun=$(find /tmp/dd/Build/Products -name '*.xctestrun' | head -1)
+          test -f "$xctestrun"
+          mkdir -p /tmp/evidence
+          for i in {1..10}; do
+            udid=$(xcrun simctl create "Scout Trace $i" 'iPhone 15' "$rt")
+            out=/tmp/evidence/$i
+            mkdir "$out"
+            echo "Pass $i device $udid"
+            # Capture kernel filesystem activity from every process, retaining only this device's test paths.
+            sudo -n fs_usage -w -f filesys 2>"$out/trace-errors.log" | awk -v id="$udid" 'index($0,id) && (/ScoutTests/ || (/unlink|rmdir|rename|removefile/ && /Application Support/)) {print; fflush()}' > "$out/trace.log" &
+            tracer=$!
+            sleep 1
+            probe="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/ScoutTests-trace-check"
+            mkdir -p "$probe"
+            rmdir "$probe"
+            sleep 1
+            grep -q 'ScoutTests-trace-check' "$out/trace.log" || { cat "$out/trace-errors.log"; echo 'Missing trace heartbeat'; exit 1; }
+            selection=(-only-testing:ScoutTests/MergePolicyTests -only-testing:ScoutTests/MigrationTests)
+            if (( i % 2 == 1 )); then selection=(-only-testing:ScoutTests); fi
+            set +e
+            xcodebuild -xctestrun "$xctestrun" -destination "id=$udid" -parallel-testing-enabled NO "${selection[@]}" test-without-building > "$RUNNER_TEMP/test.log" 2>&1
+            status=$?
+            set -e
+            sleep 1
+            sudo pkill -INT -x fs_usage || true
+            wait "$tracer" || true
+            grep -E 'Test run with|recorded an issue|vnode unlinked|Failed to stat path|error:|failed after|ScoutModel.*failed to migrate' "$RUNNER_TEMP/test.log" | tail -250 > "$out/result.log" || true
+            echo "xcodebuild status $status"
+            grep -E 'rmdir|unlink|rename' "$out/trace.log" | grep -vE 'sqlite-(shm|wal|journal)|ScoutTests-trace-check' | tail -45 || true
+            if (( status != 0 )); then cat "$out/result.log"; exit "$status"; fi
+            xcrun simctl shutdown "$udid"
+            xcrun simctl delete "$udid"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sqlite-filesystem-evidence
+          path: /tmp/evidence
+          retention-days: 7
