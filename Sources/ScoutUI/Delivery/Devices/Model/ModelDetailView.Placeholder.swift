@@ -11,7 +11,6 @@ private let deviceLastSeenWidths: [CGFloat] = [74, 64, 88, 52]
 
 extension ModelDetailView {
     struct Placeholder: View {
-        let model: String
         @Binding var range: IncidentRange
 
         var body: some View {
@@ -19,6 +18,7 @@ extension ModelDetailView {
                 RangeStrip(selection: $range, ranges: IncidentRange.allCases, title: \.title)
 
                 SkeletonBar(width: 194, height: 9, delay: 0.08)
+                    .matchingLineHeight(.scoutRow)
                     .padding(.top, .space4)
                     .padding(.bottom, .space16)
                     .padding(.horizontal, .gutter)
@@ -34,17 +34,14 @@ extension ModelDetailView {
                 }
 
                 Section(title: "Devices", showsSeparator: false) {
-                    columns
-                        .columnHeaderStyle(topPadding: 12)
+                    ModelDeviceHeader(isLoading: true)
 
                     ForEach(0..<11, id: \.self) { index in
                         deviceRow(index: index, isLast: index == 10)
                     }
                 }
             }
-            .navigationTitle(en: model)
-            .inlineNavigationTitle()
-            .accessibilityElement(children: .ignore)
+            .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(verbatim: "Loading"))
         }
 
@@ -75,35 +72,18 @@ extension ModelDetailView {
             }
         }
 
-        private var columns: some View {
-            HStack(spacing: .space8) {
-                ColumnHeader(title: "LAST SEEN ↓")
-                    .frame(width: 84, alignment: .leading)
-                ColumnHeader(title: "SESSIONS")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                ColumnHeader(title: "OS")
-                    .frame(width: 44, alignment: .leading)
-                ColumnHeader(title: "CRASHES")
-                    .frame(width: 56, alignment: .trailing)
-            }
-        }
-
         private func deviceRow(index: Int, isLast: Bool) -> some View {
             let delay = 0.64 + Double(index) * 0.08
 
-            return HStack(spacing: .space8) {
+            return ModelDeviceColumns {
                 SkeletonBar(width: deviceLastSeenWidths[index % deviceLastSeenWidths.count], height: 9, delay: delay)
-                    .frame(width: 84, alignment: .leading)
-
+            } sessions: {
                 SkeletonBar(width: 46, height: 9, delay: delay)
-                    .padding(.horizontal, .space4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
+                    .padding(.leading, .space4)
+            } os: {
                 SkeletonBar(width: 28, height: 9, delay: delay)
-                    .frame(width: 44, alignment: .leading)
-
+            } crashes: {
                 SkeletonBar(width: 28, height: 9, delay: delay)
-                    .frame(width: 56, alignment: .trailing)
             }
             .frame(height: .rowTable)
             .overlay(alignment: .bottom) {

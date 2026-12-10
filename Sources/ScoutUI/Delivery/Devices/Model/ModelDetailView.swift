@@ -41,7 +41,7 @@ struct ModelDetailView: View {
                         content(detail)
                             .transition(.opacity)
                     } else {
-                        Placeholder(model: provider.modelName, range: $provider.range)
+                        Placeholder(range: $provider.range)
                             .transition(.opacity)
                     }
                 }
@@ -51,7 +51,7 @@ struct ModelDetailView: View {
         .animation(.easeOut(duration: 0.2), value: provider.isLoading)
         .loadingInk(isLoading: provider.isLoading)
         .navigationTitle(en: provider.modelName)
-        .inlineNavigationTitle()
+        .inlineNavigationTitle(divider: nil)
         .task(id: provider.range) {
             await provider.load(in: database)
         }
@@ -87,8 +87,7 @@ struct ModelDetailView: View {
             }
 
             Section(title: "Devices", showsSeparator: false) {
-                deviceColumns
-                    .columnHeaderStyle(topPadding: 12)
+                ModelDeviceHeader()
 
                 ForEach(detail.devices) { device in
                     NavigationLink {
@@ -110,19 +109,6 @@ struct ModelDetailView: View {
             .foregroundStyle(Color.textMuted)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
-
-    private var deviceColumns: some View {
-        HStack(spacing: .space8) {
-            ColumnHeader(title: "LAST SEEN ↓", color: .textLink)
-                .frame(width: 84, alignment: .leading)
-            ColumnHeader(title: "SESSIONS")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            ColumnHeader(title: "OS")
-                .frame(width: 44, alignment: .leading)
-            ColumnHeader(title: "CRASHES")
-                .frame(width: 56, alignment: .trailing)
-        }
-    }
 }
 
 #Preview("Model") {
@@ -137,8 +123,10 @@ struct ModelDetailView: View {
 #Preview("Model loading") {
     NavigationStack {
         ScrollView {
-            ModelDetailView.Placeholder(model: "iPhone 15 Pro", range: .constant(.week))
+            ModelDetailView.Placeholder(range: .constant(.week))
         }
         .scrollIndicators(.hidden)
+        .navigationTitle(en: "iPhone 15 Pro")
+        .inlineNavigationTitle(divider: nil)
     }
 }
