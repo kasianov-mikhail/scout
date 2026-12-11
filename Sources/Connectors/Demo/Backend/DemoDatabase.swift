@@ -8,11 +8,9 @@
 import Foundation
 import Scout
 
-#if DEBUG
-    package func isDemoDatabase(_ database: DatabaseReader) -> Bool {
-        database is DemoDatabase
-    }
-#endif
+package func isDemoDatabase(_ database: DatabaseReader) -> Bool {
+    database is DemoDatabase
+}
 
 struct DemoDatabase: DatabaseWriter, Sendable {
     let records: [Record]
