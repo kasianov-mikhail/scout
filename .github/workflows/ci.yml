@@ -61,7 +61,10 @@ jobs:
         run: |
           case "$EVENT_NAME" in
             schedule | workflow_dispatch) filter='.configuration = ["Release"]' ;;
-            *) filter='.configuration = ["Debug"]' ;;
+            *)
+              # Filter both axes and include entries so GitHub cannot add the removed legs back.
+              filter='.configuration = ["Debug"] | .ios -= [18, 27] | .ios as $ios | .include |= map(select(IN(.ios; $ios[])))'
+              ;;
           esac
           legs="$(jq -c "$filter" .github/matrix/ios.json)"
           echo "$legs"
