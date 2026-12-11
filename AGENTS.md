@@ -1,5 +1,9 @@
 # Scout conventions
 
+## Working across Scout repositories
+
+When a task involves `scout-db`, `scout-demo`, `scout-ip`, or `scout-server`, read the root `AGENTS.md` of each repository before working in it. For the files in scope, also check for `AGENTS.md` files along the path from the repository root to those files. Apply each repository's instructions when working in that repository.
+
 ## Design references
 
 - Before editing Scout UI in Figma or in code, search the entire Scout design file for precedents. Search first by purpose, then by visual form. For example, check how Scout presents an hourly series before looking for a similar column chart.
