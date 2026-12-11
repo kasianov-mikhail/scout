@@ -49,25 +49,7 @@ extension DemoIncidents {
                 ("dyld", "start + 6076"),
             ])
         ),
-        (
-            "EXC_BREAKPOINT", "Fatal error: Unexpectedly found nil while unwrapping an Optional value",
-            DemoIncidents.stackTrace(frames: [
-                ("libswiftCore.dylib", "_assertionFailure(_:_:file:line:flags:) + 176"),
-                ("MyApp", "CheckoutViewModel.confirm() + 1240"),
-                ("MyApp", "closure #1 in CheckoutView.body.getter + 92"),
-                ("SwiftUICore", "ButtonAction.callAsFunction() + 64"),
-                ("SwiftUI", "PrimitiveButtonGestureCallbacks.dispatch(phase:) + 128"),
-                ("SwiftUICore", "GestureNode.dispatch(events:) + 512"),
-                ("UIKitCore", "-[UIGestureRecognizer _updateGestureForActiveEvents] + 304"),
-                ("UIKitCore", "-[UIApplication sendEvent:] + 2800"),
-                ("CoreFoundation", "__CFRunLoopDoSource0 + 172"),
-                ("CoreFoundation", "__CFRunLoopRun + 836"),
-                ("GraphicsServices", "GSEventRunModal + 120"),
-                ("SwiftUI", "UIApplicationMain + 340"),
-                ("MyApp", "main + 96"),
-                ("dyld", "start + 6076"),
-            ])
-        ),
+        checkoutCrashSignature,
         (
             "NSInvalidArgumentException", "-[NSNull length]: unrecognized selector sent to instance 0x1f2c4e0a8",
             DemoIncidents.stackTrace(frames: [
@@ -88,6 +70,26 @@ extension DemoIncidents {
             ])
         ),
     ]
+
+    static let checkoutCrashSignature: (name: String, reason: String, frames: [String]) = (
+        "EXC_BREAKPOINT", "Fatal error: Unexpectedly found nil while unwrapping an Optional value",
+        DemoIncidents.stackTrace(frames: [
+            ("libswiftCore.dylib", "_assertionFailure(_:_:file:line:flags:) + 176"),
+            ("MyApp", "CheckoutViewModel.confirm() + 1240"),
+            ("MyApp", "closure #1 in CheckoutView.body.getter + 92"),
+            ("SwiftUICore", "ButtonAction.callAsFunction() + 64"),
+            ("SwiftUI", "PrimitiveButtonGestureCallbacks.dispatch(phase:) + 128"),
+            ("SwiftUICore", "GestureNode.dispatch(events:) + 512"),
+            ("UIKitCore", "-[UIGestureRecognizer _updateGestureForActiveEvents] + 304"),
+            ("UIKitCore", "-[UIApplication sendEvent:] + 2800"),
+            ("CoreFoundation", "__CFRunLoopDoSource0 + 172"),
+            ("CoreFoundation", "__CFRunLoopRun + 836"),
+            ("GraphicsServices", "GSEventRunModal + 120"),
+            ("SwiftUI", "UIApplicationMain + 340"),
+            ("MyApp", "main + 96"),
+            ("dyld", "start + 6076"),
+        ])
+    )
 
     private static func stackTrace(frames: [(module: String, symbol: String)]) -> [String] {
         let bases = [

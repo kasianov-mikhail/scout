@@ -22,6 +22,7 @@ struct DemoScenario {
 
     let day: Date
     let layer: Int
+    let story: DemoStory?
     let installs: [InstallInfo]
     let sessions: [SessionInfo]
 
