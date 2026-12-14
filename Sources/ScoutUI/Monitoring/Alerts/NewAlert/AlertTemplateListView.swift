@@ -81,15 +81,19 @@ private struct AlertTemplateRow: View {
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: watch.templateTitle)
                     .font(.scoutTitle)
+                    .lineLimit(1)
 
                 Text(verbatim: watch.templateDetail)
                     .font(.scoutCaption)
+                    .lineLimit(2)
+                    .lineSpacing(3)
                     .foregroundStyle(Color.textMuted)
             }
 
             Spacer(minLength: 0)
         }
         .padding(.top, .space12)
+        .frame(height: .rowAlertTemplate - .space12, alignment: .top)
         .bottomSpacing(.space12, separator: separator)
         .contentShape(Rectangle())
     }

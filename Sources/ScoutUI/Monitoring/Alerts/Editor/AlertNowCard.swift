@@ -20,6 +20,7 @@ struct AlertNowCard: View {
                 Separator()
                 stats
             }
+            .padding(.vertical, .hairline)
         }
         .animation(.easeOut(duration: 0.2), value: status)
         .loadingInk(isLoading: status == nil)
@@ -75,7 +76,7 @@ struct AlertNowCard: View {
                         .matchingLineHeight(.scoutRowStrong)
                 }
             }
-            .padding(.vertical, .space8)
+            .frame(height: .rowColumns)
             .padding(.horizontal, .space8)
             .frame(maxWidth: .infinity, alignment: .leading)
 

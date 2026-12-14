@@ -22,14 +22,12 @@ extension EventView {
                 case .success(let points):
                     let stats = EventStats(points: points)
 
-                    statRow(height: 72) {
-                        TodayRow(stats: stats)
-                    }
+                    TodayRow(stats: stats)
+
                     ForEach(stats.rows) { row in
-                        statRow {
-                            PeriodRow(row: row, usualFraction: stats.usualFraction)
-                        }
+                        PeriodRow(row: row, usualFraction: stats.usualFraction)
                     }
+
                     StatLegend(usual: EventStats.rateLabel(stats.usual))
                 case .failure(let error):
                     ErrorRow(description: error.localizedDescription) {
@@ -37,19 +35,14 @@ extension EventView {
                     }
                 case nil:
                     TodayRow(stats: nil)
+
                     ForEach(Array([Period.yesterday, .week, .month, .year].enumerated()), id: \.element) { index, period in
                         PeriodPlaceholder(period: period, delay: 0.8 + Double(index) * 0.08)
                     }
+
                     StatLegendPlaceholder()
                 }
             }
-        }
-
-        private func statRow(height: CGFloat = .rowTable, @ViewBuilder content: () -> some View) -> some View {
-            content()
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: height)
         }
     }
 }

@@ -33,6 +33,7 @@ struct NetworkLedgerRowView: View {
     let label: NetworkLedgerLabel
     let component: Calendar.Component
     let showsDivider: Bool
+    var height: CGFloat = .rowTable
 
     var body: some View {
         VStack(spacing: 0) {
@@ -64,7 +65,7 @@ struct NetworkLedgerRowView: View {
             }
             .font(.scoutValue)
             .lineLimit(1)
-            .frame(height: .rowTable)
+            .frame(height: height)
 
             if showsDivider {
                 Separator.dashed
@@ -79,6 +80,8 @@ struct NetworkLedgerRowView: View {
         }
 
         switch component {
+        case .hour:
+            return "now"
         case .day:
             return "today"
         case .month:

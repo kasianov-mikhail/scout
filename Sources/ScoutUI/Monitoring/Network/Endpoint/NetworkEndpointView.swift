@@ -8,6 +8,17 @@
 import Scout
 import SwiftUI
 
+extension NetworkRange {
+    var currentRowHeight: CGFloat {
+        switch self {
+        case .today, .week, .year:
+            .rowRegular
+        case .yesterday, .month:
+            .rowTable
+        }
+    }
+}
+
 struct NetworkEndpointView: View {
     let name: String
     let initialRange: NetworkRange
@@ -118,7 +129,8 @@ struct NetworkEndpointView: View {
                         maxRequests: maxRequests,
                         label: label,
                         component: component,
-                        showsDivider: row.id != rows.last?.id
+                        showsDivider: row.id != rows.last?.id,
+                        height: row.isCurrent ? range.currentRowHeight : .rowTable
                     )
                 }
                 .buttonStyle(.solid)

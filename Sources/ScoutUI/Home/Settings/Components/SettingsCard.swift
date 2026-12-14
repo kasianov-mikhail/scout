@@ -15,6 +15,7 @@ struct SettingsCard<Content: View>: View {
         VStack(spacing: 0) {
             content()
         }
+        .padding(.vertical, .hairline)
         .settingsCardStyle()
     }
 }

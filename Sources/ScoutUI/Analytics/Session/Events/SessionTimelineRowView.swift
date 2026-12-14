@@ -77,6 +77,7 @@ struct SessionTimelineRowView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(height: row.height)
+        .padding(.top, row.kind == .start ? .space8 : 0)
         .background(tint ?? Color.clear)
     }
 

@@ -11,6 +11,7 @@ extension NetworkLedgerRowView {
     struct Placeholder: View {
         let index: Int
         let showsDivider: Bool
+        var height: CGFloat = .rowTable
 
         var body: some View {
             let delay = 0.08 + Double(index) * 0.08
@@ -26,7 +27,7 @@ extension NetworkLedgerRowView {
                     SkeletonBar(width: 28, height: 9, delay: delay)
                         .frame(width: 64, alignment: .trailing)
                 }
-                .frame(height: .rowTable)
+                .frame(height: height)
 
                 if showsDivider {
                     Separator.dashed
