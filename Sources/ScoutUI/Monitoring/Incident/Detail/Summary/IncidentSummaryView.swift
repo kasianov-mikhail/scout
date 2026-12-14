@@ -27,7 +27,7 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
             }
 
             if !summary.affected.isEmpty {
-                Section {
+                Section(rowEdges: .vertical) {
                     Header(title: "Affected")
                     Separator()
                 } content: {
@@ -36,7 +36,6 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
 
                         if index < summary.affected.count - 1 {
                             Separator()
-                                .frame(height: .affectedRowSpacing)
                         }
                     }
                 }

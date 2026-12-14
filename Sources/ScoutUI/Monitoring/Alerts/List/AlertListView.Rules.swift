@@ -76,7 +76,6 @@ extension AlertListView {
                     ForEach(Array(statuses.enumerated()), id: \.element.rule) { index, status in
                         AlertRuleRow(
                             status: status,
-                            isLast: index == statuses.count - 1,
                             onDelete: {
                                 withAnimation(.easeInOut(duration: 0.2)) {
                                     provider.remove(status.rule)
@@ -92,6 +91,10 @@ extension AlertListView {
                             }
                         )
                         .padding(.horizontal, -.gutter)
+
+                        if index < statuses.count - 1 {
+                            Separator()
+                        }
                     }
                 }
             }

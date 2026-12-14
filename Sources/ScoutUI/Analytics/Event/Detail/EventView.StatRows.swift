@@ -175,7 +175,7 @@ extension EventView {
                     value()
                         .frame(width: 44, alignment: .trailing)
                 }
-                .frame(height: .rowStatPeriod)
+                .frame(height: .rowTable)
 
                 Separator.dashed
             }
