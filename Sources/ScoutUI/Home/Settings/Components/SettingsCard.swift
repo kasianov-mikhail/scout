@@ -68,15 +68,16 @@ struct SettingsCardAction: View {
 
     var body: some View {
         Button(action: action) {
-            Text(verbatim: title)
-                .font(.scoutRowStrong)
-                .foregroundStyle(color)
-                .padding(.horizontal, .gutter)
-                .frame(maxHeight: .infinity)
-                .overlay(alignment: .leading) {
-                    Separator(axis: .vertical)
-                }
-                .contentShape(Rectangle())
+            HStack(spacing: 0) {
+                Separator(axis: .vertical)
+
+                Text(verbatim: title)
+                    .font(.scoutRowStrong)
+                    .foregroundStyle(color)
+                    .padding(.horizontal, .gutter)
+                    .frame(maxHeight: .infinity)
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.solid)
     }

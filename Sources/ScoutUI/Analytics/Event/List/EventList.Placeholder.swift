@@ -69,19 +69,20 @@ private struct EventLoadingRow: View {
     }
 
     var body: some View {
-        HStack(spacing: .space10) {
-            bar(width: 13, height: 13, cornerRadius: showsSlowNotice || isPage ? .radiusRound : .radiusBadge)
-                .frame(width: 16, height: 16)
+        VStack(spacing: 0) {
+            HStack(spacing: .space10) {
+                bar(width: 13, height: 13, cornerRadius: showsSlowNotice || isPage ? .radiusRound : .radiusBadge)
+                    .frame(width: 16, height: 16)
 
-            bar(width: nameWidths[index % nameWidths.count], height: 10)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                bar(width: nameWidths[index % nameWidths.count], height: 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-            bar(width: 46, height: 8)
-                .frame(width: 68, alignment: .trailing)
-        }
-        .padding(.horizontal, .gutter)
-        .frame(height: .rowRegular)
-        .overlay(alignment: .bottom) {
+                bar(width: 46, height: 8)
+                    .frame(width: 68, alignment: .trailing)
+            }
+            .padding(.horizontal, .gutter)
+            .frame(height: .rowRegular)
+
             if !isPage || index < 2 {
                 Separator()
                     .padding(.leading, 42)

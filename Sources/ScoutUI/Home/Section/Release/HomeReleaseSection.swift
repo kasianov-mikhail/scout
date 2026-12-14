@@ -50,9 +50,13 @@ struct HomeReleaseSection: View {
     }
 
     private func content(adoption: ReleaseAdoption) -> some View {
-        Section(title: "Releases", bottomGap: .space10) {
-            HomeSectionExpandButton(action: showAll)
-                .accessibilityLabel(Text(verbatim: "Show all releases"))
+        Section {
+            Header(title: "Releases") {
+                HomeSectionExpandButton(action: showAll)
+                    .accessibilityLabel(Text(verbatim: "Show all releases"))
+            }
+
+            Separator()
         } content: {
             HStack(alignment: .firstTextBaseline, spacing: .space8) {
                 Text(verbatim: adoption.headline)
@@ -63,7 +67,6 @@ struct HomeReleaseSection: View {
                     .foregroundStyle(Color.textMuted)
             }
             .frame(height: 28)
-            .padding(.top, 14)
 
             AdoptionBar(
                 versions: adoption.versions,
@@ -79,7 +82,6 @@ struct HomeReleaseSection: View {
 
             caption(adoption: adoption)
                 .padding(.top, .space10)
-                .padding(.bottom, .space6)
         }
     }
 

@@ -14,7 +14,7 @@ struct ListTitle: View {
         Text(verbatim: title)
             .font(.scoutNumberL)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, .space8)
+            .padding(.top, .space12)
     }
 }
 

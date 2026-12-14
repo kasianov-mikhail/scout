@@ -18,16 +18,24 @@ extension IncidentDetailView {
 
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
-                summary
-                    .padding(.horizontal, .gutter)
+                Section {
+                    summary
+                }
 
-                Section(title: "Context") {
+                Section(rowEdges: .vertical) {
+                    Header(title: "Context")
+                    Separator()
+                } content: {
                     IncidentContextRows(element: element, group: group, context: nil, isLoading: true, fullyLoading: true)
                 }
 
-                Section(title: "Stack Trace", bottomGap: 0) {
-                    SkeletonBar(height: 9, delay: 0.72)
-                        .frame(maxWidth: stackCaptionWidth)
+                Section {
+                    Header(title: "Stack Trace") {
+                        SkeletonBar(height: 9, delay: 0.72)
+                            .frame(maxWidth: stackCaptionWidth)
+                    }
+
+                    Separator()
                 } content: {
                     stack
                 }
@@ -49,8 +57,6 @@ extension IncidentDetailView {
                 SkeletonBar(height: 95, delay: 0.36, cornerRadius: .radiusBadge, fill: .surfaceGrey)
                     .padding(.top, .space4)
             }
-            .padding(.top, .space24)
-            .padding(.bottom, .space18)
         }
 
         private var reasonWidths: [CGFloat] {
@@ -82,7 +88,6 @@ extension IncidentDetailView {
                     IncidentStackSkeletonRow(symbolWidth: stackSymbolWidths[index], delay: delay)
                 }
             }
-            .padding(.vertical, .space16)
         }
     }
 }

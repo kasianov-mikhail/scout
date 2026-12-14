@@ -30,11 +30,12 @@ struct SettingsColumnRow<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        HStack(spacing: 0) {
-            content()
-        }
-        .overlay(alignment: .top) {
+        VStack(spacing: 0) {
             Separator()
+
+            HStack(spacing: 0) {
+                content()
+            }
         }
     }
 }

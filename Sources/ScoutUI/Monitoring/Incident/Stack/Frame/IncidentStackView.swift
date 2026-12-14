@@ -18,10 +18,6 @@ struct IncidentStackView: View {
                 IncidentStackRowView(row: row, isCulprit: stack.culprit?.id == row.id, color: color)
             }
         }
-        .padding(.vertical, .space16)
-        .overlay(alignment: .bottom) {
-            Separator()
-        }
     }
 }
 

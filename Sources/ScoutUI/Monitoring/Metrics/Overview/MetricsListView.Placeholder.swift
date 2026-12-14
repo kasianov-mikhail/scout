@@ -19,7 +19,7 @@ extension MetricsListView {
                     .padding(.horizontal, -.gutter)
 
                 SectionGap()
-                    .padding(.top, .space8)
+                    .padding(.top, .space12)
                     .padding(.horizontal, -.gutter)
 
                 grid

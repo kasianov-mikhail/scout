@@ -44,14 +44,9 @@ struct RetentionHero: View {
                 .font(.scoutBody)
                 .foregroundStyle(Color.textMuted)
         }
-        .padding(.top, .space16)
-        .padding(.bottom, .space12)
+        .padding(.top, .space12)
+        .bottomSpacing(.space12, separator: showsSeparator ? Separator() : nil)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) {
-            if showsSeparator {
-                Separator()
-            }
-        }
     }
 }
 

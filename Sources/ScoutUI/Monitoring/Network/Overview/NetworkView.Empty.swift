@@ -32,9 +32,7 @@ extension NetworkView {
             VStack(spacing: 0) {
                 NetworkEndpointListHeader()
                     .hidden()
-                    .overlay(alignment: .bottom) {
-                        Separator()
-                    }
+                Separator()
 
                 VStack(spacing: 0) {
                     EmptyEndpoint(pathWidth: nil, requestsWidth: 82)
@@ -69,22 +67,23 @@ extension NetworkView {
         let requestsWidth: CGFloat
 
         var body: some View {
-            VStack(alignment: .leading, spacing: .space12) {
-                EmptyBar(width: pathWidth, height: 10)
-                    .opacity(pathWidth == nil ? 0 : 1)
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: .space12) {
+                    EmptyBar(width: pathWidth, height: 10)
+                        .opacity(pathWidth == nil ? 0 : 1)
 
-                HStack(spacing: .space8) {
-                    EmptyBar(width: requestsWidth, height: 8)
-                        .padding(.leading, .space4)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    EmptyBar(width: 28, height: 8)
-                        .frame(width: 56, alignment: .trailing)
-                    EmptyBar(width: 28, height: 8)
-                        .frame(width: 64, alignment: .trailing)
+                    HStack(spacing: .space8) {
+                        EmptyBar(width: requestsWidth, height: 8)
+                            .padding(.leading, .space4)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        EmptyBar(width: 28, height: 8)
+                            .frame(width: 56, alignment: .trailing)
+                        EmptyBar(width: 28, height: 8)
+                            .frame(width: 64, alignment: .trailing)
+                    }
                 }
-            }
-            .frame(height: .rowChart)
-            .overlay(alignment: .bottom) {
+                .frame(height: .rowChart)
+
                 Separator.dashed
             }
         }

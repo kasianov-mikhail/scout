@@ -19,19 +19,20 @@ struct FilterSegment: View {
 
     var body: some View {
         Button(action: action) {
-            Text(verbatim: title)
-                .font(isSelected ? .scoutRowStrong : .scoutRow)
-                .foregroundStyle(ink)
-                .lineLimit(1)
-                .padding(.horizontal, .space8)
-                .frame(height: height)
-                .frame(maxWidth: .infinity, alignment: alignment)
-                .background(isSelected ? fill : Color.clear)
-                .overlay(alignment: .trailing) {
-                    if showsDivider {
-                        Separator(axis: .vertical)
-                    }
+            HStack(spacing: 0) {
+                Text(verbatim: title)
+                    .font(isSelected ? .scoutRowStrong : .scoutRow)
+                    .foregroundStyle(ink)
+                    .lineLimit(1)
+                    .padding(.horizontal, .space8)
+                    .frame(height: height)
+                    .frame(maxWidth: .infinity, alignment: alignment)
+                    .background(isSelected ? fill : Color.clear)
+
+                if showsDivider {
+                    Separator(axis: .vertical)
                 }
+            }
         }
         .buttonStyle(.solid)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

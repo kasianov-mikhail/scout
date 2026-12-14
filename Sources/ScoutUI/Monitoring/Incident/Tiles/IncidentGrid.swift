@@ -15,8 +15,17 @@ struct IncidentGrid<Cell: View>: View {
         VStack(spacing: 0) {
             ForEach(0..<rows, id: \.self) { row in
                 HStack(alignment: .top, spacing: 0) {
-                    positioned(row * 2, row: row)
-                    positioned(row * 2 + 1, row: row)
+                    positioned(row * 2)
+
+                    if row * 2 + 1 < count {
+                        Separator(axis: .vertical)
+                    }
+
+                    positioned(row * 2 + 1)
+                }
+
+                if row < rows - 1 {
+                    Separator()
                 }
             }
         }
@@ -27,20 +36,10 @@ struct IncidentGrid<Cell: View>: View {
     }
 
     @ViewBuilder
-    private func positioned(_ index: Int, row: Int) -> some View {
+    private func positioned(_ index: Int) -> some View {
         if index < count {
             cell(index)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
-                .overlay(alignment: .trailing) {
-                    if index.isMultiple(of: 2), index + 1 < count {
-                        Separator(axis: .vertical)
-                    }
-                }
-                .overlay(alignment: .bottom) {
-                    if row < rows - 1 {
-                        Separator()
-                    }
-                }
         } else {
             Color.clear
                 .frame(maxWidth: .infinity)

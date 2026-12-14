@@ -30,7 +30,6 @@ struct AlertListLegend: View {
             .font(.scoutFootnote)
             .foregroundStyle(Color.textMuted)
         }
-        .padding(.bottom, .space16)
     }
 
     private func legendItem(color: Color, title: String) -> some View {

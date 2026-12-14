@@ -7,89 +7,68 @@
 
 import SwiftUI
 
-struct Section<Header: View, Content: View>: View {
-    let insetsContent: Bool
-    let bottomGap: CGFloat
+struct Section<HeaderContent: View, Content: View>: View {
+    let rowEdges: Edge.Set
+    let header: HeaderContent?
+    let content: Content
 
-    @ViewBuilder let header: () -> Header
-    @ViewBuilder let content: () -> Content
-
-    init(insetsContent: Bool = true, bottomGap: CGFloat = .space6, @ViewBuilder header: @escaping () -> Header, @ViewBuilder content: @escaping () -> Content) {
-        self.insetsContent = insetsContent
-        self.bottomGap = bottomGap
-        self.header = header
-        self.content = content
+    init(rowEdges: Edge.Set = [], @ViewBuilder header: () -> HeaderContent? = { EmptyView?.none }, @ViewBuilder content: () -> Content) {
+        self.rowEdges = rowEdges
+        self.header = header()
+        self.content = content()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionGap()
-
-            header()
-                .padding(.horizontal, .gutter)
-
-            content()
-                .padding(.horizontal, insetsContent ? .gutter : 0)
-        }
-        .padding(.bottom, bottomGap)
-    }
-}
-
-extension Section {
-    init<Trailing: View>(title: String, showsSeparator: Bool = true, insetsContent: Bool = true, bottomGap: CGFloat = .space6, @ViewBuilder trailing: @escaping () -> Trailing, @ViewBuilder content: @escaping () -> Content) where Header == SectionHeader<Trailing> {
-        self.init(insetsContent: insetsContent, bottomGap: bottomGap) {
-            SectionHeader(title: title, showsSeparator: showsSeparator, trailing: trailing)
-        } content: {
-            content()
-        }
-    }
-}
-
-extension Section where Header == SectionHeader<EmptyView> {
-    init(title: String, showsSeparator: Bool = true, insetsContent: Bool = true, bottomGap: CGFloat = .space6, @ViewBuilder content: @escaping () -> Content) {
-        self.init(insetsContent: insetsContent, bottomGap: bottomGap) {
-            SectionHeader(title: title, showsSeparator: showsSeparator)
-        } content: {
-            content()
-        }
-    }
-}
-
-extension Section where Header == SectionHeader<SectionNote> {
-    init(title: String, note: String, insetsContent: Bool = true, bottomGap: CGFloat = .space6, @ViewBuilder content: @escaping () -> Content) {
-        self.init(insetsContent: insetsContent, bottomGap: bottomGap) {
-            SectionHeader(title: title) {
-                SectionNote(text: note)
+            if let header {
+                SectionGap()
+                header.padding(.horizontal, .gutter)
             }
-        } content: {
-            content()
+
+            VStack(alignment: .leading, spacing: 0) {
+                content
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, .gutter)
+            .padding(.top, rowEdges.contains(.top) ? 0 : .space12)
+            .padding(.bottom, bottomPadding)
+        }
+    }
+
+    private var bottomPadding: CGFloat {
+        if rowEdges.contains(.bottom) {
+            .space4
+        } else if header != nil {
+            .space16
+        } else {
+            .space12
         }
     }
 }
 
 #Preview {
     ScrollView {
-        LazyVStack(alignment: .leading, spacing: 0) {
-            Section(title: "SESSIONS") {
-                ForEach(0..<3, id: \.self) { index in
-                    Text(verbatim: "Session \(index)")
-                        .frame(height: .rowRegular)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            Section {
+                Text(verbatim: "7 days").font(.scoutNumberL)
             }
 
-            Section(title: "HISTORY", note: "last seen") {
-                Text(verbatim: "Row")
-                    .frame(height: .rowRegular)
-            }
-
-            Section(bottomGap: .space18) {
-                SectionHeader(titles: ["TELEMETRY", "INCIDENTS"])
+            Section {
+                Header(title: "Releases", note: "last 7 days")
+                Separator()
             } content: {
-                Text(verbatim: "Grid")
-                    .frame(height: 66)
+                Text(verbatim: "62% on 3.2.0").font(.scoutNumberM)
+            }
+
+            Section(rowEdges: .vertical) {
+                Header(title: "Sessions")
+                Separator()
+            } content: {
+                ForEach(0..<3, id: \.self) { index in
+                    Text(verbatim: "Session \(index)").frame(height: .rowRegular)
+                }
             }
         }
     }
-    .scrollIndicators(.hidden)
+    .dynamicTypeSize(.large)
 }

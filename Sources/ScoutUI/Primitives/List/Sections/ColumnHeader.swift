@@ -22,10 +22,7 @@ struct ColumnHeader: View {
 extension View {
     func columnHeaderStyle(topPadding: CGFloat = 14) -> some View {
         padding(.top, topPadding)
-            .padding(.bottom, .space8)
-            .overlay(alignment: .bottom) {
-                Separator()
-            }
+            .bottomSpacing(.space8, separator: Separator())
     }
 }
 

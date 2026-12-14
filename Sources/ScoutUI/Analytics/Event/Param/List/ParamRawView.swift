@@ -12,7 +12,9 @@ struct ParamRawView: View {
     let raw: ParamRaw
 
     var body: some View {
-        Section(title: "RAW", showsSeparator: false, bottomGap: 0) {
+        Section {
+            Header(title: "RAW")
+        } content: {
             Text(raw.attributed)
                 .font(.scoutValue)
                 .foregroundStyle(Color.jsonPunctuation)
@@ -22,7 +24,6 @@ struct ParamRawView: View {
                 .padding(.horizontal, .space12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.jsonBackground, in: RoundedRectangle(cornerRadius: .radiusBlock))
-                .padding(.bottom, .space18)
         }
     }
 }

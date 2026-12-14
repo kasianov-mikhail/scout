@@ -13,27 +13,28 @@ struct ModelDeviceRow: View {
     let maxSessions: Int
 
     var body: some View {
-        ModelDeviceColumns {
-            Text(verbatim: device.lastSeen.relativeString)
-                .font(.scoutCaption)
-                .lineLimit(1)
-        } sessions: {
-            BarValue(text: device.sessions.compact, fraction: share, color: .deviceTrack, barHeight: 25.5)
-                .frame(height: 18)
-        } os: {
-            Text(verbatim: osVersion)
-                .font(.scoutCode)
-                .foregroundStyle(Color.textMuted)
-                .lineLimit(1)
-        } crashes: {
-            Text(verbatim: device.crashes > 0 ? "\(device.crashes)" : "—")
-                .font(device.crashes > 0 ? .scoutValueStrong : .scoutValue)
-                .monospacedDigit()
-                .foregroundStyle(device.crashes > 0 ? Color.crashText : Color.pending)
-        }
-        .lineLimit(1)
-        .frame(height: .rowTable)
-        .overlay(alignment: .bottom) {
+        VStack(spacing: 0) {
+            ModelDeviceColumns {
+                Text(verbatim: device.lastSeen.relativeString)
+                    .font(.scoutCaption)
+                    .lineLimit(1)
+            } sessions: {
+                BarValue(text: device.sessions.compact, fraction: share, color: .deviceTrack, barHeight: 25.5)
+                    .frame(height: 18)
+            } os: {
+                Text(verbatim: osVersion)
+                    .font(.scoutCode)
+                    .foregroundStyle(Color.textMuted)
+                    .lineLimit(1)
+            } crashes: {
+                Text(verbatim: device.crashes > 0 ? "\(device.crashes)" : "—")
+                    .font(device.crashes > 0 ? .scoutValueStrong : .scoutValue)
+                    .monospacedDigit()
+                    .foregroundStyle(device.crashes > 0 ? Color.crashText : Color.pending)
+            }
+            .lineLimit(1)
+            .frame(height: .rowTable)
+
             Separator.dashed
         }
         .frame(maxWidth: .infinity)

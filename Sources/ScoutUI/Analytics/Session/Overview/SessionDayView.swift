@@ -21,27 +21,29 @@ struct SessionDayView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: (isToday ? "Today, " : "") + DateFormatter(format: isToday ? "MMM d" : "EEE, MMM d").string(from: day))
-                    .font(.scoutHeadline)
-                Text(verbatim: "\(stats.totals[day, default: 0].formatted(.count)) sessions · \(stats.users[day, default: 0].formatted(.count)) active users")
-                    .font(.scoutRow).padding(.bottom, 16)
+                Section {
+                    Text(verbatim: (isToday ? "Today, " : "") + DateFormatter(format: isToday ? "MMM d" : "EEE, MMM d").string(from: day))
+                        .font(.scoutHeadline)
 
-                SectionGap().padding(.horizontal, -.gutter)
+                    Text(verbatim: "\(stats.totals[day, default: 0].formatted(.count)) sessions · \(stats.users[day, default: 0].formatted(.count)) active users")
+                        .font(.scoutRow)
+                }
+
                 weeklyChange(hours: hours, isToday: isToday)
-                SectionGap().padding(.horizontal, -.gutter)
-                SectionHeader(title: "Sessions by hour", showsSeparator: false) {
-                    Text(verbatim: "UTC").font(.scoutCaption)
-                }
-                SessionColumns(values: hours, labels: (0..<24).map { String(format: "%02d:00", $0) }, selection: hour, partial: isToday ? stats.currentHour : nil, hourly: true) { index in
-                    selectedHour = index
-                }
 
-                if isToday {
-                    Text(verbatim: String(format: "%02d:00–%02d:00 is still in progress", stats.currentHour, stats.currentHour + 1))
-                        .font(.scoutFootnote).foregroundStyle(Color.textMuted).padding(.top, 8)
+                Section {
+                    Header(title: "Sessions by hour", note: "UTC")
+                } content: {
+                    SessionColumns(values: hours, labels: (0..<24).map { String(format: "%02d:00", $0) }, selection: hour, partial: isToday ? stats.currentHour : nil, hourly: true) { index in
+                        selectedHour = index
+                    }
+
+                    if isToday {
+                        Text(verbatim: String(format: "%02d:00–%02d:00 is still in progress", stats.currentHour, stats.currentHour + 1))
+                            .font(.scoutFootnote).foregroundStyle(Color.textMuted).padding(.top, .space8)
+                    }
                 }
             }
-            .padding(.horizontal, .gutter)
         }
         .navigationTitle(en: "Day statistics")
         .inlineNavigationTitle(divider: nil)
@@ -55,28 +57,26 @@ struct SessionDayView: View {
         let available = stats.totals[prior] != nil && cutoff > 0
         let delta = current - previous
 
-        return VStack(alignment: .leading, spacing: 0) {
-            SectionHeader(title: "Weekly change") {
-                Text(verbatim: isToday ? String(format: "Both days through %02d:00", cutoff) : "\(stats.label(day)) vs \(stats.label(prior))")
-                    .font(.scoutCaption)
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
+        return Section {
+            Header(title: "Weekly change", note: isToday ? String(format: "Both days through %02d:00", cutoff) : "\(stats.label(day)) vs \(stats.label(prior))")
+            Separator()
+        } content: {
+            VStack(alignment: .leading, spacing: .space4) {
                 if available {
                     Text(verbatim: delta.formatted(.number.locale(Locale(identifier: "en_US")).sign(strategy: .always()))).font(.system(size: 38, weight: .bold, design: .rounded))
                 } else {
                     EmptyBar(width: 88, height: 32)
                 }
+
                 SessionChangeDescription(delta: delta, previous: available ? previous : nil)
                     .font(.scoutRow).foregroundStyle(Color.textSecondary)
             }
-            .frame(height: 88, alignment: .center)
 
             VStack(spacing: 6) {
                 SessionComparisonBar(label: stats.label(prior), count: available ? previous : nil, maximum: max(current, previous), color: .lineSubtle)
                 SessionComparisonBar(label: stats.label(day), count: current, maximum: max(current, previous), color: .fillSession)
             }
-            .frame(height: 63, alignment: .top)
+            .padding(.top, .space12)
         }
     }
 }

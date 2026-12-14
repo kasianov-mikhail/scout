@@ -12,41 +12,42 @@ struct NetworkEndpointRow: View {
     let maxRequests: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: .space8) {
-            HStack(spacing: .space4) {
-                if let method = endpoint.method {
-                    Text(verbatim: method)
-                        .font(.scoutMonoLabel)
-                        .foregroundStyle(endpoint.methodColor)
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: .space8) {
+                HStack(spacing: .space4) {
+                    if let method = endpoint.method {
+                        Text(verbatim: method)
+                            .font(.scoutMonoLabel)
+                            .foregroundStyle(endpoint.methodColor)
+                    }
+
+                    Text(verbatim: endpoint.path)
+                        .font(.scoutValue)
+                        .lineLimit(1)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fadingEdge(width: 28)
 
-                Text(verbatim: endpoint.path)
-                    .font(.scoutValue)
-                    .lineLimit(1)
+                HStack(spacing: .space8) {
+                    BarValue(text: endpoint.requests.compact, fraction: fraction, color: .networkTrack, barHeight: 25.5, minimumWidth: 4)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 18)
+
+                    Text(verbatim: endpoint.successRate.networkValue)
+                        .foregroundStyle(endpoint.successRate.networkColor)
+                        .frame(width: 56, alignment: .trailing)
+
+                    Text(verbatim: endpoint.p99.networkP99Value)
+                        .font(.weighted(size: 13, weight: endpoint.p99.networkP99Weight, design: .monospaced))
+                        .foregroundStyle(endpoint.p99.networkP99Color)
+                        .frame(width: 64, alignment: .trailing)
+                }
+                .font(.scoutValue)
             }
+            .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .fadingEdge(width: 28)
+            .frame(height: .rowChart)
 
-            HStack(spacing: .space8) {
-                BarValue(text: endpoint.requests.compact, fraction: fraction, color: .networkTrack, barHeight: 25.5, minimumWidth: 4)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 18)
-
-                Text(verbatim: endpoint.successRate.networkValue)
-                    .foregroundStyle(endpoint.successRate.networkColor)
-                    .frame(width: 56, alignment: .trailing)
-
-                Text(verbatim: endpoint.p99.networkP99Value)
-                    .font(.weighted(size: 13, weight: endpoint.p99.networkP99Weight, design: .monospaced))
-                    .foregroundStyle(endpoint.p99.networkP99Color)
-                    .frame(width: 64, alignment: .trailing)
-            }
-            .font(.scoutValue)
-        }
-        .lineLimit(1)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: .rowChart)
-        .overlay(alignment: .bottom) {
             Separator.dashed
         }
         .contentShape(.rect)

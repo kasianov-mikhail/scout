@@ -11,7 +11,6 @@ struct TimelineRails: View {
     let launch: TimelineEntry.Lane?
     let session: TimelineEntry.Lane?
     let connector: TimelineEntry.Connector?
-    let height: CGFloat
     var forkColor = Color.timelineSession
 
     var body: some View {
@@ -38,7 +37,6 @@ struct TimelineRails: View {
                 connectorPath(connector, context: &context)
             }
         }
-        .frame(height: height)
         .allowsHitTesting(false)
     }
 
@@ -117,6 +115,6 @@ struct TimelineRails: View {
 
 extension TimelineRails {
     init(entry: TimelineEntry) {
-        self.init(launch: entry.launch, session: entry.session, connector: entry.connector, height: entry.height)
+        self.init(launch: entry.launch, session: entry.session, connector: entry.connector)
     }
 }

@@ -52,7 +52,7 @@ struct NotificationsDeniedRow: View {
 #Preview {
     ScrollView {
         LazyVStack(alignment: .leading, spacing: 0) {
-            SectionHeader(title: "Rules", showsSeparator: false)
+            Header(title: "Rules")
             NotificationsDeniedRow()
         }
         .padding(.horizontal, .gutter)

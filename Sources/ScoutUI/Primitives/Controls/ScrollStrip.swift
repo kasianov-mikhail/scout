@@ -45,7 +45,7 @@ struct ScrollStrip<Content: View>: View {
             }
         }
         .mask { fadeMask }
-        .padding(.top, .space8)
+        .padding(.top, .space12)
         .onPreferenceChange(ScrollStripFrameKey.self) { frame in
             contentFrame = frame
         }

@@ -35,7 +35,6 @@ struct NetworkLatencyChart: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .padding(.top, .space12)
     }
 
     private var maximum: Int {
@@ -65,7 +64,6 @@ struct NetworkPercentileRow: View {
         }
         .font(.scoutCode)
         .padding(.top, .space10)
-        .padding(.bottom, .space12)
     }
 
     private func item(label: String, value: String, color: Color, weight: Font.Weight) -> some View {

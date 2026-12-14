@@ -15,9 +15,7 @@ struct RetentionStabilitySection: View {
     var body: some View {
         HStack(spacing: 0) {
             stat(value: crash)
-                .overlay(alignment: .trailing) {
-                    Separator(axis: .vertical)
-                }
+            Separator(axis: .vertical)
 
             stat(value: hang)
                 .padding(.leading, .space12)
@@ -41,7 +39,6 @@ struct RetentionStabilitySection: View {
                 .font(.scoutCaption)
                 .foregroundStyle(Color.textMuted)
         }
-        .padding(.vertical, .space12)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

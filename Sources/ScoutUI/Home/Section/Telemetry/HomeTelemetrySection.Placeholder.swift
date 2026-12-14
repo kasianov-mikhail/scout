@@ -10,16 +10,14 @@ import SwiftUI
 extension HomeTelemetrySection {
     struct Placeholder: View {
         var body: some View {
-            Section(bottomGap: .space2) {
-                SectionHeader(titles: ["TELEMETRY", "INCIDENTS"])
+            Section(rowEdges: .vertical) {
+                Header(titles: ["TELEMETRY", "INCIDENTS"])
+                Separator()
             } content: {
                 LazyVGrid(columns: telemetryColumns, spacing: 0) {
                     ForEach(Array([TelemetryItem.Kind.events, .crashes, .metrics, .hangs, .network, .resources].enumerated()), id: \.element) { index, kind in
                         row(kind: kind, index: index)
                     }
-                }
-                .overlay {
-                    Separator(axis: .vertical)
                 }
             }
         }

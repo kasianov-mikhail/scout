@@ -62,11 +62,15 @@ struct HomeActivitySection: View {
     }
 
     private func content(users: ActiveUsers) -> some View {
-        Section(title: "Activity", bottomGap: .space10) {
-            HomeSectionExpandButton {
-                path.append(selected)
+        Section {
+            Header(title: "Activity") {
+                HomeSectionExpandButton {
+                    path.append(selected)
+                }
+                .accessibilityLabel(Text(verbatim: selected.showAllLabel))
             }
-            .accessibilityLabel(Text(verbatim: selected.showAllLabel))
+
+            Separator()
         } content: {
             ReadoutTabStrip(
                 values: users.metrics,
@@ -91,7 +95,6 @@ struct HomeActivitySection: View {
 
             footer(users: users)
                 .padding(.top, .space10)
-                .padding(.bottom, .space6)
         }
     }
 

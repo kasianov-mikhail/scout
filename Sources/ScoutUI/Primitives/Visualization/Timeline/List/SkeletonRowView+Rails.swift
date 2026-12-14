@@ -16,7 +16,6 @@ extension SkeletonRowView {
             launch: row.track == .gap ? TimelineEntry.Lane(color: color, dashed: true, top: 0, bottom: 0) : track,
             session: row.track == .event ? track : nil,
             connector: connector(color: color),
-            height: height,
             forkColor: color
         )
     }

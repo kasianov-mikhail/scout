@@ -53,32 +53,33 @@ extension DevicesView {
             let delay = Double(index) * 0.08
             let nameWidth = deviceNameWidths[index % deviceNameWidths.count]
 
-            return VStack(alignment: .leading, spacing: .space8) {
-                HStack(spacing: .space8) {
-                    SkeletonBar(width: 12, height: 16, delay: delay)
-                        .frame(width: 20)
+            return VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: .space8) {
+                    HStack(spacing: .space8) {
+                        SkeletonBar(width: 12, height: 16, delay: delay)
+                            .frame(width: 20)
 
-                    SkeletonBar(width: nameWidth, height: 9, delay: delay)
+                        SkeletonBar(width: nameWidth, height: 9, delay: delay)
 
-                    Spacer(minLength: 8)
+                        Spacer(minLength: 8)
 
-                    SkeletonBar(width: 74, height: 9, delay: delay)
+                        SkeletonBar(width: 74, height: 9, delay: delay)
+                    }
+
+                    HStack(spacing: .space8) {
+                        SkeletonBar(width: 34, height: 9, delay: delay)
+                            .padding(.horizontal, .space4)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                        SkeletonBar(width: 80, height: 9, delay: delay)
+                            .frame(width: 112, alignment: .leading)
+
+                        SkeletonBar(width: 12, height: 9, delay: delay)
+                            .frame(width: 56, alignment: .trailing)
+                    }
                 }
+                .frame(height: .rowChart)
 
-                HStack(spacing: .space8) {
-                    SkeletonBar(width: 34, height: 9, delay: delay)
-                        .padding(.horizontal, .space4)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                    SkeletonBar(width: 80, height: 9, delay: delay)
-                        .frame(width: 112, alignment: .leading)
-
-                    SkeletonBar(width: 12, height: 9, delay: delay)
-                        .frame(width: 56, alignment: .trailing)
-                }
-            }
-            .frame(height: .rowChart)
-            .overlay(alignment: .bottom) {
                 if !isLast {
                     Separator.dashed
                 }

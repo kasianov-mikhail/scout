@@ -41,41 +41,40 @@ extension ReleaseHealthView {
                 AdoptionLegend(squareSize: 8, squareColor: nil)
                     .padding(.top, .space8)
             }
-            .padding(.vertical, .space12)
-            .overlay(alignment: .bottom) {
-                Separator()
-            }
+            .padding(.top, .space12)
+            .bottomSpacing(.space12, separator: Separator())
         }
 
         private func row(index: Int) -> some View {
             let delay = 0.16 + Double(index) * 0.08
 
-            return HStack(spacing: .space12) {
-                Circle()
-                    .inset(by: 1.5)
-                    .stroke(Color.surfaceGrey, lineWidth: 3)
-                    .frame(width: 30, height: 30)
+            return VStack(spacing: 0) {
+                HStack(spacing: .space12) {
+                    Circle()
+                        .inset(by: 1.5)
+                        .stroke(Color.surfaceGrey, lineWidth: 3)
+                        .frame(width: 30, height: 30)
 
-                VStack(alignment: .leading, spacing: .space2) {
-                    SkeletonBar(width: 46, height: 12, delay: delay)
-                        .frame(height: 20)
+                    VStack(alignment: .leading, spacing: .space2) {
+                        SkeletonBar(width: 46, height: 12, delay: delay)
+                            .frame(height: 20)
 
-                    SkeletonBar(width: releaseSubtitleWidths[index], height: 9, delay: delay)
-                        .frame(height: 15)
+                        SkeletonBar(width: releaseSubtitleWidths[index], height: 9, delay: delay)
+                            .frame(height: 15)
+                    }
+
+                    Spacer(minLength: 0)
+
+                    VStack(alignment: .trailing, spacing: .space2) {
+                        SkeletonBar(width: 56, height: 11, delay: delay)
+                            .frame(height: 18, alignment: .trailing)
+
+                        SkeletonBar(width: 46, height: 7, delay: delay)
+                            .frame(height: 14, alignment: .trailing)
+                    }
                 }
+                .frame(height: .rowChart)
 
-                Spacer(minLength: 0)
-
-                VStack(alignment: .trailing, spacing: .space2) {
-                    SkeletonBar(width: 56, height: 11, delay: delay)
-                        .frame(height: 18, alignment: .trailing)
-
-                    SkeletonBar(width: 46, height: 7, delay: delay)
-                        .frame(height: 14, alignment: .trailing)
-                }
-            }
-            .frame(height: .rowChart)
-            .overlay(alignment: .bottom) {
                 if index < releaseSubtitleWidths.count - 1 {
                     Separator.dashed
                 }

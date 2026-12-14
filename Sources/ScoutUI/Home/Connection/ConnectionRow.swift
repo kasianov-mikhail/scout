@@ -26,12 +26,8 @@ struct ConnectionRow: View {
                         .lineLimit(1)
                     Spacer(minLength: 0)
                 }
-                .padding(.vertical, .space12)
-                .overlay(alignment: .bottom) {
-                    if showsSeparator {
-                        Separator()
-                    }
-                }
+                .padding(.top, .space12)
+                .bottomSpacing(.space12, separator: showsSeparator ? Separator() : nil)
                 .padding(.trailing, .gutter)
             }
             .padding(.leading, .gutter)

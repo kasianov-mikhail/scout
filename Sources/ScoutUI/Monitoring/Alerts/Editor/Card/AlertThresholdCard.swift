@@ -29,10 +29,8 @@ struct AlertSensitivityCard: View {
                         )
                     }
                     .buttonStyle(.solid)
-                    .overlay(alignment: .trailing) {
-                        if index < AlertDraft.Sensitivity.allCases.count - 1 {
-                            Separator(axis: .vertical)
-                        }
+                    if index < AlertDraft.Sensitivity.allCases.count - 1 {
+                        Separator(axis: .vertical)
                     }
                 }
             }
@@ -94,17 +92,19 @@ struct AlertThresholdCard: View {
     }
 
     private func stepButton(symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(verbatim: symbol)
-                .font(.scoutRowStrong)
-                .foregroundStyle(Color.textLink)
-                .frame(width: 48, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.solid)
-        .overlay(alignment: .leading) {
+        HStack(spacing: 0) {
             Separator(axis: .vertical)
+
+            Button(action: action) {
+                Text(verbatim: symbol)
+                    .font(.scoutRowStrong)
+                    .foregroundStyle(Color.textLink)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.solid)
         }
+        .frame(width: 48, height: 44)
         .accessibilityLabel(Text(verbatim: label))
     }
 }

@@ -25,64 +25,92 @@ struct SessionOverviewContent: View {
 
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 20) {
-                    ForEach([7, 30], id: \.self) { length in
-                        Button {
-                            period = length
-                            selectedDay = max(stats.today.addingDay(1 - length), day)
-                        } label: {
-                            Text(verbatim: "\(length) days").font(.scoutHeadline)
-                                .foregroundStyle(period == length ? Color.textPrimary : Color.textDisabled)
-                                .id(period == length)
-                        }
+                Section {
+                    periodPicker(day: day)
+
+                    if loading {
+                        SkeletonBar(width: 174, height: 11, delay: 0)
+                            .matchingLineHeight(.scoutRow)
+                    } else {
+                        Text(verbatim: "\(counts.reduce(0, +).formatted(.count)) sessions · \(dates[0])–\(DateFormatter.monthDay.string(from: stats.today))")
+                            .font(.scoutRow)
                     }
                 }
-                .buttonStyle(.solid)
-                .transaction { transaction in
-                    transaction.animation = nil
-                    transaction.disablesAnimations = true
-                }
+
+                SectionGap()
 
                 if loading {
                     SessionsPlaceholder(count: period).transition(.opacity)
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: "\(counts.reduce(0, +).formatted(.count)) sessions · \(dates[0])–\(DateFormatter.monthDay.string(from: stats.today))")
-                            .font(.scoutRow).padding(.bottom, 14)
-                        SectionGap().padding(.horizontal, -.gutter)
+                        Section {
+                            SessionColumns(
+                                values: counts,
+                                labels: days.enumerated().map { index, date in
+                                    period == 7 && index > 0 && date != stats.today ? DateFormatter.day.string(from: date) : dates[index]
+                                },
+                                selection: days.firstIndex(of: day) ?? 0,
+                                partial: days.count - 1,
+                                hourly: false
+                            ) { index in
+                                selectedDay = days[index]
+                            }
 
-                        SessionColumns(
-                            values: counts,
-                            labels: days.enumerated().map { index, date in
-                                period == 7 && index > 0 && date != stats.today ? DateFormatter.day.string(from: date) : dates[index]
-                            }, selection: days.firstIndex(of: day) ?? 0, partial: days.count - 1, hourly: false
-                        ) { index in
-                            selectedDay = days[index]
+                            Text(verbatim: "* Today is still in progress")
+                                .font(.scoutFootnote)
+                                .foregroundStyle(Color.textMuted)
+                                .padding(.top, .space12)
                         }
-                        .padding(.top, 16)
 
-                        Text(verbatim: "* Today is still in progress")
-                            .font(.scoutFootnote).foregroundStyle(Color.textMuted).padding(.vertical, 12)
-                        SectionGap().padding(.horizontal, -.gutter)
-                        SectionHeader(title: "Compare days", showsSeparator: false) {
-                            Text(verbatim: "\(stats.label(day)) vs \(stats.label(prior))").font(.scoutCaption)
+                        Section {
+                            Header(title: "Compare days", note: "\(stats.label(day)) vs \(stats.label(prior))")
+                        } content: {
+                            SessionComparison(stats: stats, day: day)
                         }
-                        SessionComparison(stats: stats, day: day)
 
                         Separator()
-                        NavigationLink {
-                            SessionDayView(stats: stats, day: day)
-                                .zoomTransition("dayStatistics", in: zoom)
-                        } label: {
-                            Text(verbatim: "View day statistics").font(.scoutRowStrong)
-                                .frame(maxWidth: .infinity, alignment: .leading).frame(height: 44)
-                                .zoomSource("dayStatistics", in: zoom)
-                        }
+                            .padding(.horizontal, .gutter)
+
+                        dayStatistics(day: day)
                     }
                     .transition(.opacity)
                 }
             }
-            .padding(.horizontal, .gutter)
         }
+    }
+
+    private func periodPicker(day: Date) -> some View {
+        HStack(spacing: .space20) {
+            ForEach([7, 30], id: \.self) { length in
+                Button {
+                    period = length
+                    selectedDay = max(stats.today.addingDay(1 - length), day)
+                } label: {
+                    Text(verbatim: "\(length) days")
+                        .font(.scoutHeadline)
+                        .foregroundStyle(period == length ? Color.textPrimary : Color.textDisabled)
+                        .id(period == length)
+                }
+            }
+        }
+        .buttonStyle(.solid)
+        .transaction { transaction in
+            transaction.animation = nil
+            transaction.disablesAnimations = true
+        }
+    }
+
+    private func dayStatistics(day: Date) -> some View {
+        NavigationLink {
+            SessionDayView(stats: stats, day: day)
+                .zoomTransition("dayStatistics", in: zoom)
+        } label: {
+            Text(verbatim: "View day statistics")
+                .font(.scoutRowStrong)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: .rowRegular)
+                .zoomSource("dayStatistics", in: zoom)
+        }
+        .padding(.horizontal, .gutter)
     }
 }

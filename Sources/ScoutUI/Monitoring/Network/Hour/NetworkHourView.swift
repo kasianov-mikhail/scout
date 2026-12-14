@@ -82,13 +82,15 @@ struct NetworkHourView: View {
             if breakdown.total > 0 {
                 let classes = breakdown.networkClasses
 
-                Section(title: "Status") {
+                Section(rowEdges: .bottom) {
+                    Header(title: "Status")
+                    Separator()
+                } content: {
                     ProportionBar(
                         items: classes,
                         color: { _, item in item.color },
                         share: { breakdown.total > 0 ? Double($0.count) / Double(breakdown.total) : 0 }
                     )
-                    .padding(.top, .space12)
                     .padding(.bottom, .space6)
 
                     ForEach(Array(classes.enumerated()), id: \.element.id) { index, item in
@@ -98,7 +100,10 @@ struct NetworkHourView: View {
             }
 
             if let histogram = report.histogram(name: name, range: range), histogram.total > 0 {
-                Section(title: "Latency", bottomGap: 0) {
+                Section {
+                    Header(title: "Latency")
+                    Separator()
+                } content: {
                     NetworkLatencyChart(histogram: histogram)
 
                     NetworkPercentileRow(percentiles: report.percentiles(name: name, range: range))

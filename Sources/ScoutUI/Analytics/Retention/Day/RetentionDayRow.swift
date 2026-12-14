@@ -12,39 +12,40 @@ struct RetentionDayRow: View {
     let showsDivider: Bool
 
     var body: some View {
-        HStack(spacing: .space8) {
-            Text(verbatim: value.day.title)
-                .font(.scoutRow)
-                .frame(width: 52, alignment: .leading)
+        VStack(spacing: 0) {
+            HStack(spacing: .space8) {
+                Text(verbatim: value.day.title)
+                    .font(.scoutRow)
+                    .frame(width: 52, alignment: .leading)
 
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: .radiusBlock)
-                        .fill(value.rate == nil ? Color.surfaceGrey : Color.surfaceSkeleton)
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        RoundedRectangle(cornerRadius: .radiusBlock)
+                            .fill(value.rate == nil ? Color.surfaceGrey : Color.surfaceSkeleton)
 
-                    LeftRoundedRectangle(cornerRadius: .radiusBlock)
-                        .fill(Color.fillSuccess)
-                        .frame(width: proxy.size.width * value.fraction)
-                        .animation(.barResize, value: value.fraction)
-                }
-                .overlay(alignment: .leading) {
-                    if let average = value.averageFraction {
-                        Rectangle()
-                            .fill(value.rate == nil ? Color.fillLevel : Color.textPrimary)
-                            .frame(width: 2, height: 24)
-                            .offset(x: min(proxy.size.width * average, proxy.size.width - 2))
-                            .animation(.barResize, value: average)
+                        LeftRoundedRectangle(cornerRadius: .radiusBlock)
+                            .fill(Color.fillSuccess)
+                            .frame(width: proxy.size.width * value.fraction)
+                            .animation(.barResize, value: value.fraction)
+                    }
+                    .overlay(alignment: .leading) {
+                        if let average = value.averageFraction {
+                            Rectangle()
+                                .fill(value.rate == nil ? Color.fillLevel : Color.textPrimary)
+                                .frame(width: 2, height: 24)
+                                .offset(x: min(proxy.size.width * average, proxy.size.width - 2))
+                                .animation(.barResize, value: average)
+                        }
                     }
                 }
-            }
-            .frame(height: 18)
+                .frame(height: 18)
 
-            RetentionValueLabel(kept: value.keptLabel, rate: value.rateLabel, pending: value.pendingLabel)
-                .frame(width: 76, alignment: .trailing)
-        }
-        .lineLimit(1)
-        .frame(height: .rowRegular)
-        .overlay(alignment: .bottom) {
+                RetentionValueLabel(kept: value.keptLabel, rate: value.rateLabel, pending: value.pendingLabel)
+                    .frame(width: 76, alignment: .trailing)
+            }
+            .lineLimit(1)
+            .frame(height: .rowRegular)
+
             if showsDivider {
                 Separator.dashed
             }

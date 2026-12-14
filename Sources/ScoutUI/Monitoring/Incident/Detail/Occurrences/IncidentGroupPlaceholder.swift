@@ -14,34 +14,45 @@ struct IncidentGroupPlaceholder: View {
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 0) {
-            message
+            Section {
+                message
+            }
 
             Separator()
                 .padding(.horizontal, .gutter)
 
-            cards
+            Section {
+                cards
+            }
 
-            Section(title: "Affected") {
+            Section(rowEdges: .vertical) {
+                Header(title: "Affected")
+                Separator()
+            } content: {
                 ForEach(Array(IncidentAffected.titles.enumerated()), id: \.offset) { item in
                     incidentGroupAffectedRow(title: item.element, delay: 0.16 + Double(item.offset) * 0.08)
-                        .overlay(alignment: .bottom) {
-                            if item.offset < IncidentAffected.titles.count - 1 {
-                                Separator()
-                            }
-                        }
+                        .bottomSpacing(.space12, separator: item.offset < IncidentAffected.titles.count - 1 ? Separator() : nil)
                 }
             }
 
-            Section(title: "Stack Trace", note: kind.stackCaption, bottomGap: 0) {
+            Section {
+                Header(title: "Stack Trace", note: kind.stackCaption)
+                Separator()
+            } content: {
                 frames
             }
 
-            Section(title: "Occurrences") {
+            Section(rowEdges: .vertical) {
+                Header(title: "Occurrences")
+                Separator()
+            } content: {
                 ForEach(0..<4, id: \.self) { index in
                     incidentGroupOccurrenceRow(index: index)
-                        .overlay(alignment: .bottom) {
-                            Separator()
-                        }
+                        .frame(height: .rowRegular)
+
+                    if index < 3 {
+                        Separator()
+                    }
                 }
             }
         }
@@ -63,9 +74,6 @@ struct IncidentGroupPlaceholder: View {
             SkeletonBar(width: 194, height: 9, delay: 0)
                 .frame(height: 15)
         }
-        .padding(.top, .space20)
-        .padding(.horizontal, .gutter)
-        .padding(.bottom, .space16)
     }
 }
 
@@ -90,7 +98,7 @@ private func incidentGroupAffectedRow(title: String, delay: Double) -> some View
             SkeletonBar(width: 46, height: 9, delay: delay)
         }
     }
-    .padding(.vertical, .space16)
+    .padding(.top, .space12)
 }
 
 @MainActor
@@ -106,7 +114,6 @@ private func incidentGroupOccurrenceRow(index: Int) -> some View {
 
         SkeletonBar(width: valueWidths[index], height: 9, delay: delay)
     }
-    .frame(height: .rowRegular)
 }
 
 #Preview("Crash group loading") {

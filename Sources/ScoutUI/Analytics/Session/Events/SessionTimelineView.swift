@@ -15,18 +15,14 @@ struct SessionTimelineView: View {
             LazyVStack(spacing: 0) {
                 SessionHeader(info: timeline.info)
 
-                Section(title: "Events", insetsContent: false) {
-                    Text(verbatim: "from session start")
-                        .font(.scoutCaption)
-                        .foregroundStyle(Color.timelineUnknown)
+                Section(rowEdges: .vertical) {
+                    Header(title: "Events", note: "from session start")
+                    Separator()
                 } content: {
-                    Color.clear.frame(height: 8)
-
                     ForEach(timeline.rows) { row in
                         SessionTimelineRowView(row: row)
+                            .padding(.horizontal, -.gutter)
                     }
-
-                    Color.clear.frame(height: 8)
                 }
             }
         }

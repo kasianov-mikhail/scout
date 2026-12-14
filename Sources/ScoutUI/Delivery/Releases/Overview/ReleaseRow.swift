@@ -12,40 +12,41 @@ struct ReleaseRow: View {
     let isLast: Bool
 
     var body: some View {
-        NavigationLink {
-            ReleaseView(release: release)
-        } label: {
-            HStack(spacing: .space8) {
-                ReleaseRing(adoption: release.adoption, color: release.freeSessions.color)
+        VStack(spacing: 0) {
+            NavigationLink {
+                ReleaseView(release: release)
+            } label: {
+                HStack(spacing: .space8) {
+                    ReleaseRing(adoption: release.adoption, color: release.freeSessions.color)
 
-                VStack(alignment: .leading, spacing: .space2) {
-                    Text(verbatim: release.id)
-                        .font(.scoutRowMonoStrong)
-                        .lineLimit(1)
+                    VStack(alignment: .leading, spacing: .space2) {
+                        Text(verbatim: release.id)
+                            .font(.scoutRowMonoStrong)
+                            .lineLimit(1)
 
-                    Text(verbatim: release.adoptionLabel)
-                        .font(.scoutCaption)
-                        .foregroundStyle(Color.textMuted)
-                        .lineLimit(1)
+                        Text(verbatim: release.adoptionLabel)
+                            .font(.scoutCaption)
+                            .foregroundStyle(Color.textMuted)
+                            .lineLimit(1)
+                    }
+
+                    Spacer(minLength: 0)
+
+                    VStack(alignment: .trailing, spacing: .space2) {
+                        Text(verbatim: release.freeSessions.formatted)
+                            .font(.scoutRowMonoStrong)
+
+                        Text(verbatim: release.freeSessions.level.displayTitle)
+                            .font(.scoutFootnoteStrong)
+                            .foregroundStyle(release.freeSessions.level.labelColor)
+                    }
                 }
-
-                Spacer(minLength: 0)
-
-                VStack(alignment: .trailing, spacing: .space2) {
-                    Text(verbatim: release.freeSessions.formatted)
-                        .font(.scoutRowMonoStrong)
-
-                    Text(verbatim: release.freeSessions.level.displayTitle)
-                        .font(.scoutFootnoteStrong)
-                        .foregroundStyle(release.freeSessions.level.labelColor)
-                }
+                .lineLimit(1)
+                .frame(height: .rowChart)
+                .contentShape(.rect)
             }
-            .lineLimit(1)
-            .frame(height: .rowChart)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.solid)
-        .overlay(alignment: .bottom) {
+            .buttonStyle(.solid)
+
             if !isLast {
                 Separator.dashed
             }

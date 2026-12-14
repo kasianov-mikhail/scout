@@ -107,17 +107,22 @@ struct MetricDistributionDetailView<H: QuantileHistogram>: View {
             MetricLegend(title: range.previousTitle, note: nil)
                 .padding(.horizontal, .gutter)
 
-            Section(title: "Distribution", note: distributionCaption, bottomGap: .space8) {
+            Section {
+                Header(title: "Distribution", note: distributionCaption)
+                Separator()
+            } content: {
                 MetricHistogramChart(
                     counts: histogram.counts,
                     bounds: H.bounds,
                     percentiles: summary,
                     format: histogramFormat
                 )
-                .padding(.top, .space8)
             }
 
-            Section(title: range.sectionTitle, note: "\(quantile.title.lowercased()) \(range.comparisonTitle)") {
+            Section(rowEdges: .vertical) {
+                Header(title: range.sectionTitle, note: "\(quantile.title.lowercased()) \(range.comparisonTitle)")
+                Separator()
+            } content: {
                 ForEach(buckets.rows) { row in
                     MetricBucketRow(
                         row: row,

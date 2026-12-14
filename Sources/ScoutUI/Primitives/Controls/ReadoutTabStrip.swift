@@ -49,12 +49,13 @@ struct ReadoutTabStrip<Value, Content: View, Indicator: View>: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: spacing) {
-            ForEach(Array(values.enumerated()), id: \.offset) { index, value in
-                cell(value, index: index)
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: spacing) {
+                ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                    cell(value, index: index)
+                }
             }
-        }
-        .background(alignment: .bottom) {
+
             if !sitsOnSectionGap {
                 Separator()
             }
@@ -82,28 +83,29 @@ struct ReadoutTabStrip<Value, Content: View, Indicator: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
 
-        Group {
-            if let onSelect {
-                Button {
-                    onSelect(value)
-                } label: {
+        HStack(spacing: 0) {
+            Group {
+                if let onSelect {
+                    Button {
+                        onSelect(value)
+                    } label: {
+                        padded
+                    }
+                    .buttonStyle(.solid)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                } else {
                     padded
                 }
-                .buttonStyle(.solid)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            } else {
-                padded
             }
-        }
-        .overlay(alignment: .bottomLeading) {
-            if isActive, index == indicatorIndex {
-                indicator(value)
-                    .matchedGeometryEffect(id: "indicator", in: indicatorNamespace)
-                    .offset(y: sitsOnSectionGap ? 1 : 0)
-                    .allowsHitTesting(false)
+            .overlay(alignment: .bottomLeading) {
+                if isActive, index == indicatorIndex {
+                    indicator(value)
+                        .matchedGeometryEffect(id: "indicator", in: indicatorNamespace)
+                        .offset(y: sitsOnSectionGap ? 1 : 0)
+                        .allowsHitTesting(false)
+                }
             }
-        }
-        .overlay(alignment: .trailing) {
+
             if showsDividers, !isLast {
                 Separator(axis: .vertical)
             }

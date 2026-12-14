@@ -67,7 +67,7 @@ struct RetentionDayTabs: View {
             }
         }
         .padding(.top, .space12)
-        .padding(.bottom, 17)
+        .padding(.bottom, .space12)
     }
 }
 

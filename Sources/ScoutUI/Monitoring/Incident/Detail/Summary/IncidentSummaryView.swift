@@ -15,40 +15,52 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 0) {
-            message
+            Section {
+                message
+            }
 
             Separator()
                 .padding(.horizontal, .gutter)
 
-            cards
+            Section {
+                cards
+            }
 
             if !summary.affected.isEmpty {
-                Section(title: "Affected") {
+                Section(rowEdges: .vertical) {
+                    Header(title: "Affected")
+                    Separator()
+                } content: {
                     ForEach(Array(summary.affected.enumerated()), id: \.element.id) { index, affected in
                         IncidentAffectedRow(affected: affected)
-                            .overlay(alignment: .bottom) {
-                                if index < summary.affected.count - 1 {
-                                    Separator()
-                                }
-                            }
+                            .bottomSpacing(.space12, separator: index < summary.affected.count - 1 ? Separator() : nil)
                     }
                 }
             }
 
             if !summary.frames.isEmpty {
-                Section(title: "Stack Trace", note: summary.stackCaption, bottomGap: 0) {
+                Section {
+                    Header(title: "Stack Trace", note: summary.stackCaption)
+                    Separator()
+                } content: {
                     frames
                 }
             }
 
-            Section(title: "Occurrences", showsSeparator: !records.isEmpty) {
+            Section(rowEdges: .vertical) {
+                Header(title: "Occurrences")
+
+                if !records.isEmpty {
+                    Separator()
+                }
+            } content: {
                 ForEach(Array(records.prefix(4).enumerated()), id: \.element.id) { index, record in
                     row(record)
-                        .overlay(alignment: .bottom) {
-                            if index < min(records.count, 4) - 1 {
-                                Separator()
-                            }
-                        }
+                        .frame(height: .rowRegular)
+
+                    if index < min(records.count, 4) - 1 {
+                        Separator()
+                    }
                 }
             }
         }
@@ -65,9 +77,6 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
                 .font(.scoutCaption)
                 .foregroundStyle(Color.textMuted)
         }
-        .padding(.top, .space20)
-        .padding(.horizontal, .gutter)
-        .padding(.bottom, .space16)
     }
 
     private var cards: some View {
@@ -76,9 +85,6 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
                 IncidentSummaryCardView(card: card, kind: summary.kind)
             }
         }
-        .padding(.top, .space20)
-        .padding(.bottom, .space18)
-        .padding(.horizontal, .gutter)
     }
 
     private var frames: some View {
@@ -87,7 +93,6 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
                 IncidentSummaryFrameRow(frame: frame)
             }
         }
-        .padding(.vertical, .space16)
     }
 }
 
@@ -123,7 +128,6 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
                         }
                     }
                     .lineLimit(1)
-                    .frame(height: .rowRegular)
                 }
             )
         }

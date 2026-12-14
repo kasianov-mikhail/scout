@@ -84,7 +84,10 @@ struct MetricSeriesDetailView<T: ChartNumeric>: View {
             MetricLegend(title: range.previousTitle, note: legendNote(resetDates: resetDates))
                 .padding(.horizontal, .gutter)
 
-            Section(title: range.sectionTitle, note: telemetry == .meter ? "peak \(range.comparisonTitle)" : range.comparisonTitle) {
+            Section(rowEdges: .vertical) {
+                Header(title: range.sectionTitle, note: telemetry == .meter ? "peak \(range.comparisonTitle)" : range.comparisonTitle)
+                Separator()
+            } content: {
                 ForEach(buckets.rows) { row in
                     MetricBucketRow(
                         row: row,

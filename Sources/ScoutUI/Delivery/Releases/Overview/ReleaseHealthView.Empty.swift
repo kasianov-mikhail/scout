@@ -60,26 +60,27 @@ extension ReleaseHealthView {
 
     private struct EmptyRow: View {
         var body: some View {
-            HStack(spacing: .space12) {
-                Circle()
-                    .strokeBorder(Color.lineSubtle, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-                    .frame(width: 30, height: 30)
+            VStack(spacing: 0) {
+                HStack(spacing: .space12) {
+                    Circle()
+                        .strokeBorder(Color.lineSubtle, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                        .frame(width: 30, height: 30)
 
-                VStack(alignment: .leading, spacing: .space8) {
-                    EmptyBar(width: 47, height: 12)
-                    EmptyBar(height: 8)
-                        .frame(maxWidth: 154)
+                    VStack(alignment: .leading, spacing: .space8) {
+                        EmptyBar(width: 47, height: 12)
+                        EmptyBar(height: 8)
+                            .frame(maxWidth: 154)
+                    }
+
+                    Spacer(minLength: 0)
+
+                    VStack(alignment: .trailing, spacing: .space8) {
+                        EmptyBar(width: 56, height: 12)
+                        EmptyBar(width: 46, height: 8)
+                    }
                 }
+                .frame(height: .rowChart)
 
-                Spacer(minLength: 0)
-
-                VStack(alignment: .trailing, spacing: .space8) {
-                    EmptyBar(width: 56, height: 12)
-                    EmptyBar(width: 46, height: 8)
-                }
-            }
-            .frame(height: .rowChart)
-            .overlay(alignment: .bottom) {
                 Separator.dashed
             }
         }

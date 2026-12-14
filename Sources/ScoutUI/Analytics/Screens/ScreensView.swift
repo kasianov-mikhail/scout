@@ -85,42 +85,43 @@ struct ScreensView: View {
     }
 
     private func screenRow(_ screen: ScreenViewCount, maximum: Double) -> some View {
-        VStack(alignment: .leading, spacing: .space4) {
-            Label {
-                Text(verbatim: screen.name)
-                    .font(.scoutRowStrong)
-                    .lineLimit(1)
-            } icon: {
-                Image(systemName: "iphone")
-                    .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(Color.textOnFill)
-                    .frame(width: 16, height: 16)
-                    .background(Color.fillSession, in: RoundedRectangle(cornerRadius: .radiusBar))
-            }
-
-            HStack(spacing: .space8) {
-                GeometryReader { proxy in
-                    RoundedRectangle(cornerRadius: .radiusBar)
-                        .fill(Color.surfaceSkeleton)
-                        .frame(width: proxy.size.width * screen.count / maximum)
-                        .overlay(alignment: .leading) {
-                            Text(verbatim: formattedScreenViews(screen.count))
-                                .font(.scoutValue)
-                                .fixedSize()
-                                .padding(.leading, .space4)
-                        }
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: .space4) {
+                Label {
+                    Text(verbatim: screen.name)
+                        .font(.scoutRowStrong)
+                        .lineLimit(1)
+                } icon: {
+                    Image(systemName: "iphone")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(Color.textOnFill)
+                        .frame(width: 16, height: 16)
+                        .background(Color.fillSession, in: RoundedRectangle(cornerRadius: .radiusBar))
                 }
-                .frame(height: 20)
 
-                Text(verbatim: "—")
-                    .frame(width: 48, alignment: .trailing)
-                Text(verbatim: "—")
-                    .frame(width: 44, alignment: .trailing)
+                HStack(spacing: .space8) {
+                    GeometryReader { proxy in
+                        RoundedRectangle(cornerRadius: .radiusBar)
+                            .fill(Color.surfaceSkeleton)
+                            .frame(width: proxy.size.width * screen.count / maximum)
+                            .overlay(alignment: .leading) {
+                                Text(verbatim: formattedScreenViews(screen.count))
+                                    .font(.scoutValue)
+                                    .fixedSize()
+                                    .padding(.leading, .space4)
+                            }
+                    }
+                    .frame(height: 20)
+
+                    Text(verbatim: "—")
+                        .frame(width: 48, alignment: .trailing)
+                    Text(verbatim: "—")
+                        .frame(width: 44, alignment: .trailing)
+                }
+                .font(.scoutValue)
             }
-            .font(.scoutValue)
-        }
-        .frame(height: .rowChart)
-        .overlay(alignment: .bottom) {
+            .frame(height: .rowChart)
+
             Separator()
         }
         .accessibilityElement(children: .ignore)

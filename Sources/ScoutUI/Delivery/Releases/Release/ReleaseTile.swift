@@ -58,18 +58,20 @@ struct ReleaseTile: View {
 
 extension View {
     func releaseGridCell(isLeading: Bool) -> some View {
-        padding(.vertical, 14)
-            .padding(.leading, isLeading ? 0 : 12)
-            .padding(.trailing, isLeading ? 12 : 0)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .overlay(alignment: .trailing) {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                padding(.vertical, 14)
+                    .padding(.leading, isLeading ? 0 : 12)
+                    .padding(.trailing, isLeading ? 12 : 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+
                 if isLeading {
                     Separator(axis: .vertical)
                 }
             }
-            .overlay(alignment: .bottom) {
-                Separator()
-            }
+
+            Separator()
+        }
     }
 }
 

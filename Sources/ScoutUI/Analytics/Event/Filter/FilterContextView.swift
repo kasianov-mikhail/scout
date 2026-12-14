@@ -49,15 +49,16 @@ private struct FilterIDField: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     Button(action: toggle) {
-                        Text(verbatim: text.isEmpty ? "Paste" : "Clear")
-                            .font(.scoutRowStrong)
-                            .foregroundStyle(Color.filterAccent)
-                            .padding(.horizontal, .gutter)
-                            .frame(maxHeight: .infinity)
-                            .overlay(alignment: .leading) {
-                                Separator(axis: .vertical)
-                            }
-                            .contentShape(Rectangle())
+                        HStack(spacing: 0) {
+                            Separator(axis: .vertical)
+
+                            Text(verbatim: text.isEmpty ? "Paste" : "Clear")
+                                .font(.scoutRowStrong)
+                                .foregroundStyle(Color.filterAccent)
+                                .padding(.horizontal, .gutter)
+                                .frame(maxHeight: .infinity)
+                        }
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.solid)
                 }

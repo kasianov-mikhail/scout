@@ -14,7 +14,7 @@ extension MetricsListView {
         var body: some View {
             VStack(spacing: 0) {
                 SectionGap()
-                    .padding(.top, .space8)
+                    .padding(.top, .space12)
 
                 previewGrid
                     .padding(.horizontal, .gutter)
@@ -32,9 +32,7 @@ extension MetricsListView {
                         tile
                         tile
                     }
-                    .overlay(alignment: .bottom) {
-                        Separator.dashed
-                    }
+                    Separator.dashed
                 }
             }
             .mask {

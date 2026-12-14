@@ -9,15 +9,13 @@ import SwiftUI
 
 struct SectionGap: View {
     var body: some View {
-        Color.surfaceGrey
-            .frame(height: .sectionGap)
-            .overlay(alignment: .top) {
-                Separator(color: .lineGap)
-            }
-            .overlay(alignment: .bottom) {
-                Separator(color: .lineGap)
-            }
-            .accessibilityHidden(true)
+        VStack(spacing: 0) {
+            Separator(color: .lineGap)
+            Color.surfaceGrey
+            Separator(color: .lineGap)
+        }
+        .frame(height: .sectionGap)
+        .accessibilityHidden(true)
     }
 }
 

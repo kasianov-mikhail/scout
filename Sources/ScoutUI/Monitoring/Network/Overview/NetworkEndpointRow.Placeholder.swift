@@ -16,24 +16,25 @@ extension NetworkEndpointRow {
         var body: some View {
             let delay = 0.08 + Double(index) * 0.08
 
-            VStack(alignment: .leading, spacing: .space8) {
-                HStack(spacing: .space4) {
-                    SkeletonBar(width: 28, height: 9, delay: delay)
-                    SkeletonBar(width: skeletonPathWidths[index % skeletonPathWidths.count], height: 9, delay: delay)
-                }
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: .space8) {
+                    HStack(spacing: .space4) {
+                        SkeletonBar(width: 28, height: 9, delay: delay)
+                        SkeletonBar(width: skeletonPathWidths[index % skeletonPathWidths.count], height: 9, delay: delay)
+                    }
 
-                HStack(spacing: .space8) {
-                    SkeletonBar(width: 46, height: 9, delay: delay)
-                        .padding(.horizontal, 4)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    SkeletonBar(width: 28, height: 9, delay: delay)
-                        .frame(width: 56, alignment: .trailing)
-                    SkeletonBar(width: 28, height: 9, delay: delay)
-                        .frame(width: 64, alignment: .trailing)
+                    HStack(spacing: .space8) {
+                        SkeletonBar(width: 46, height: 9, delay: delay)
+                            .padding(.horizontal, 4)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        SkeletonBar(width: 28, height: 9, delay: delay)
+                            .frame(width: 56, alignment: .trailing)
+                        SkeletonBar(width: 28, height: 9, delay: delay)
+                            .frame(width: 64, alignment: .trailing)
+                    }
                 }
-            }
-            .frame(height: .rowChart)
-            .overlay(alignment: .bottom) {
+                .frame(height: .rowChart)
+
                 if index < 9 {
                     Separator.dashed
                 }

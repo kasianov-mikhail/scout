@@ -47,7 +47,6 @@ struct ActivityMetricTabs: View {
                 .font(.scoutCaption)
                 .foregroundStyle(metric.isRising ? Color.trendPositive : Color.textMuted)
         }
-        .padding(.top, .space10)
         .padding(.bottom, .space12)
     }
 }

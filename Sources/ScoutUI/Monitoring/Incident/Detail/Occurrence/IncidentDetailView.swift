@@ -53,14 +53,21 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
     private var detail: some View {
         let stack = IncidentStack(detail: backtrace.detail, fallback: element.stackTrace)
         return LazyVStack(alignment: .leading, spacing: 0) {
-            summary(stack: stack)
-                .padding(.horizontal, .gutter)
+            Section {
+                summary(stack: stack)
+            }
 
-            Section(title: "Context") {
+            Section(rowEdges: .vertical) {
+                Header(title: "Context")
+                Separator()
+            } content: {
                 IncidentContextRows(element: element, group: group, context: contextValue, isLoading: context.result == nil)
             }
 
-            Section(title: "Stack Trace", note: "\(element.detailThread) · \(stack.isSymbolicated ? "symbolicated" : "unsymbolicated")", bottomGap: 0) {
+            Section {
+                Header(title: "Stack Trace", note: "\(element.detailThread) · \(stack.isSymbolicated ? "symbolicated" : "unsymbolicated")")
+                Separator()
+            } content: {
                 IncidentStackView(stack: stack, color: Element.kind.detailColor)
             }
         }
@@ -94,8 +101,6 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
                     .padding(.top, .space4)
             }
         }
-        .padding(.top, .space18)
-        .padding(.bottom, .space16)
     }
 
     private func metaText(version: String?) -> Text? {

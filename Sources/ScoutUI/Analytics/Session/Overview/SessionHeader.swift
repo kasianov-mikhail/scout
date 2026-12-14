@@ -12,20 +12,16 @@ struct SessionHeader: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            summary
-                .padding(.top, .space16)
-                .padding(.bottom, .space12)
-                .padding(.horizontal, .gutter)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .bottom) {
-                    divider
-                }
+            Section {
+                summary
+            }
 
-            chips
-                .padding(.top, .space12)
-                .padding(.bottom, .space18)
+            Separator()
                 .padding(.horizontal, .gutter)
-                .frame(maxWidth: .infinity, alignment: .leading)
+
+            Section {
+                chips
+            }
         }
     }
 
@@ -58,11 +54,6 @@ struct SessionHeader: View {
                 OutlineChip(text: channel)
             }
         }
-    }
-
-    private var divider: some View {
-        Separator()
-            .padding(.horizontal, .gutter)
     }
 }
 

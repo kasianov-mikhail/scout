@@ -30,6 +30,5 @@ extension IncidentGroupPlaceholder {
                 IncidentStackSkeletonRow(symbolWidth: symbolWidths[index], delay: delay)
             }
         }
-        .padding(.vertical, .space16)
     }
 }

@@ -13,7 +13,10 @@ extension HomeRetentionSection {
         let now: Date
 
         var body: some View {
-            Section(title: "Retention", note: "kept on day 7", bottomGap: .space10) {
+            Section(rowEdges: .top) {
+                Header(title: "Retention", note: "kept on day 7")
+                Separator()
+            } content: {
                 ForEach(Array(starts.enumerated()), id: \.element) { index, start in
                     row(start: start, fraction: fractions[index], showsDivider: index < fractions.count - 1)
                 }
@@ -22,27 +25,27 @@ extension HomeRetentionSection {
                     .font(.scoutCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space10)
-                    .padding(.bottom, .space6)
             }
         }
 
         private func row(start: Date, fraction: CGFloat, showsDivider: Bool) -> some View {
-            HStack(spacing: .space10) {
-                Text(verbatim: DateFormatter.monthDay.string(from: start))
-                    .font(.scoutRow)
-                    .frame(width: 60, alignment: .leading)
+            VStack(spacing: 0) {
+                HStack(spacing: .space10) {
+                    Text(verbatim: DateFormatter.monthDay.string(from: start))
+                        .font(.scoutRow)
+                        .frame(width: 60, alignment: .leading)
 
-                GeometryReader { proxy in
-                    EmptyBar(width: proxy.size.width * fraction, height: 18, cornerRadius: .radiusBar)
+                    GeometryReader { proxy in
+                        EmptyBar(width: proxy.size.width * fraction, height: 18, cornerRadius: .radiusBar)
+                    }
+                    .frame(height: 18)
+                    .frame(maxWidth: .infinity)
+
+                    EmptyBar(width: 48, height: 10)
+                        .frame(width: 70, alignment: .trailing)
                 }
-                .frame(height: 18)
-                .frame(maxWidth: .infinity)
+                .frame(height: 40)
 
-                EmptyBar(width: 48, height: 10)
-                    .frame(width: 70, alignment: .trailing)
-            }
-            .frame(height: 40)
-            .overlay(alignment: .bottom) {
                 if showsDivider {
                     Separator.dashed
                 }

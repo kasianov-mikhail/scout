@@ -32,7 +32,6 @@ struct EventView: View {
 
                 if let sessionID = event.sessionID {
                     ContextSection(sessionID: sessionID, deviceID: event.deviceID, context: context)
-                        .padding(.bottom, .space2)
                         .padding(.horizontal, .gutter)
                         .loadingInk(isLoading: context.isLoading, delay: 0.05)
                 }
@@ -83,14 +82,9 @@ extension EventView {
                         .foregroundStyle(Color.eventTimestamp)
                 }
             }
-            .padding(.top, .space18)
-            .padding(.bottom, .space16)
+            .padding(.top, .space12)
+            .bottomSpacing(.space12, separator: showsSeparator ? Separator() : nil)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .bottom) {
-                if showsSeparator {
-                    Separator()
-                }
-            }
         }
     }
 }

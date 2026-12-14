@@ -23,19 +23,12 @@ struct ParamList: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                    ParamRow(item: item)
-                        .overlay(alignment: .bottom) {
-                            if index < items.count - 1 {
-                                Separator()
-                            }
-                        }
-                        .padding(.horizontal, .gutter)
+            VStack(alignment: .leading, spacing: 0) {
+                if !items.isEmpty {
+                    Section(rowEdges: .vertical) {
+                        rows
+                    }
                 }
-
-                Color.clear
-                    .frame(height: .space6)
 
                 ParamRawView(raw: model.raw)
             }
@@ -45,6 +38,19 @@ struct ParamList: View {
         .largeNavigationTitle()
         .exportToolbar(text: text)
         .resetsTint()
+    }
+
+    private var rows: some View {
+        LazyVStack(spacing: 0) {
+            ForEach(items) { item in
+                ParamRow(item: item)
+                    .frame(height: .rowRegular)
+
+                if item.id != items.last?.id {
+                    Separator()
+                }
+            }
+        }
     }
 }
 
@@ -60,7 +66,6 @@ struct ParamRow: View {
             labelStyle: .secondary,
             summaryStyle: value.isContainer ? .secondary : .primary
         )
-        .frame(height: .rowRegular)
         .lineLimit(1)
     }
 }

@@ -28,6 +28,6 @@ struct ActiveUserMetricView: View {
                 .font(.scoutCaption)
                 .foregroundStyle(metric.delta >= 0 ? Color.positive : Color.fillDanger)
         }
-        .padding(.vertical, .space10)
+        .padding(.bottom, .space10)
     }
 }

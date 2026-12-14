@@ -14,40 +14,36 @@ extension ReleaseView {
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 hero
-                    .padding(.horizontal, -16)
-
                 grid
-                    .padding(.horizontal, -16)
-
                 footer
+                    .padding(.horizontal, .gutter)
             }
-            .padding(.horizontal, .gutter)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "Loading"))
         }
 
         private var hero: some View {
-            HStack(spacing: .space16) {
-                VStack(alignment: .leading, spacing: .space6) {
-                    Text(verbatim: version)
-                        .font(.scoutNumberXL)
-                        .tracking(-0.5)
+            VStack(spacing: 0) {
+                Section {
+                    HStack(spacing: .space16) {
+                        VStack(alignment: .leading, spacing: .space6) {
+                            Text(verbatim: version)
+                                .font(.scoutNumberXL)
+                                .tracking(-0.5)
 
-                    SkeletonBar(width: 194, height: 9, delay: 0.08)
-                        .matchingLineHeight(.scoutRow)
-                    SkeletonBar(width: 171, height: 9, delay: 0.08)
-                        .matchingLineHeight(.scoutRow)
+                            SkeletonBar(width: 194, height: 9, delay: 0.08)
+                                .matchingLineHeight(.scoutRow)
+                            SkeletonBar(width: 171, height: 9, delay: 0.08)
+                                .matchingLineHeight(.scoutRow)
+                        }
+
+                        Spacer(minLength: 0)
+
+                        badge
+                    }
                 }
+                .background(Color.surfaceGrey)
 
-                Spacer(minLength: 0)
-
-                badge
-            }
-            .padding(.top, .space12)
-            .padding(.horizontal, .gutter)
-            .padding(.bottom, .space16)
-            .background(Color.surfaceGrey)
-            .overlay(alignment: .bottom) {
                 Separator(color: .lineGap)
             }
         }

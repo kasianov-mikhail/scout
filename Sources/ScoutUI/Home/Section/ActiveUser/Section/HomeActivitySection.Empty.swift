@@ -15,18 +15,20 @@ extension HomeActivitySection {
         let onShowAll: () -> Void
 
         var body: some View {
-            Section(title: "Activity", bottomGap: .space10) {
-                HomeSectionExpandButton(action: onShowAll)
-                    .accessibilityLabel(Text(verbatim: "Show all active users"))
+            Section {
+                Header(title: "Activity") {
+                    HomeSectionExpandButton(action: onShowAll)
+                        .accessibilityLabel(Text(verbatim: "Show all active users"))
+                }
+
+                Separator()
             } content: {
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(HomeActivitySelection.allCases) { kind in
                         metric(kind: kind)
                     }
                 }
-                .background(alignment: .bottom) {
-                    Separator()
-                }
+                .bottomSpacing(.space12, separator: Separator())
 
                 chart
                     .padding(.top, .space12)
@@ -35,7 +37,6 @@ extension HomeActivitySection {
                     .font(.scoutCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space10)
-                    .padding(.bottom, .space8)
             }
         }
 
@@ -48,8 +49,6 @@ extension HomeActivitySection {
 
                 EmptyBar(width: 48, height: 10)
             }
-            .padding(.top, .space8)
-            .padding(.bottom, .space12)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
 
@@ -62,9 +61,7 @@ extension HomeActivitySection {
                     }
                 }
                 .frame(height: 72, alignment: .bottom)
-                .overlay(alignment: .bottom) {
-                    Separator(color: .lineSubtle)
-                }
+                Separator(color: .lineSubtle)
 
                 HomeActivityAxis(start: start, end: end)
             }

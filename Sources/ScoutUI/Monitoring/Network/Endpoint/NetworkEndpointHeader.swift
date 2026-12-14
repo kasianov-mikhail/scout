@@ -28,7 +28,7 @@ struct NetworkEndpointHeader: View {
                 .fadingEdge(width: 28)
         }
         .padding(.top, .space4)
-        .padding(.bottom, .space16)
+        .padding(.bottom, .space12)
     }
 
     private var summaryText: Text {
@@ -81,7 +81,7 @@ extension NetworkEndpointHeader {
                     }
             }
             .padding(.top, .space4)
-            .padding(.bottom, .space16)
+            .padding(.bottom, .space12)
         }
     }
 }

@@ -120,13 +120,15 @@ struct AlertSaveButton: View {
 
 struct AlertChangeLabel: View {
     var body: some View {
-        Text(verbatim: "Change")
-            .font(.scoutRowStrong)
-            .foregroundStyle(Color.textLink)
-            .frame(width: 88, height: .rowSubtitle)
-            .overlay(alignment: .leading) {
-                Separator(axis: .vertical)
-            }
-            .contentShape(Rectangle())
+        HStack(spacing: 0) {
+            Separator(axis: .vertical)
+
+            Text(verbatim: "Change")
+                .font(.scoutRowStrong)
+                .foregroundStyle(Color.textLink)
+                .frame(maxWidth: .infinity)
+        }
+        .frame(width: 88, height: .rowSubtitle)
+        .contentShape(Rectangle())
     }
 }

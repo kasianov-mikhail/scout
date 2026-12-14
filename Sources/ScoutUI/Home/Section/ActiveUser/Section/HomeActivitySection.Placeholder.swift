@@ -15,7 +15,10 @@ extension HomeActivitySection {
         var body: some View {
             let end = now.startOfDay
 
-            return Section(title: "Activity", bottomGap: .space10) {
+            return Section {
+                Header(title: "Activity")
+                Separator()
+            } content: {
                 ReadoutTabStrip(
                     values: HomeActivitySelection.allCases,
                     isSelected: { _ in false },
@@ -33,7 +36,6 @@ extension HomeActivitySection {
 
                 stickiness
                     .padding(.top, .space10)
-                    .padding(.bottom, .space6)
             }
         }
 
@@ -62,7 +64,7 @@ extension HomeActivitySection {
                 SkeletonBar(width: 46, height: 8, delay: 0.48)
                     .matchingLineHeight(.scoutCaption)
             }
-            .padding(.vertical, .space10)
+            .padding(.bottom, .space10)
         }
     }
 }

@@ -35,36 +35,37 @@ struct NetworkLedgerRowView: View {
     let showsDivider: Bool
 
     var body: some View {
-        HStack(spacing: .space8) {
-            VStack(alignment: .leading, spacing: .space2) {
-                Text(verbatim: label.formatter.string(from: row.date))
-                    .font(.weighted(size: 13, weight: row.isCurrent ? .semibold : .regular, design: .monospaced))
-                    .lineLimit(1)
+        VStack(spacing: 0) {
+            HStack(spacing: .space8) {
+                VStack(alignment: .leading, spacing: .space2) {
+                    Text(verbatim: label.formatter.string(from: row.date))
+                        .font(.weighted(size: 13, weight: row.isCurrent ? .semibold : .regular, design: .monospaced))
+                        .lineLimit(1)
 
-                if let caption {
-                    Text(verbatim: caption)
-                        .font(.scoutMicro)
-                        .foregroundStyle(Color.textMuted)
+                    if let caption {
+                        Text(verbatim: caption)
+                            .font(.scoutMicro)
+                            .foregroundStyle(Color.textMuted)
+                    }
                 }
+                .frame(width: 58, alignment: .leading)
+
+                BarValue(text: row.requests.compact, fraction: fraction, color: .networkTrack, barHeight: 24, minimumWidth: 4)
+                    .frame(maxWidth: .infinity)
+
+                Text(verbatim: row.successRate.networkValue)
+                    .foregroundStyle(row.successRate.networkColor)
+                    .frame(width: 56, alignment: .trailing)
+
+                Text(verbatim: row.p99.networkP99Value)
+                    .font(.weighted(size: 13, weight: row.p99.networkP99Weight, design: .monospaced))
+                    .foregroundStyle(row.p99.networkP99Color)
+                    .frame(width: 64, alignment: .trailing)
             }
-            .frame(width: 58, alignment: .leading)
+            .font(.scoutValue)
+            .lineLimit(1)
+            .frame(height: .rowTable)
 
-            BarValue(text: row.requests.compact, fraction: fraction, color: .networkTrack, barHeight: 24, minimumWidth: 4)
-                .frame(maxWidth: .infinity)
-
-            Text(verbatim: row.successRate.networkValue)
-                .foregroundStyle(row.successRate.networkColor)
-                .frame(width: 56, alignment: .trailing)
-
-            Text(verbatim: row.p99.networkP99Value)
-                .font(.weighted(size: 13, weight: row.p99.networkP99Weight, design: .monospaced))
-                .foregroundStyle(row.p99.networkP99Color)
-                .frame(width: 64, alignment: .trailing)
-        }
-        .font(.scoutValue)
-        .lineLimit(1)
-        .frame(height: .rowTable)
-        .overlay(alignment: .bottom) {
             if showsDivider {
                 Separator.dashed
             }

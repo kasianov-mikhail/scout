@@ -14,21 +14,25 @@ extension SessionTimelineView {
         var body: some View {
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    summary
-                    chips
+                    Section {
+                        summary
+                    }
 
-                    Section(title: "Events", insetsContent: false) {
-                        Text(verbatim: "from session start")
-                            .font(.scoutCaption)
-                            .foregroundStyle(Color.timelineUnknown)
+                    Separator()
+                        .padding(.horizontal, .gutter)
+
+                    Section {
+                        chips
+                    }
+
+                    Section(rowEdges: .vertical) {
+                        Header(title: "Events", note: "from session start")
+                        Separator()
                     } content: {
-                        Color.clear.frame(height: 8)
-
                         ForEach(rows.indices, id: \.self) { index in
                             SessionSkeletonRowView(row: rows[index], delay: Double(index) * 0.08 + 0.24)
+                                .padding(.horizontal, -.gutter)
                         }
-
-                        Color.clear.frame(height: 8)
                     }
                 }
             }
@@ -46,12 +50,6 @@ extension SessionTimelineView {
                     .matchingLineHeight(.scoutRow)
                 Spacer()
             }
-            .padding(.top, .space16)
-            .padding(.bottom, .space12)
-            .padding(.horizontal, .gutter)
-            .overlay(alignment: .bottom) {
-                divider
-            }
         }
 
         private var chips: some View {
@@ -65,15 +63,6 @@ extension SessionTimelineView {
                         }
                 }
             }
-            .padding(.top, .space12)
-            .padding(.bottom, .space18)
-            .padding(.horizontal, .gutter)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-
-        private var divider: some View {
-            Separator()
-                .padding(.horizontal, .gutter)
         }
     }
 }

@@ -72,7 +72,10 @@ struct RetentionView: View {
                     .padding(.vertical, .space24)
             }
 
-            Section(title: "Kept per install week", note: "day \(day.rawValue)") {
+            Section(rowEdges: .vertical) {
+                Header(title: "Kept per install week", note: "day \(day.rawValue)")
+                Separator()
+            } content: {
                 ForEach(Array(overview.weeks.enumerated()), id: \.element.id) { index, cohort in
                     NavigationLink {
                         RetentionCohortDetailView(cohort: cohort, cohorts: cohorts)

@@ -63,17 +63,19 @@ struct ModelDetailView: View {
 
             subtitle(detail)
                 .padding(.top, .space4)
-                .padding(.bottom, .space16)
+                .padding(.bottom, .space12)
                 .padding(.horizontal, .gutter)
 
             if !detail.osVersions.isEmpty {
-                Section(title: "OS Versions") {
+                Section(rowEdges: .bottom) {
+                    Header(title: "OS Versions")
+                    Separator()
+                } content: {
                     ProportionBar(
                         items: detail.osVersions,
                         color: { index, _ in deviceOSColor(index) },
                         share: { Double($0.percentage) / 100 }
                     )
-                    .padding(.top, .space12)
                     .padding(.bottom, .space6)
 
                     ForEach(Array(detail.osVersions.enumerated()), id: \.element.id) { index, osVersion in
@@ -86,7 +88,9 @@ struct ModelDetailView: View {
                 }
             }
 
-            Section(title: "Devices", showsSeparator: false) {
+            Section(rowEdges: .vertical) {
+                Header(title: "Devices")
+            } content: {
                 ModelDeviceHeader()
 
                 ForEach(detail.devices) { device in
