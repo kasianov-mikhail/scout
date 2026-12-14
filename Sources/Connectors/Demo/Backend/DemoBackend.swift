@@ -8,6 +8,13 @@
 import Foundation
 import Scout
 
+/// A selectable story for the local Scout demo.
+public enum DemoStory: Sendable {
+    case calmDay
+    case badRelease
+    case outage
+}
+
 extension Backend {
     /// A self-contained demo backend backed by a local, offline database that is
     /// preloaded with fabricated data covering every dashboard screen.
@@ -24,10 +31,15 @@ extension Backend {
         demo(now: now ?? Date(), startingAt: nil)
     }
 
-    package static func demo(now: Date, startingAt: Date?) -> Backend {
+    /// Creates an offline demo with the selected story in its recent history.
+    public static func demo(story: DemoStory, now: Date? = nil) -> Backend {
+        demo(now: now ?? Date(), startingAt: nil, story: story)
+    }
+
+    package static func demo(now: Date, startingAt: Date?, story: DemoStory? = nil) -> Backend {
         Backend(
             id: "scout.demo",
-            database: DemoDatabase(now: now, startingAt: startingAt),
+            database: DemoDatabase(now: now, startingAt: startingAt, story: story),
             displayName: "Demo",
             engine: .local,
             checkAccess: {}

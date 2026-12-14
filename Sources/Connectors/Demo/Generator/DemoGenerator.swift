@@ -10,7 +10,7 @@ import Scout
 
 package let demoScenarioVersion = 1
 
-package func generateDemoRecords(in range: Range<Date>, layer: Int, startingAt origin: Date) -> [Record] {
+package func generateDemoRecords(in range: Range<Date>, layer: Int, startingAt origin: Date, story: DemoStory? = nil) -> [Record] {
     precondition(layer >= 1)
     precondition(origin == origin.startOfDay && origin <= range.lowerBound)
 
@@ -20,10 +20,12 @@ package func generateDemoRecords(in range: Range<Date>, layer: Int, startingAt o
 
     var records: [Record] = []
     let first = range.lowerBound.startOfDay
+    let storyDay = range.upperBound.startOfDay.addingDay(-1)
     var day = max(origin, first.addingDay(1 - RetentionCohort.horizon))
 
     while day < range.upperBound {
-        let scenario = DemoScenario(day: day, layer: layer)
+        let dayStory = demoStory(story, day: day, storyDay: storyDay)
+        let scenario = DemoScenario(day: day, layer: layer, story: dayStory)
         let incidents = DemoIncidents(scenario: scenario)
         let daily = scenario.releaseSamples(incidents: incidents)
 
@@ -42,10 +44,12 @@ package func generateDemoRecords(in range: Range<Date>, layer: Int, startingAt o
         records.append(contentsOf: cohort.filter { $0.demoDate.map(range.contains) == true })
 
         if day >= first {
-            let metrics = DemoMetrics(day: day, layer: layer)
+            let metrics = DemoMetrics(day: day, layer: layer, outage: dayStory == .outage)
             records.append(
                 contentsOf: metrics.samples.enumerated().compactMap { index, sample in
-                    guard range.contains(sample.date) else { return nil }
+                    guard range.contains(sample.date) else {
+                        return nil
+                    }
                     return sample.record(id: "demo-metric-\(demoScenarioVersion)-\(layer)-\(day.millisecondsSince1970)-\(index)")
                 }
             )
@@ -55,6 +59,13 @@ package func generateDemoRecords(in range: Range<Date>, layer: Int, startingAt o
     }
 
     return records
+}
+
+private func demoStory(_ story: DemoStory?, day: Date, storyDay: Date) -> DemoStory? {
+    if story == .calmDay, day >= storyDay.addingDay(-6) {
+        return .calmDay
+    }
+    return day == storyDay ? story : nil
 }
 
 extension Record {

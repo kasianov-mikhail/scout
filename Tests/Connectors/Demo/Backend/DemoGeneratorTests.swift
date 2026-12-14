@@ -43,6 +43,31 @@ import Testing
         }
     }
 
+    @Test func selectedStoriesProduceDistinctRecentRecords() throws {
+        let end = origin.addingDay(9)
+        let yesterday = end.addingDay(-1)
+        let range = origin..<end
+
+        let calm = generateDemoRecords(in: range, layer: 1, startingAt: origin, story: .calmDay)
+        let recent = end.addingDay(-7)..<end
+        #expect(!calm.contains { $0.recordType == Crash.recordType && $0.demoDate.map(recent.contains) == true })
+
+        let release = generateDemoRecords(in: range, layer: 1, startingAt: origin, story: .badRelease)
+        let crash = try #require(
+            release.first { record in
+                record.recordType == Crash.recordType && record.demoDate.map((yesterday..<end).contains) == true
+            })
+        #expect(try Crash(record: crash).stackTrace.contains { $0.contains("CheckoutViewModel") })
+
+        let outage = generateDemoRecords(in: range, layer: 1, startingAt: origin, story: .outage)
+        let normalIDs = Set(generateDemoRecords(in: range, layer: 1, startingAt: origin).map(\.recordID))
+        let failures = outage.filter { !normalIDs.contains($0.recordID) && ($0["category"] as String?) == "status_5xx" }
+        let start = yesterday.addingTimeInterval(14 * 3600 + 40 * 60)
+        let slots = Set(stride(from: 0, to: 40 * 60, by: 10 * 60).map { start.addingTimeInterval(Double($0)) })
+        #expect(Set(failures.compactMap(\.demoDate)) == slots)
+        #expect(failures.count == slots.count * DemoMetrics.endpoints.count)
+    }
+
     @Test func yearlyEventChartUsesAggregates() async throws {
         let range = origin..<origin.addingYear()
         let events = generateDemoRecords(in: range, layer: 1, startingAt: origin)

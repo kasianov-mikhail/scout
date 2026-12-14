@@ -32,7 +32,8 @@ struct DemoIncidents {
             let span = max(1, session.end.timeIntervalSince(session.start))
 
             if session.id == crashSessionID {
-                let signature = Self.crashSignatures[random.int(in: 0...Self.crashSignatures.count - 1)]
+                let sample = random.int(in: 0...Self.crashSignatures.count - 1)
+                let signature = scenario.story == .badRelease ? Self.checkoutCrashSignature : Self.crashSignatures[sample]
                 let date = session.start.addingTimeInterval(random.double(in: 0...span))
                 let id = random.uuid()
 
