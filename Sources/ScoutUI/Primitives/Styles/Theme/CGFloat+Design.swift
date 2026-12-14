@@ -8,10 +8,7 @@
 
 import SwiftUI
 
-/// The Scout design-system spacing, radius, size and line tokens.
 extension CGFloat {
-    // MARK: - Space
-
     static let space2: CGFloat = 2
     static let space4: CGFloat = 4
     static let space6: CGFloat = 6
@@ -24,21 +21,12 @@ extension CGFloat {
     static let space22: CGFloat = 22
     static let space24: CGFloat = 24
 
-    /// The side inset of every iPhone screen.
     static let gutter: CGFloat = 16
 
-    // MARK: - Radius
-
-    /// Chart bars and rules.
     static let radiusBar: CGFloat = 2
-    /// Blocks, skeletons, selection and tiles.
     static let radiusBlock: CGFloat = 3
-    /// Badges and icon tiles.
     static let radiusBadge: CGFloat = 4
-    /// Circles and the tag capsule.
     static let radiusRound: CGFloat = 999
-
-    // MARK: - Size
 
     static let sectionGap: CGFloat = 12
     static let sectionHeaderHeight: CGFloat = 52
@@ -47,8 +35,7 @@ extension CGFloat {
     static let touchTarget: CGFloat = 44
     static let controlHeight: CGFloat = 40
     static let buttonHeight: CGFloat = 50
-
-    // MARK: - Line
+    static let cardColumnHeight: CGFloat = 50
 
     static let hairline: CGFloat = 0.5
     static let ruleThick: CGFloat = 2

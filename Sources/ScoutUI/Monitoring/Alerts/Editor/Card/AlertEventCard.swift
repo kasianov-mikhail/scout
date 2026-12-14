@@ -12,7 +12,6 @@ struct AlertEventCard: View {
     let name: String
     let range: ClosedRange<Int>?
     let isFailed: Bool
-    var height: CGFloat = .rowSubtitle
     let change: (() -> Void)?
 
     var body: some View {
@@ -46,7 +45,7 @@ struct AlertEventCard: View {
                 AlertChangeLabel()
             }
         }
-        .frame(height: height)
+        .frame(height: .rowSubtitle)
         .padding(.leading, .space8)
         .padding(.trailing, showsChange ? 0 : .space8)
         .contentShape(Rectangle())

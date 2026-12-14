@@ -54,7 +54,7 @@ private struct AlertSensitivityCell: View {
                 .foregroundStyle(isSelected ? Color.textLink.opacity(0.75) : Color.textMuted)
                 .lineLimit(1)
         }
-        .frame(height: .rowOption)
+        .frame(height: .rowSubtitle)
         .padding(.horizontal, .space8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(isSelected ? Color.surfaceSelected : Color.clear)
