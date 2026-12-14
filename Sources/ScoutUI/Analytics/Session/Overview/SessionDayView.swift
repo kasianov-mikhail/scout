@@ -63,7 +63,8 @@ struct SessionDayView: View {
         } content: {
             VStack(alignment: .leading, spacing: .space4) {
                 if available {
-                    Text(verbatim: delta.formatted(.number.locale(Locale(identifier: "en_US")).sign(strategy: .always()))).font(.system(size: 38, weight: .bold, design: .rounded))
+                    Text(verbatim: delta.formatted(.number.locale(Locale(identifier: "en_US")).sign(strategy: .always())))
+                        .font(.scoutNumberXXL)
                 } else {
                     EmptyBar(width: 88, height: 32)
                 }
