@@ -11,7 +11,7 @@ import SwiftUI
 
 struct TimelineRowsBuilder {
     static let rowHeight: CGFloat = .rowRegular
-    static let compactHeight: CGFloat = .rowStep
+    static let compactHeight: CGFloat = .rowCompact
 
     private static let gapThreshold: TimeInterval = 10 * 60
 

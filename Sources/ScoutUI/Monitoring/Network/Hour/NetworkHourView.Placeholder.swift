@@ -66,7 +66,7 @@ private struct NetworkStatusRowPlaceholder: View {
                 SkeletonBar(width: 28, height: 9, delay: 0.24)
                     .frame(width: 56, alignment: .trailing)
             }
-            .frame(height: .rowTable)
+            .frame(height: .rowCompact)
 
             if showsDivider {
                 Separator.dashed
