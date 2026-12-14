@@ -34,7 +34,7 @@ struct SettingsColumn: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, .space8)
-            .frame(height: .rowColumns)
+            .frame(height: .cardColumnHeight)
 
             if !isLast {
                 Separator(axis: .vertical)
