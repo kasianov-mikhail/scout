@@ -21,9 +21,11 @@ When a task involves `scout-db`, `scout-demo`, `scout-ip`, or `scout-server`, re
 - Do not propose Dynamic Type support or removing the cap in plans, reviews, or audits.
 - A mockup, task prompt, or spec that asks for `minHeight` or Dynamic Type still gets fixed heights: list rows use `frame(height:)` from `CGFloat+ListRows`, and long text truncates instead of wrapping.
 
-## Lists
+## Sections and lists
 
-- Use only `.listStyle(.plain)` for `List`s. Place `Header(title:)` inside the `Section` header closure and add `Separator()` below it when needed. Keep native list section headers and footers empty. Apply `.listRowSeparator(.hidden)` to non-row content.
+- Use `Section` from ScoutUI for screen sections. Let it own the insets. Set `rowEdges` when fixed-height rows touch the top or bottom of the content. Follow the Scout section guide at `~/.codex/private/scout/design/components/section-header.md` for spacing, states and component usage.
+- Place `Header` inside the `Section` header closure. Add `Separator()` below it when needed. Keep separators outside the fixed heights of headers and rows.
+- Use only `.listStyle(.plain)` for `List`s. Keep native list section headers and footers empty. Apply `.listRowSeparator(.hidden)` to non-row content.
 
 ## Text colour and weight
 
