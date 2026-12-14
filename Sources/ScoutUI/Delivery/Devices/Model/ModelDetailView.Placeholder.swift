@@ -69,7 +69,7 @@ extension ModelDetailView {
                     SkeletonBar(width: 28, height: 9, delay: delay)
                         .frame(width: 56, alignment: .trailing)
                 }
-                .frame(height: .rowTable)
+                .frame(height: .rowCompact)
 
                 if showsDivider {
                     Separator.dashed
@@ -91,7 +91,7 @@ extension ModelDetailView {
                 } crashes: {
                     SkeletonBar(width: 28, height: 9, delay: delay)
                 }
-                .frame(height: .rowTable)
+                .frame(height: .rowRegular)
 
                 if !isLast {
                     Separator.dashed

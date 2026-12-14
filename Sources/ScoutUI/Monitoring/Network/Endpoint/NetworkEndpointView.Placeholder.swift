@@ -32,11 +32,7 @@ extension NetworkEndpointView {
                 NetworkLedgerHeader(primary: range.pointComponent.networkTitle)
 
                 ForEach(0..<14, id: \.self) { index in
-                    NetworkLedgerRowView.Placeholder(
-                        index: index,
-                        showsDivider: index < 13,
-                        height: index == 0 ? range.currentRowHeight : .rowTable
-                    )
+                    NetworkLedgerRowView.Placeholder(index: index, showsDivider: index < 13)
                 }
             }
             .accessibilityElement(children: .ignore)

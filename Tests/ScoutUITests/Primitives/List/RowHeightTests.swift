@@ -30,9 +30,9 @@ struct RowHeightTests {
         let loading = EventView.StatSection(stat: StatProvider(subject: .event("event")))
         let loaded = EventView.StatSection(stat: StatProvider(.success(.samples), subject: .event("event")))
 
-        #expect(try height(loading) == 338.5)
-        #expect(try height(loaded) == 338.5)
-        #expect(try height(EventView.PeriodPlaceholder(period: .week, delay: 0)) == 40.5)
+        #expect(try height(loading) == 322.5)
+        #expect(try height(loaded) == 322.5)
+        #expect(try height(EventView.PeriodPlaceholder(period: .week, delay: 0)) == 36.5)
     }
 
     @Test("Active and inactive connections use a regular row", arguments: [false, true])
@@ -92,13 +92,23 @@ struct RowHeightTests {
         #expect(try height(address) == 90)
     }
 
-    @Test("Network periods with a second label reserve a taller current row")
-    func networkPeriods() {
-        #expect(NetworkRange.today.currentRowHeight == 44)
-        #expect(NetworkRange.week.currentRowHeight == 44)
-        #expect(NetworkRange.year.currentRowHeight == 44)
-        #expect(NetworkRange.yesterday.currentRowHeight == 40)
-        #expect(NetworkRange.month.currentRowHeight == 40)
+    @Test("Current and past network periods match their loading row", arguments: [false, true])
+    func networkPeriods(isCurrent: Bool) throws {
+        let row = NetworkLedgerRow(date: Date(), requests: 42, successRate: nil, p99: nil, isCurrent: isCurrent)
+        let view = NetworkLedgerRowView(row: row, maxRequests: 60, label: .hour, component: .hour, showsDivider: false)
+        let placeholder = NetworkLedgerRowView.Placeholder(index: 0, showsDivider: false)
+
+        #expect(try height(view) == 44)
+        #expect(try height(placeholder) == 44)
+    }
+
+    @Test("Retention weeks and device rows reserve a regular touch target")
+    func regularRows() throws {
+        let week = RetentionWeekRow(week: try #require([RetentionWeek].samples.first), maxInstalls: 100, showsDivider: false)
+        let device = ModelDeviceRow(device: try #require(ModelDetail.sample.devices.first), maxSessions: 500)
+
+        #expect(try height(week) == 44)
+        #expect(try height(device) == 44.5)
     }
 }
 

@@ -41,7 +41,7 @@ struct OSVersionRow: View {
                     .frame(width: 56, alignment: .trailing)
             }
             .lineLimit(1)
-            .frame(height: .rowTable)
+            .frame(height: .rowCompact)
 
             if showsDivider {
                 Separator.dashed

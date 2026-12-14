@@ -52,7 +52,7 @@ extension MetricDetailPlaceholder {
                         .frame(width: 48, alignment: .trailing)
                 }
             }
-            .frame(height: .rowTable)
+            .frame(height: .rowCompact)
 
             if index < dates.count - 1 {
                 Separator.dashed

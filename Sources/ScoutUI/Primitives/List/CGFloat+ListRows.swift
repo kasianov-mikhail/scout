@@ -9,11 +9,8 @@
 import SwiftUI
 
 extension CGFloat {
-    /// A compact timeline step, one line on the rail: session start and end, app crashed, gaps and transitions between sessions.
-    static let rowStep: CGFloat = 36
-
-    /// A dense table row, one line under a column header: day, hour, bucket and retention tables and device columns.
-    static let rowTable: CGFloat = 40
+    /// A one-line timeline step or a compact, noninteractive table row.
+    static let rowCompact: CGFloat = 36
 
     /// A standard row at the 44 pt touch target: event, param, context and detail rows, occurrences and install milestones.
     static let rowRegular: CGFloat = 44

@@ -39,7 +39,7 @@ struct ActivityDayRow: View {
                     .foregroundStyle(row.isRising ? Color.trendPositive : Color.fillLevel)
                     .frame(width: 52, alignment: .trailing)
             }
-            .frame(height: .rowTable)
+            .frame(height: .rowCompact)
 
             if !row.isOldest {
                 Separator.dashed

@@ -95,7 +95,7 @@ extension ActivityView {
                     SkeletonBar(width: 28, height: 9, delay: delay)
                         .frame(width: 52, alignment: .trailing)
                 }
-                .frame(height: .rowTable)
+                .frame(height: .rowCompact)
 
                 if index < 7 {
                     Separator.dashed

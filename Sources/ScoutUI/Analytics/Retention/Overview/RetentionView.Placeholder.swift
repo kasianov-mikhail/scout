@@ -50,7 +50,7 @@ private func retentionLoadingRow(index: Int) -> some View {
             SkeletonBar(width: 74, height: 9, delay: delay)
                 .frame(width: 76, alignment: .trailing)
         }
-        .frame(height: .rowTable)
+        .frame(height: .rowRegular)
 
         if index < 7 {
             Separator.dashed

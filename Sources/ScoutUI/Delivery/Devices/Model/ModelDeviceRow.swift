@@ -33,7 +33,7 @@ struct ModelDeviceRow: View {
                     .foregroundStyle(device.crashes > 0 ? Color.crashText : Color.pending)
             }
             .lineLimit(1)
-            .frame(height: .rowTable)
+            .frame(height: .rowRegular)
 
             Separator.dashed
         }

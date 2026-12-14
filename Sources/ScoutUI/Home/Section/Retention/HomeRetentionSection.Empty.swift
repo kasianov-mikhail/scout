@@ -44,7 +44,7 @@ extension HomeRetentionSection {
                     EmptyBar(width: 48, height: 10)
                         .frame(width: 70, alignment: .trailing)
                 }
-                .frame(height: 40)
+                .frame(height: .rowRegular)
 
                 if showsDivider {
                     Separator.dashed

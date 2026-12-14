@@ -25,7 +25,7 @@ struct RetentionWeekRow: View {
                     .frame(width: 76, alignment: .trailing)
             }
             .lineLimit(1)
-            .frame(height: .rowTable)
+            .frame(height: .rowRegular)
 
             if showsDivider {
                 Separator.dashed

@@ -95,7 +95,7 @@ private struct RetentionRowContent: View {
                 value
                     .frame(width: 84, alignment: .trailing)
             }
-            .frame(height: .rowTable)
+            .frame(height: .rowRegular)
 
             if showsDivider {
                 Separator.dashed
