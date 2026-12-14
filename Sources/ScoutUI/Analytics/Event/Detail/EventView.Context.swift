@@ -76,7 +76,7 @@ extension EventView {
                     value
                 }
                 .lineLimit(1)
-                .frame(height: 52)
+                .frame(height: .rowRegular)
                 .contentShape(.rect)
             }
             .buttonStyle(.solid)
@@ -91,11 +91,8 @@ extension EventView {
                 content()
             }
             .padding(.top, .space12)
-            .padding(.bottom, .space12)
+            .bottomSpacing(.space12, separator: Separator())
             .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .bottom) {
-                Separator()
-            }
         }
     }
 }

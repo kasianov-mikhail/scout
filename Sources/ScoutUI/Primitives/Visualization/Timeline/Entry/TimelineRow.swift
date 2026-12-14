@@ -11,33 +11,33 @@ struct TimelineRow: View {
     let entry: TimelineEntry
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            TimelineRails(entry: entry)
+        VStack(spacing: 0) {
+            ZStack(alignment: .topLeading) {
+                marker
 
-            marker
+                content
+            }
+            .frame(height: entry.height)
+            .background {
+                if entry.isFocused {
+                    GeometryReader { geometry in
+                        Color.clear.preference(key: AnchorFrameKey.self, value: geometry.frame(in: .global))
+                    }
+                }
+            }
 
-            content
+            if entry.showsSeparator {
+                Separator(color: .timelineSeparator)
+                    .padding(.leading, 72)
+                    .padding(.trailing, .gutter)
+            }
         }
-        .frame(height: entry.height)
+        .background(alignment: .topLeading) {
+            TimelineRails(entry: entry)
+        }
         .background {
             if let tint = entry.tint {
                 tint
-            }
-        }
-        .background {
-            if entry.isFocused {
-                GeometryReader { geometry in
-                    Color.clear.preference(key: AnchorFrameKey.self, value: geometry.frame(in: .global))
-                }
-            }
-        }
-        .overlay(alignment: .bottom) {
-            if entry.showsSeparator {
-                Rectangle()
-                    .fill(Color.timelineSeparator)
-                    .frame(height: 1)
-                    .padding(.leading, 72)
-                    .padding(.trailing, .gutter)
             }
         }
         .accessibilityElement(children: .combine)

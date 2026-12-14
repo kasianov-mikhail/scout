@@ -23,7 +23,7 @@ When a task involves `scout-db`, `scout-demo`, `scout-ip`, or `scout-server`, re
 
 ## Lists
 
-- Use only `.listStyle(.plain)` for `List`s; section titles are `SectionHeader(title:)` rows inside a `Section`, not `List` section headers or footers, with `.listRowSeparator(.hidden)` on non-row content.
+- Use only `.listStyle(.plain)` for `List`s. Place `Header(title:)` inside the `Section` header closure and add `Separator()` below it when needed. Keep native list section headers and footers empty. Apply `.listRowSeparator(.hidden)` to non-row content.
 
 ## Text colour and weight
 

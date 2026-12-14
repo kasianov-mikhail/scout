@@ -17,9 +17,7 @@ struct AlertNowCard: View {
         AlertCard {
             VStack(spacing: 0) {
                 value
-                    .overlay(alignment: .bottom) {
-                        Separator()
-                    }
+                Separator()
                 stats
             }
         }
@@ -62,24 +60,25 @@ struct AlertNowCard: View {
     }
 
     private func stat(title: String, text: String?, color: Color, showsDivider: Bool) -> some View {
-        VStack(alignment: .leading, spacing: .space2) {
-            Text(verbatim: title)
-                .font(.scoutMicro)
-                .foregroundStyle(Color.textMuted)
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: .space2) {
+                Text(verbatim: title)
+                    .font(.scoutMicro)
+                    .foregroundStyle(Color.textMuted)
 
-            if let text {
-                Text(verbatim: text)
-                    .font(.scoutRowStrong)
-                    .foregroundStyle(color)
-            } else {
-                SkeletonBar(width: 46, height: 11, delay: 0)
-                    .matchingLineHeight(.scoutRowStrong)
+                if let text {
+                    Text(verbatim: text)
+                        .font(.scoutRowStrong)
+                        .foregroundStyle(color)
+                } else {
+                    SkeletonBar(width: 46, height: 11, delay: 0)
+                        .matchingLineHeight(.scoutRowStrong)
+                }
             }
-        }
-        .padding(.vertical, .space8)
-        .padding(.horizontal, .space8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .trailing) {
+            .padding(.vertical, .space8)
+            .padding(.horizontal, .space8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
             if showsDivider {
                 Separator(axis: .vertical)
             }

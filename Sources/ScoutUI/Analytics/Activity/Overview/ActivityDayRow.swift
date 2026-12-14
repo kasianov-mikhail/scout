@@ -12,34 +12,35 @@ struct ActivityDayRow: View {
     let row: ActivityRow
 
     var body: some View {
-        HStack(spacing: .space8) {
-            Text(verbatim: row.dayLabel)
-                .font(.scoutRow)
-                .frame(width: 64, alignment: .leading)
+        VStack(spacing: 0) {
+            HStack(spacing: .space8) {
+                Text(verbatim: row.dayLabel)
+                    .font(.scoutRow)
+                    .frame(width: 64, alignment: .leading)
 
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: .radiusBar)
-                        .fill(Color.trendTrack)
-                    RoundedRectangle(cornerRadius: .radiusBar)
-                        .fill(Color.fillSuccess)
-                        .frame(width: proxy.size.width * row.fraction)
-                        .animation(.barResize, value: row.fraction)
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        RoundedRectangle(cornerRadius: .radiusBar)
+                            .fill(Color.trendTrack)
+                        RoundedRectangle(cornerRadius: .radiusBar)
+                            .fill(Color.fillSuccess)
+                            .frame(width: proxy.size.width * row.fraction)
+                            .animation(.barResize, value: row.fraction)
+                    }
                 }
+                .frame(height: 8)
+
+                Text(verbatim: row.valueLabel)
+                    .font(.scoutRowMono)
+                    .frame(width: 52, alignment: .trailing)
+
+                Text(verbatim: row.deltaLabel)
+                    .font(.scoutCaption)
+                    .foregroundStyle(row.isRising ? Color.trendPositive : Color.fillLevel)
+                    .frame(width: 52, alignment: .trailing)
             }
-            .frame(height: 8)
+            .frame(height: .rowTable)
 
-            Text(verbatim: row.valueLabel)
-                .font(.scoutRowMono)
-                .frame(width: 52, alignment: .trailing)
-
-            Text(verbatim: row.deltaLabel)
-                .font(.scoutCaption)
-                .foregroundStyle(row.isRising ? Color.trendPositive : Color.fillLevel)
-                .frame(width: 52, alignment: .trailing)
-        }
-        .frame(height: .rowTable)
-        .overlay(alignment: .bottom) {
             if !row.isOldest {
                 Separator.dashed
             }

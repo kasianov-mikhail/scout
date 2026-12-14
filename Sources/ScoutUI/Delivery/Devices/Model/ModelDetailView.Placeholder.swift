@@ -20,12 +20,14 @@ extension ModelDetailView {
                 SkeletonBar(width: 194, height: 9, delay: 0.08)
                     .matchingLineHeight(.scoutRow)
                     .padding(.top, .space4)
-                    .padding(.bottom, .space16)
+                    .padding(.bottom, .space12)
                     .padding(.horizontal, .gutter)
 
-                Section(title: "OS Versions") {
+                Section(rowEdges: .bottom) {
+                    Header(title: "OS Versions")
+                    Separator()
+                } content: {
                     SkeletonBar(height: 10, delay: 0.24, cornerRadius: .radiusBadge, fill: Color.deviceShade)
-                        .padding(.top, .space12)
                         .padding(.bottom, .space6)
 
                     ForEach(0..<2, id: \.self) { index in
@@ -33,7 +35,9 @@ extension ModelDetailView {
                     }
                 }
 
-                Section(title: "Devices", showsSeparator: false) {
+                Section(rowEdges: .vertical) {
+                    Header(title: "Devices")
+                } content: {
                     ModelDeviceHeader(isLoading: true)
 
                     ForEach(0..<11, id: \.self) { index in
@@ -49,23 +53,24 @@ extension ModelDetailView {
             let delay = 0.32 + Double(index) * 0.08
             let width: CGFloat = index == 0 ? 77 : 56
 
-            return HStack(spacing: .space8) {
-                RoundedRectangle(cornerRadius: .radiusBar)
-                    .fill(Color.surfaceSkeleton)
-                    .frame(width: 8, height: 8)
-                    .frame(width: 14, alignment: .leading)
+            return VStack(spacing: 0) {
+                HStack(spacing: .space8) {
+                    RoundedRectangle(cornerRadius: .radiusBar)
+                        .fill(Color.surfaceSkeleton)
+                        .frame(width: 8, height: 8)
+                        .frame(width: 14, alignment: .leading)
 
-                SkeletonBar(width: width, height: 9, delay: delay)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    SkeletonBar(width: width, height: 9, delay: delay)
+                        .frame(maxWidth: .infinity, alignment: .leading)
 
-                SkeletonBar(width: 28, height: 9, delay: delay)
-                    .frame(width: 72, alignment: .trailing)
+                    SkeletonBar(width: 28, height: 9, delay: delay)
+                        .frame(width: 72, alignment: .trailing)
 
-                SkeletonBar(width: 28, height: 9, delay: delay)
-                    .frame(width: 56, alignment: .trailing)
-            }
-            .frame(height: .rowTable)
-            .overlay(alignment: .bottom) {
+                    SkeletonBar(width: 28, height: 9, delay: delay)
+                        .frame(width: 56, alignment: .trailing)
+                }
+                .frame(height: .rowTable)
+
                 if showsDivider {
                     Separator.dashed
                 }
@@ -75,18 +80,19 @@ extension ModelDetailView {
         private func deviceRow(index: Int, isLast: Bool) -> some View {
             let delay = 0.64 + Double(index) * 0.08
 
-            return ModelDeviceColumns {
-                SkeletonBar(width: deviceLastSeenWidths[index % deviceLastSeenWidths.count], height: 9, delay: delay)
-            } sessions: {
-                SkeletonBar(width: 46, height: 9, delay: delay)
-                    .padding(.leading, .space4)
-            } os: {
-                SkeletonBar(width: 28, height: 9, delay: delay)
-            } crashes: {
-                SkeletonBar(width: 28, height: 9, delay: delay)
-            }
-            .frame(height: .rowTable)
-            .overlay(alignment: .bottom) {
+            return VStack(spacing: 0) {
+                ModelDeviceColumns {
+                    SkeletonBar(width: deviceLastSeenWidths[index % deviceLastSeenWidths.count], height: 9, delay: delay)
+                } sessions: {
+                    SkeletonBar(width: 46, height: 9, delay: delay)
+                        .padding(.leading, .space4)
+                } os: {
+                    SkeletonBar(width: 28, height: 9, delay: delay)
+                } crashes: {
+                    SkeletonBar(width: 28, height: 9, delay: delay)
+                }
+                .frame(height: .rowTable)
+
                 if !isLast {
                     Separator.dashed
                 }

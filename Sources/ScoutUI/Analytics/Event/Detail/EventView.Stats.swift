@@ -14,12 +14,9 @@ extension EventView {
         @ObservedObject var stat: StatProvider
 
         var body: some View {
-            Section(title: "Stats", bottomGap: .space4) {
-                if stat.result != nil {
-                    Text(verbatim: "average per day")
-                        .font(.scoutCaption)
-                        .foregroundStyle(Color.textMuted)
-                }
+            Section(rowEdges: .top) {
+                Header(title: "Stats", note: stat.result == nil ? nil : "average per day")
+                Separator()
             } content: {
                 switch stat.result {
                 case .success(let points):

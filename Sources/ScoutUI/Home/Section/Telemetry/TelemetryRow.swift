@@ -56,28 +56,35 @@ struct TelemetryRowLayout<Caption: View, Value: View>: View {
     private let iconWidth: CGFloat = 24
 
     var body: some View {
-        VStack(alignment: .leading, spacing: .space2) {
-            HStack(alignment: .firstTextBaseline, spacing: .space8) {
-                titleWithIcon
+        HStack(spacing: 0) {
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: .space2) {
+                    HStack(alignment: .firstTextBaseline, spacing: .space8) {
+                        titleWithIcon
 
-                Spacer(minLength: 0)
+                        Spacer(minLength: 0)
 
-                value()
+                        value()
+                    }
+                    .frame(height: 20)
+
+                    caption()
+                        .frame(height: 16, alignment: .leading)
+                        .padding(.leading, iconWidth + .space8)
+                }
+                .padding(.leading, side == .trailing ? .space12 : 0)
+                .padding(.trailing, side == .leading ? .space12 : 0)
+                .frame(height: 66)
+
+                if showsDivider {
+                    Separator()
+                }
             }
-            .frame(height: 20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
 
-            caption()
-                .frame(height: 16, alignment: .leading)
-                .padding(.leading, iconWidth + .space8)
-        }
-        .padding(.leading, side == .trailing ? .space12 : 0)
-        .padding(.trailing, side == .leading ? .space12 : 0)
-        .frame(height: 66)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .overlay(alignment: .bottom) {
-            if showsDivider {
-                Separator()
+            if side == .leading {
+                Separator(axis: .vertical)
             }
         }
     }

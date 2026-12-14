@@ -51,12 +51,8 @@ struct DeviceDetailView: View {
 
             subtitle(detail.summary)
                 .padding(.top, .space4)
-                .padding(.bottom, .space12)
+                .bottomSpacing(.space12, separator: Separator())
                 .padding(.horizontal, .gutter)
-                .overlay(alignment: .bottom) {
-                    Separator()
-                        .padding(.horizontal, .gutter)
-                }
 
             stats(detail)
                 .padding(.horizontal, .gutter)
@@ -64,33 +60,38 @@ struct DeviceDetailView: View {
             SessionsSection(detail: detail, deviceID: provider.device.id)
 
             if !detail.history.isEmpty {
-                Section(title: "History") {
+                Section(rowEdges: .vertical) {
+                    Header(title: "History")
+                    Separator()
+                } content: {
                     ForEach(Array(detail.history.enumerated()), id: \.element.id) { index, event in
                         HistoryRow(event: event, isLast: index == detail.history.count - 1)
                     }
                 }
             }
 
-            Section(title: "Activity", note: detail.activeDaysLabel, bottomGap: 0) {
+            Section {
+                Header(title: "Activity", note: detail.activeDaysLabel)
+                Separator()
+            } content: {
                 DeviceActivityChart(points: detail.activity, showsCounts: detail.range != .month)
-                    .padding(.top, .space12)
 
                 Text(verbatim: detail.activityCaption)
                     .font(.scoutCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space12)
-                    .padding(.bottom, .space16)
             }
 
-            Section(title: "When it is used", bottomGap: 0) {
+            Section {
+                Header(title: "When it is used")
+                Separator()
+            } content: {
                 UsageGrid(usage: detail.usage)
-                    .padding(.top, .space12)
 
                 Text(verbatim: detail.usageCaption)
                     .font(.scoutCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space12)
-                    .padding(.bottom, .space16)
             }
         }
     }

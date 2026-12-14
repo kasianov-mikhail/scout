@@ -22,8 +22,9 @@ struct HomeTelemetrySection: View {
     }
 
     var body: some View {
-        Section(bottomGap: .space2) {
-            SectionHeader(titles: ["TELEMETRY", "INCIDENTS"])
+        Section(rowEdges: .vertical) {
+            Header(titles: ["TELEMETRY", "INCIDENTS"])
+            Separator()
         } content: {
             LazyVGrid(columns: telemetryColumns, spacing: 0) {
                 ForEach(items.indices, id: \.self) { index in
@@ -38,9 +39,6 @@ struct HomeTelemetrySection: View {
                         path.append(item.kind)
                     }
                 }
-            }
-            .overlay {
-                Separator(axis: .vertical)
             }
         }
         .navigationDestination(for: TelemetryItem.Kind.self) { kind in

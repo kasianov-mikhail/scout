@@ -7,20 +7,19 @@
 
 import SwiftUI
 
-struct SectionHeader<Trailing: View>: View {
+struct Header<Trailing: View>: View {
     let titles: [String]
-    let showsSeparator: Bool
+    let note: String?
+    let trailing: Trailing
 
-    @ViewBuilder let trailing: () -> Trailing
-
-    init(title: String, showsSeparator: Bool = true, @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() }) {
-        self.init(titles: [title], showsSeparator: showsSeparator, trailing: trailing)
+    init(title: String, note: String? = nil, @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
+        self.init(titles: [title], note: note, trailing: trailing)
     }
 
-    init(titles: [String], showsSeparator: Bool = true, @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() }) {
+    init(titles: [String], note: String? = nil, @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
         self.titles = titles
-        self.showsSeparator = showsSeparator
-        self.trailing = trailing
+        self.note = note
+        self.trailing = trailing()
     }
 
     var body: some View {
@@ -28,6 +27,7 @@ struct SectionHeader<Trailing: View>: View {
             ForEach(titles.indices, id: \.self) { index in
                 Text(verbatim: titles[index].uppercased())
                     .font(.scoutSection)
+                    .lineLimit(1)
                     .padding(.leading, index == 0 ? 0 : .space12)
                     .frame(maxWidth: titles.count > 1 ? .infinity : nil, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
@@ -37,14 +37,16 @@ struct SectionHeader<Trailing: View>: View {
                 Spacer()
             }
 
-            trailing()
+            if let note {
+                Text(verbatim: note)
+                    .font(.scoutCaption)
+                    .foregroundStyle(Color.textMuted)
+                    .lineLimit(1)
+            }
+
+            trailing
         }
         .frame(height: .sectionHeaderHeight)
-        .overlay(alignment: .bottom) {
-            if showsSeparator {
-                Separator()
-            }
-        }
     }
 }
 
@@ -52,15 +54,18 @@ struct SectionHeader<Trailing: View>: View {
     ScrollView {
         LazyVStack(alignment: .leading, spacing: 0) {
             SectionGap()
-            SectionHeader(title: "HISTORY")
-            SectionHeader(title: "SESSIONS") {
+            Header(title: "HISTORY")
+            Header(title: "RETENTION", note: "kept on day 7")
+
+            Header(title: "SESSIONS") {
                 Text(verbatim: "TIMELINE")
                     .font(.scoutSectionAction)
                     .foregroundStyle(Color.textLink)
             }
+
             SectionGap()
-            SectionHeader(titles: ["TELEMETRY", "INCIDENTS"])
-            SectionHeader(title: "DEVICES", showsSeparator: false)
+            Header(titles: ["TELEMETRY", "INCIDENTS"])
+            Header(title: "DEVICES")
         }
     }
     .scrollIndicators(.hidden)

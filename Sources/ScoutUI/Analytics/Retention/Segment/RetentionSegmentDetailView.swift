@@ -21,24 +21,30 @@ struct RetentionSegmentDetailView: View {
                 RetentionHero(value: detail.installsLabel, subtitle: detail.subtitle, showsSeparator: false)
                     .padding(.horizontal, .gutter)
 
-                Section(title: "Come back on", note: "│ whole week") {
+                Section(rowEdges: .vertical) {
+                    Header(title: "Come back on", note: "│ whole week")
+                    Separator()
+                } content: {
                     ForEach(Array(detail.days.enumerated()), id: \.element.id) { index, day in
                         RetentionDayRow(value: day, showsDivider: index < detail.days.count - 1)
                     }
                 }
 
-                Section(title: "Stability", bottomGap: .space4) {
+                Section {
+                    Header(title: "Stability")
+                    Separator()
+                } content: {
                     RetentionStabilitySection(crash: detail.crash, hang: detail.hang)
                 }
 
                 if !detail.weeks.isEmpty {
-                    Section(title: "\(segment.name) by week", note: "day 7", bottomGap: 0) {
+                    Section(rowEdges: .vertical) {
+                        Header(title: "\(segment.name) by week", note: "day 7")
+                        Separator()
+                    } content: {
                         ForEach(Array(detail.weeks.enumerated()), id: \.element.id) { index, week in
                             RetentionSegmentWeekRow(week: week, showsDivider: index < detail.weeks.count - 1)
                         }
-
-                        Color.clear
-                            .frame(height: 24)
                     }
                 }
             }
@@ -54,29 +60,30 @@ private struct RetentionSegmentWeekRow: View {
     let showsDivider: Bool
 
     var body: some View {
-        HStack(spacing: .space8) {
-            Text(verbatim: week.dateLabel)
-                .font(week.isCurrent ? .scoutRowStrong : .scoutRow)
-                .frame(width: 64, alignment: .leading)
+        VStack(spacing: 0) {
+            HStack(spacing: .space8) {
+                Text(verbatim: week.dateLabel)
+                    .font(week.isCurrent ? .scoutRowStrong : .scoutRow)
+                    .frame(width: 64, alignment: .leading)
 
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: .radiusBlock)
-                        .fill(Color.surfaceSkeleton)
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        RoundedRectangle(cornerRadius: .radiusBlock)
+                            .fill(Color.surfaceSkeleton)
 
-                    LeftRoundedRectangle(cornerRadius: .radiusBlock)
-                        .fill(week.isCurrent ? Color.fillSuccess : Color.textMuted)
-                        .frame(width: proxy.size.width * week.fraction)
-                        .animation(.barResize, value: week.fraction)
+                        LeftRoundedRectangle(cornerRadius: .radiusBlock)
+                            .fill(week.isCurrent ? Color.fillSuccess : Color.textMuted)
+                            .frame(width: proxy.size.width * week.fraction)
+                            .animation(.barResize, value: week.fraction)
+                    }
                 }
-            }
-            .frame(height: 10)
+                .frame(height: 10)
 
-            RetentionValueLabel(kept: week.keptLabel, rate: week.rateLabel, pending: nil)
-                .frame(width: 76, alignment: .trailing)
-        }
-        .frame(height: .rowTable)
-        .overlay(alignment: .bottom) {
+                RetentionValueLabel(kept: week.keptLabel, rate: week.rateLabel, pending: nil)
+                    .frame(width: 76, alignment: .trailing)
+            }
+            .frame(height: .rowTable)
+
             if showsDivider {
                 Separator.dashed
             }

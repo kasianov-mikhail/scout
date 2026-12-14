@@ -42,7 +42,10 @@ struct MetricDetailPlaceholder: View {
                 MetricLegend(title: range.previousTitle, note: nil)
                     .padding(.horizontal, .gutter)
 
-                Section(title: range.sectionTitle, note: trailingTitle(telemetry)) {
+                Section(rowEdges: .vertical) {
+                    Header(title: range.sectionTitle, note: trailingTitle(telemetry))
+                    Separator()
+                } content: {
                     rows(dates: dates, now: now)
                 }
             case .distribution(let telemetry):
@@ -66,7 +69,10 @@ struct MetricDetailPlaceholder: View {
                 MetricLegend(title: range.previousTitle, note: nil)
                     .padding(.horizontal, .gutter)
 
-                Section(title: "Distribution", note: distributionCaption(telemetry), bottomGap: .space8) {
+                Section {
+                    Header(title: "Distribution", note: distributionCaption(telemetry))
+                    Separator()
+                } content: {
                     MetricHistogramChart(
                         counts: [],
                         bounds: telemetry == .timer ? LatencyHistogram.bounds : RecorderHistogram.bounds,
@@ -74,10 +80,12 @@ struct MetricDetailPlaceholder: View {
                         format: telemetry == .timer ? .timer : .recorder,
                         isLoading: true
                     )
-                    .padding(.top, .space8)
                 }
 
-                Section(title: range.sectionTitle, note: trailingTitle(telemetry)) {
+                Section(rowEdges: .vertical) {
+                    Header(title: range.sectionTitle, note: trailingTitle(telemetry))
+                    Separator()
+                } content: {
                     rows(dates: dates, now: now)
                 }
             }

@@ -12,9 +12,13 @@ extension HomeReleaseSection {
         let onShowAll: () -> Void
 
         var body: some View {
-            Section(title: "Releases", bottomGap: .space10) {
-                HomeSectionExpandButton(action: onShowAll)
-                    .accessibilityLabel(Text(verbatim: "Show all releases"))
+            Section {
+                Header(title: "Releases") {
+                    HomeSectionExpandButton(action: onShowAll)
+                        .accessibilityLabel(Text(verbatim: "Show all releases"))
+                }
+
+                Separator()
             } content: {
                 HStack(alignment: .center, spacing: .space8) {
                     EmptyBar(width: 150, height: 26, cornerRadius: .radiusBadge)
@@ -24,7 +28,6 @@ extension HomeReleaseSection {
                         .foregroundStyle(Color.textMuted)
                 }
                 .frame(height: 28)
-                .padding(.top, 14)
 
                 EmptyBar(height: 22, cornerRadius: .radiusBar)
                     .padding(.top, .space10)
@@ -36,7 +39,6 @@ extension HomeReleaseSection {
                     .font(.scoutCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space10)
-                    .padding(.bottom, .space6)
             }
         }
     }

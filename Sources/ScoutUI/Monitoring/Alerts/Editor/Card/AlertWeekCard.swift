@@ -21,13 +21,9 @@ struct AlertWeekCard: View {
         AlertCard {
             VStack(spacing: 0) {
                 summary(counts)
-                    .overlay(alignment: .bottom) {
-                        Separator()
-                    }
+                Separator()
                 countsRow(counts)
-                    .overlay(alignment: .bottom) {
-                        Separator()
-                    }
+                Separator()
                 grid(breaches)
             }
         }
@@ -93,10 +89,8 @@ struct AlertWeekCard: View {
                 .padding(.vertical, .space8)
                 .padding(.horizontal, .space8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .trailing) {
-                    if index < AlertDraft.Sensitivity.allCases.count - 1 {
-                        Separator(axis: .vertical)
-                    }
+                if index < AlertDraft.Sensitivity.allCases.count - 1 {
+                    Separator(axis: .vertical)
                 }
             }
         }

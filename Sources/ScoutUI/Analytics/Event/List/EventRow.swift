@@ -12,43 +12,40 @@ struct EventRow: View {
     let event: Event
 
     var body: some View {
-        NavigationLink {
-            EventView(event: event)
-        } label: {
-            HStack(spacing: .space10) {
-                EventLevelGlyph(level: event.level)
-                    .frame(width: 16, height: 16)
+        VStack(spacing: 0) {
+            NavigationLink {
+                EventView(event: event)
+            } label: {
+                HStack(spacing: .space10) {
+                    EventLevelGlyph(level: event.level)
+                        .frame(width: 16, height: 16)
 
-                Text(verbatim: event.name)
-                    .font(.scoutEventName)
-                    .foregroundStyle(event.level == .critical ? criticalNameColor : Color.textPrimary)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fadingEdge(width: 28)
-
-                if let date = event.date {
-                    Text(verbatim: eventTimeFormatter.string(from: date))
-                        .font(.scoutValue)
-                        .foregroundStyle(Color.textMuted)
+                    Text(verbatim: event.name)
+                        .font(.scoutEventName)
+                        .foregroundStyle(event.level == .critical ? criticalNameColor : Color.textPrimary)
                         .lineLimit(1)
-                        .frame(width: 68, alignment: .trailing)
-                }
-            }
-            .padding(.horizontal, .gutter)
-            .frame(height: .rowRegular)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.solid)
-        .background(cell)
-        .padding(.horizontal, -16)
-    }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fadingEdge(width: 28)
 
-    private var cell: some View {
-        (event.level?.color?.opacity(0.12) ?? Color.clear)
-            .overlay(alignment: .bottom) {
-                Separator()
-                    .padding(.leading, 42)
+                    if let date = event.date {
+                        Text(verbatim: eventTimeFormatter.string(from: date))
+                            .font(.scoutValue)
+                            .foregroundStyle(Color.textMuted)
+                            .lineLimit(1)
+                            .frame(width: 68, alignment: .trailing)
+                    }
+                }
+                .padding(.horizontal, .gutter)
+                .frame(height: .rowRegular)
+                .contentShape(.rect)
             }
+            .buttonStyle(.solid)
+
+            Separator()
+                .padding(.leading, 42)
+        }
+        .background(event.level?.color?.opacity(0.12) ?? Color.clear)
+        .padding(.horizontal, -16)
     }
 }
 

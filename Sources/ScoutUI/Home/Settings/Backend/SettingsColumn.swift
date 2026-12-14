@@ -16,25 +16,26 @@ struct SettingsColumn: View {
     var isLast = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: .space2) {
-            Text(verbatim: title)
-                .font(.scoutMicro)
-                .foregroundStyle(Color.textMuted)
-                .lineLimit(1)
-
-            if let value {
-                Text(verbatim: value)
-                    .font(.scoutRowStrong)
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: .space2) {
+                Text(verbatim: title)
+                    .font(.scoutMicro)
+                    .foregroundStyle(Color.textMuted)
                     .lineLimit(1)
-            } else {
-                SkeletonBar(width: skeletonWidth, height: 11, delay: 0)
-                    .frame(height: 18, alignment: .center)
+
+                if let value {
+                    Text(verbatim: value)
+                        .font(.scoutRowStrong)
+                        .lineLimit(1)
+                } else {
+                    SkeletonBar(width: skeletonWidth, height: 11, delay: 0)
+                        .frame(height: 18, alignment: .center)
+                }
             }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, .space8)
-        .frame(height: 50)
-        .overlay(alignment: .trailing) {
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, .space8)
+            .frame(height: 50)
+
             if !isLast {
                 Separator(axis: .vertical)
             }

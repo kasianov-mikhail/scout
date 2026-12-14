@@ -24,7 +24,7 @@ struct DevicesView: View {
                     RangeStrip(selection: $provider.range, ranges: IncidentRange.allCases, title: \.title)
 
                     SectionGap()
-                        .padding(.top, .space8)
+                        .padding(.top, .space12)
 
                     ScoutUI.Placeholder(
                         text: "No devices",

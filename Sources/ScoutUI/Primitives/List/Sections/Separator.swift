@@ -46,6 +46,19 @@ struct Separator: View {
     }
 }
 
+extension View {
+    func bottomSpacing(_ height: CGFloat, separator: Separator?) -> some View {
+        VStack(spacing: 0) {
+            self
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                separator
+            }
+            .frame(height: height)
+        }
+    }
+}
+
 #Preview {
     VStack(spacing: .space16) {
         Separator()

@@ -38,10 +38,8 @@ struct FilterLevelsView: View {
                                     }
                                 }
                             }
-                            .overlay(alignment: .bottom) {
-                                if index < Self.rows.count - 1 {
-                                    Separator()
-                                }
+                            if index < Self.rows.count - 1 {
+                                Separator()
                             }
                         }
                     }

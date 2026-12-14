@@ -14,15 +14,19 @@ extension DeviceDetailView {
         let deviceID: UUID
 
         var body: some View {
-            Section(title: "Sessions") {
-                NavigationLink {
-                    Timeline(deviceID: deviceID)
-                } label: {
-                    Text(verbatim: "TIMELINE")
-                        .font(.scoutSectionAction)
-                        .foregroundStyle(Color.textLink)
+            Section(rowEdges: .vertical) {
+                Header(title: "Sessions") {
+                    NavigationLink {
+                        Timeline(deviceID: deviceID)
+                    } label: {
+                        Text(verbatim: "TIMELINE")
+                            .font(.scoutSectionAction)
+                            .foregroundStyle(Color.textLink)
+                    }
+                    .buttonStyle(.solid)
                 }
-                .buttonStyle(.solid)
+
+                Separator()
             } content: {
                 if detail.recentSessions.isEmpty {
                     Empty()
@@ -65,10 +69,14 @@ extension DeviceDetailView {
 
         struct Placeholder: View {
             var body: some View {
-                Section(title: "Sessions") {
-                    Text(verbatim: "TIMELINE")
-                        .font(.scoutSectionAction)
-                        .foregroundStyle(Color.textLink)
+                Section(rowEdges: .vertical) {
+                    Header(title: "Sessions") {
+                        Text(verbatim: "TIMELINE")
+                            .font(.scoutSectionAction)
+                            .foregroundStyle(Color.textLink)
+                    }
+
+                    Separator()
                 } content: {
                     ForEach(0..<5, id: \.self) { index in
                         sessionRow(index: index, showsDivider: index < 4)
@@ -79,23 +87,24 @@ extension DeviceDetailView {
             private func sessionRow(index: Int, showsDivider: Bool) -> some View {
                 let delay = 0.24 + Double(index) * 0.08
 
-                return HStack(spacing: .space8) {
-                    Circle()
-                        .fill(Color.clear)
-                        .frame(width: 8, height: 8)
+                return VStack(spacing: 0) {
+                    HStack(spacing: .space8) {
+                        Circle()
+                            .fill(Color.clear)
+                            .frame(width: 8, height: 8)
 
-                    SkeletonBar(width: 46, height: 9, delay: delay)
-                        .frame(width: 76, alignment: .leading)
+                        SkeletonBar(width: 46, height: 9, delay: delay)
+                            .frame(width: 76, alignment: .leading)
 
-                    SkeletonBar(width: 28, height: 9, delay: delay)
-                        .padding(.leading, .space4)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        SkeletonBar(width: 28, height: 9, delay: delay)
+                            .padding(.leading, .space4)
+                            .frame(maxWidth: .infinity, alignment: .leading)
 
-                    SkeletonBar(width: 28, height: 9, delay: delay)
-                        .frame(width: 44, alignment: .trailing)
-                }
-                .frame(height: .rowRegular)
-                .overlay(alignment: .bottom) {
+                        SkeletonBar(width: 28, height: 9, delay: delay)
+                            .frame(width: 44, alignment: .trailing)
+                    }
+                    .frame(height: .rowRegular)
+
                     if showsDivider {
                         Separator.dashed
                     }

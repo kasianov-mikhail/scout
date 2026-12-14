@@ -14,21 +14,19 @@ extension ActivityView {
 
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
-                metrics
-                    .padding(.horizontal, .gutter)
+                Section {
+                    metrics
 
-                chart
-                    .padding(.top, .space16)
-                    .padding(.horizontal, .gutter)
+                    chart
+                        .padding(.top, .space16)
 
-                stickiness
-                    .padding(.top, .space12)
-                    .padding(.horizontal, .gutter)
+                    stickiness
+                        .padding(.top, .space12)
+                }
 
-                Section(title: "Per day", bottomGap: 0) {
-                    Text(verbatim: "vs day before")
-                        .font(.scoutCaption)
-                        .foregroundStyle(Color.textMuted)
+                Section(rowEdges: .vertical) {
+                    Header(title: "Per day", note: "vs day before")
+                    Separator()
                 } content: {
                     ForEach(0..<8, id: \.self) { index in
                         row(index: index)
@@ -63,7 +61,6 @@ extension ActivityView {
                 SkeletonBar(width: 28, height: 6, delay: 0.08)
                     .matchingLineHeight(.scoutCaption)
             }
-            .padding(.top, .space10)
             .padding(.bottom, .space12)
         }
 
@@ -80,26 +77,26 @@ extension ActivityView {
                 SkeletonBar(width: 28, height: 9, delay: 0.24)
                 SkeletonBar(width: 194, height: 9, delay: 0.24)
             }
-            .padding(.bottom, .space16)
         }
 
         private func row(index: Int) -> some View {
             let delay = 0.32 + Double(index) * 0.08
 
-            return HStack(spacing: .space8) {
-                SkeletonBar(width: 46, height: 9, delay: delay)
-                    .frame(width: 64, alignment: .leading)
+            return VStack(spacing: 0) {
+                HStack(spacing: .space8) {
+                    SkeletonBar(width: 46, height: 9, delay: delay)
+                        .frame(width: 64, alignment: .leading)
 
-                SkeletonBar(height: 8, delay: delay, cornerRadius: .radiusBar)
+                    SkeletonBar(height: 8, delay: delay, cornerRadius: .radiusBar)
 
-                SkeletonBar(width: 46, height: 9, delay: delay)
-                    .frame(width: 52, alignment: .trailing)
+                    SkeletonBar(width: 46, height: 9, delay: delay)
+                        .frame(width: 52, alignment: .trailing)
 
-                SkeletonBar(width: 28, height: 9, delay: delay)
-                    .frame(width: 52, alignment: .trailing)
-            }
-            .frame(height: .rowTable)
-            .overlay(alignment: .bottom) {
+                    SkeletonBar(width: 28, height: 9, delay: delay)
+                        .frame(width: 52, alignment: .trailing)
+                }
+                .frame(height: .rowTable)
+
                 if index < 7 {
                     Separator.dashed
                 }

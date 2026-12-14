@@ -19,9 +19,10 @@ struct VersionIncidentsView<Element: RecordDecodable & Incident, Destination: Vi
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                IncidentTrendChart(kind: Element.kind, days: days)
-                    .padding(.top)
+            VStack(alignment: .leading, spacing: 0) {
+                Section {
+                    IncidentTrendChart(kind: Element.kind, days: days)
+                }
 
                 if let records = provider.records {
                     IncidentIssuesSection(
@@ -34,18 +35,19 @@ struct VersionIncidentsView<Element: RecordDecodable & Incident, Destination: Vi
                         PaginationFooter {
                             await provider.fetchMore(cursor: cursor, in: database)
                         }
+                        .padding(.horizontal, .gutter)
                     }
                 } else if let error = provider.error {
                     ErrorRow(description: error.localizedDescription) {
                         await provider.fetchAgain(in: database)
                     }
+                    .padding(.horizontal, .gutter)
                 } else {
                     RingIndicator()
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical)
+                        .padding(.vertical, .space12)
                 }
             }
-            .padding(.horizontal, .gutter)
         }
         .scrollIndicators(.hidden)
         .navigationTitle(en: Element.kind.title)
@@ -63,33 +65,45 @@ private struct IncidentIssuesSection<Element: Incident, Destination: View>: View
     @ViewBuilder
     var body: some View {
         if !groups.isEmpty {
-            SectionHeader(title: title)
-
-            ForEach(groups) { group in
-                NavigationLink {
-                    destination(group)
-                } label: {
-                    HStack(spacing: .space8) {
-                        Text(verbatim: group.name)
-                            .font(.scoutEventName)
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .fadingEdge(width: 28)
-
-                        CountBadge(
-                            count: group.count,
-                            suffix: group.countSuffix,
-                            color: Element.kind.color
-                        )
+            Section(rowEdges: .vertical) {
+                Header(title: title)
+                Separator()
+            } content: {
+                LazyVStack(spacing: 0) {
+                    ForEach(groups) { group in
+                        issueRow(group)
                     }
-                    .lineLimit(1)
-                    .frame(height: .rowRegular)
-                    .contentShape(.rect)
                 }
-                .buttonStyle(.solid)
-                .overlay(alignment: .bottom) {
-                    Separator()
+            }
+        }
+    }
+
+    private func issueRow(_ group: IncidentGroup<Element>) -> some View {
+        VStack(spacing: 0) {
+            NavigationLink {
+                destination(group)
+            } label: {
+                HStack(spacing: .space8) {
+                    Text(verbatim: group.name)
+                        .font(.scoutEventName)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fadingEdge(width: 28)
+
+                    CountBadge(
+                        count: group.count,
+                        suffix: group.countSuffix,
+                        color: Element.kind.color
+                    )
                 }
+                .lineLimit(1)
+                .frame(height: .rowRegular)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.solid)
+
+            if group.id != groups.last?.id {
+                Separator()
             }
         }
     }

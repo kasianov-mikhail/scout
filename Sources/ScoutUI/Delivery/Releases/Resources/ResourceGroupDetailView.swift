@@ -116,7 +116,7 @@ struct ResourceGroupDetailView: View {
                 }
             }
             .lineLimit(1)
-            .frame(height: .rowRegular)
+            .frame(maxHeight: .infinity)
             .contentShape(.rect)
         }
         .buttonStyle(.solid)

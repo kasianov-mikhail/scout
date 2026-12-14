@@ -11,30 +11,30 @@ struct ReleaseHero: View {
     let detail: ReleaseDetail
 
     var body: some View {
-        HStack(spacing: .space16) {
-            VStack(alignment: .leading, spacing: .space6) {
-                Text(verbatim: detail.release.id)
-                    .font(.scoutNumberXL)
-                    .tracking(-0.5)
+        VStack(spacing: 0) {
+            Section {
+                HStack(spacing: .space16) {
+                    VStack(alignment: .leading, spacing: .space6) {
+                        Text(verbatim: detail.release.id)
+                            .font(.scoutNumberXL)
+                            .tracking(-0.5)
 
-                Text(verbatim: detail.statusLabel)
-                    .font(.scoutRow)
-                    .foregroundStyle(level.labelColor)
+                        Text(verbatim: detail.statusLabel)
+                            .font(.scoutRow)
+                            .foregroundStyle(level.labelColor)
 
-                Text(verbatim: detail.subtitle)
-                    .font(.scoutRow)
-                    .foregroundStyle(Color.textMuted)
+                        Text(verbatim: detail.subtitle)
+                            .font(.scoutRow)
+                            .foregroundStyle(Color.textMuted)
+                    }
+
+                    Spacer(minLength: 0)
+
+                    badge
+                }
             }
+            .background(level.background)
 
-            Spacer(minLength: 0)
-
-            badge
-        }
-        .padding(.top, .space12)
-        .padding(.horizontal, .gutter)
-        .padding(.bottom, .space16)
-        .background(level.background)
-        .overlay(alignment: .bottom) {
             Separator(color: level.border)
         }
     }

@@ -20,52 +20,54 @@ extension DeviceDetailView {
                     .matchingLineHeight(.scoutRow)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, .space4)
-                    .padding(.bottom, .space12)
+                    .bottomSpacing(.space12, separator: Separator())
                     .padding(.horizontal, .gutter)
-                    .overlay(alignment: .bottom) {
-                        Separator()
-                            .padding(.horizontal, .gutter)
-                    }
 
                 stats
                     .padding(.horizontal, .gutter)
 
                 SessionsSection.Placeholder()
 
-                Section(title: "History") {
+                Section(rowEdges: .vertical) {
+                    Header(title: "History")
+                    Separator()
+                } content: {
                     ForEach(0..<4, id: \.self) { index in
                         historyRow(index: index, isLast: index == 3)
                     }
                 }
 
-                Section(title: "Activity", bottomGap: 0) {
-                    SkeletonBar(width: 74, height: 9, delay: 1.2)
+                Section {
+                    Header(title: "Activity") {
+                        SkeletonBar(width: 74, height: 9, delay: 1.2)
+                    }
+
+                    Separator()
                 } content: {
                     DeviceActivityChart(
                         points: DeviceActivityPoint.points(sessions: [], range: range, now: .now),
                         showsCounts: range != .month,
                         isLoading: true
                     )
-                    .padding(.top, .space12)
 
                     VStack(alignment: .leading, spacing: .space8) {
                         SkeletonBar(width: 300, height: 9, delay: 1.36)
                         SkeletonBar(width: 120, height: 9, delay: 1.36)
                     }
                     .padding(.top, .space12)
-                    .padding(.bottom, .space16)
                 }
 
-                Section(title: "When it is used", bottomGap: 0) {
+                Section {
+                    Header(title: "When it is used")
+                    Separator()
+                } content: {
                     UsageGrid(usage: DeviceUsage(sessions: []))
-                        .padding(.top, .space12)
 
                     VStack(alignment: .leading, spacing: .space8) {
                         SkeletonBar(width: 300, height: 9, delay: 1.52)
                         SkeletonBar(width: 120, height: 9, delay: 1.52)
                     }
                     .padding(.top, .space12)
-                    .padding(.bottom, .space16)
                 }
             }
             .accessibilityElement(children: .contain)
@@ -78,22 +80,22 @@ extension DeviceDetailView {
                 stat(divider: true, leading: 10, trailing: 10)
                 stat(divider: false, leading: 10, trailing: 0)
             }
-            .padding(.bottom, .space6)
         }
 
         private func stat(divider: Bool, leading: CGFloat, trailing: CGFloat) -> some View {
-            VStack(alignment: .leading, spacing: .space2) {
-                SkeletonBar(width: 28, height: 18, delay: 0.08)
-                    .matchingLineHeight(.scoutNumberL)
+            HStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: .space2) {
+                    SkeletonBar(width: 28, height: 18, delay: 0.08)
+                        .matchingLineHeight(.scoutNumberL)
 
-                SkeletonBar(width: 40, height: 7, delay: 0.08)
-                    .matchingLineHeight(.scoutCaption)
-            }
-            .padding(.vertical, .space12)
-            .padding(.leading, leading)
-            .padding(.trailing, trailing)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .trailing) {
+                    SkeletonBar(width: 40, height: 7, delay: 0.08)
+                        .matchingLineHeight(.scoutCaption)
+                }
+                .padding(.vertical, .space12)
+                .padding(.leading, leading)
+                .padding(.trailing, trailing)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
                 if divider {
                     Separator(axis: .vertical)
                 }

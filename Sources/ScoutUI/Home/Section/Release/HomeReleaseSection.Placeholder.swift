@@ -10,10 +10,12 @@ import SwiftUI
 extension HomeReleaseSection {
     struct Placeholder: View {
         var body: some View {
-            Section(title: "Releases", bottomGap: .space10) {
+            Section {
+                Header(title: "Releases")
+                Separator()
+            } content: {
                 SkeletonBar(width: 120, height: 15, delay: 0.96)
                     .frame(height: 28)
-                    .padding(.top, 14)
 
                 SkeletonBar(height: 24, delay: 1.04, fill: .surfaceGrey)
                     .padding(.top, .space10)
@@ -24,7 +26,6 @@ extension HomeReleaseSection {
                 SkeletonBar(width: 194, height: 8, delay: 1.12)
                     .matchingLineHeight(.scoutCaption)
                     .padding(.top, .space10)
-                    .padding(.bottom, .space6)
             }
         }
     }

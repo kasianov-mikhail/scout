@@ -38,10 +38,8 @@ extension RetentionView {
                         .padding(.top, .space16)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .frame(height: 90, alignment: .top)
-                        .overlay(alignment: .trailing) {
-                            if index < 2 {
-                                Separator(axis: .vertical, color: .lineSubtle)
-                            }
+                        if index < 2 {
+                            Separator(axis: .vertical, color: .lineSubtle)
                         }
                     }
                 }

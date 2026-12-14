@@ -43,21 +43,19 @@ struct ActivityView: View {
         let series = ActivitySeries(points: points, metric: metric, now: Date())
 
         return LazyVStack(alignment: .leading, spacing: 0) {
-            ActivityMetricTabs(series: series, selection: $metric)
-                .padding(.horizontal, .gutter)
+            Section {
+                ActivityMetricTabs(series: series, selection: $metric)
 
-            ActivityChart(series: series)
-                .padding(.top, .space16)
-                .padding(.horizontal, .gutter)
+                ActivityChart(series: series)
+                    .padding(.top, .space16)
 
-            ActivityStickiness(series: series)
-                .padding(.top, .space12)
-                .padding(.horizontal, .gutter)
+                ActivityStickiness(series: series)
+                    .padding(.top, .space12)
+            }
 
-            Section(title: "Per day", bottomGap: 0) {
-                Text(verbatim: "vs day before")
-                    .font(.scoutCaption)
-                    .foregroundStyle(Color.textMuted)
+            Section(rowEdges: .vertical) {
+                Header(title: "Per day", note: "vs day before")
+                Separator()
             } content: {
                 ForEach(series.rows) { row in
                     ActivityDayRow(row: row)
@@ -85,7 +83,6 @@ private struct ActivityStickiness: View {
         .lineLimit(1)
         .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, .space16)
     }
 }
 

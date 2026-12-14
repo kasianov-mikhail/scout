@@ -51,14 +51,10 @@ struct ReleaseView: View {
     private func content(detail: ReleaseDetail) -> some View {
         LazyVStack(alignment: .leading, spacing: 0) {
             ReleaseHero(detail: detail)
-                .padding(.horizontal, -16)
-
             ReleaseGrid(detail: detail)
-                .padding(.horizontal, -16)
-
             hangRate(detail.hangRate)
+                .padding(.horizontal, .gutter)
         }
-        .padding(.horizontal, .gutter)
     }
 
     private func hangRate(_ value: ReleaseHangRate) -> some View {

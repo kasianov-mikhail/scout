@@ -31,7 +31,6 @@ struct SessionComparison: View {
             SessionMetricPair(title: "Users", current: Double(users), previous: previousUsers.map(Double.init), digits: 0)
             SessionMetricPair(title: "Sessions / user", current: users > 0 ? Double(count) / Double(users) : nil, previous: previousUsers.flatMap { $0 > 0 ? Double(previous ?? 0) / Double($0) : nil }, digits: 1)
         }
-        .padding(.bottom, 16)
     }
 }
 

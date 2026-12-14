@@ -43,6 +43,8 @@ struct ConnectionMenu: View {
                 }
 
                 if let onSettings {
+                    Separator()
+
                     Button {
                         isPresented = false
                         Task { @MainActor in
@@ -62,9 +64,6 @@ struct ConnectionMenu: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.solid)
-                    .overlay(alignment: .top) {
-                        Separator()
-                    }
                 }
             }
             .padding(.vertical, .space8)

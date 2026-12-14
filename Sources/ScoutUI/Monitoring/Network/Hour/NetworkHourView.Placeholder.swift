@@ -21,9 +21,11 @@ extension NetworkHourView {
                 NetworkEndpointHeader.Placeholder()
                     .padding(.horizontal, .gutter)
 
-                Section(title: "Status") {
+                Section(rowEdges: .bottom) {
+                    Header(title: "Status")
+                    Separator()
+                } content: {
                     SkeletonBar(height: 10, delay: 0.16, cornerRadius: .radiusBadge)
-                        .padding(.top, .space12)
                         .padding(.bottom, .space6)
 
                     ForEach([0, 2, 3], id: \.self) { index in
@@ -31,7 +33,10 @@ extension NetworkHourView {
                     }
                 }
 
-                Section(title: "Latency", bottomGap: 0) {
+                Section {
+                    Header(title: "Latency")
+                    Separator()
+                } content: {
                     NetworkLatencyChart(histogram: LatencyHistogram(), isLoading: true)
 
                     NetworkPercentileRow(percentiles: nil, isLoading: true)
@@ -48,20 +53,21 @@ private struct NetworkStatusRowPlaceholder: View {
     let showsDivider: Bool
 
     var body: some View {
-        HStack(spacing: .space8) {
-            SkeletonBar(width: 8, height: 8, delay: 0.24, cornerRadius: .radiusBar)
-                .frame(width: 14, alignment: .leading)
+        VStack(spacing: 0) {
+            HStack(spacing: .space8) {
+                SkeletonBar(width: 8, height: 8, delay: 0.24, cornerRadius: .radiusBar)
+                    .frame(width: 14, alignment: .leading)
 
-            Text(verbatim: label)
-                .font(.weighted(size: 13, weight: .regular, design: .monospaced))
-                .frame(width: 44, alignment: .leading)
-            SkeletonBar(width: 28, height: 9, delay: 0.24)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            SkeletonBar(width: 28, height: 9, delay: 0.24)
-                .frame(width: 56, alignment: .trailing)
-        }
-        .frame(height: .rowTable)
-        .overlay(alignment: .bottom) {
+                Text(verbatim: label)
+                    .font(.weighted(size: 13, weight: .regular, design: .monospaced))
+                    .frame(width: 44, alignment: .leading)
+                SkeletonBar(width: 28, height: 9, delay: 0.24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                SkeletonBar(width: 28, height: 9, delay: 0.24)
+                    .frame(width: 56, alignment: .trailing)
+            }
+            .frame(height: .rowTable)
+
             if showsDivider {
                 Separator.dashed
             }

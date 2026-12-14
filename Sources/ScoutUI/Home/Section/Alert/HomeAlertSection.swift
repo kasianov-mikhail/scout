@@ -36,11 +36,10 @@ struct HomeAlertSection: View {
                 AlertListView(provider: alerts, startsCreating: startsCreating)
             }
         }
-        .padding(.horizontal, .gutter)
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        Section {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: "ALERTS")
                     .font(.scoutCaptionStrong)
@@ -65,11 +64,6 @@ struct HomeAlertSection: View {
             .font(.scoutCaption)
             .foregroundStyle(Color.textMuted)
             .padding(.top, .space8)
-        }
-        .padding(.top, .space18)
-        .padding(.bottom, .space12)
-        .overlay(alignment: .bottom) {
-            Separator()
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -96,7 +90,7 @@ struct HomeAlertSection: View {
 
     NavigationStack(path: $path) {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+            Section {
                 HomeAlertSection(history: .sample, alerts: AlertProvider(.success(AlertStatus.samples)), path: $path)
                 HomeAlertSection.Placeholder()
             }
@@ -111,7 +105,7 @@ struct HomeAlertSection: View {
 
     NavigationStack(path: $path) {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+            Section {
                 HomeAlertSection(history: AlertHistory(buckets: AlertHistory.sample.buckets, rule: "Crash-free sessions", firing: 2, armed: 31, muted: 7, total: 40), alerts: AlertProvider(.success(AlertStatus.samples)), path: $path)
             }
         }
@@ -125,7 +119,7 @@ struct HomeAlertSection: View {
 
     NavigationStack(path: $path) {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+            Section {
                 HomeAlertSection(history: .sample, alerts: AlertProvider(.success(AlertStatus.samples)), path: $path)
             }
         }
@@ -139,7 +133,7 @@ struct HomeAlertSection: View {
 
     NavigationStack(path: $path) {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+            Section {
                 HomeAlertSection(history: AlertHistory(buckets: AlertHistory.sample.buckets, rule: "Crash-free sessions", firing: 3, armed: 2, muted: 1, total: 6), alerts: AlertProvider(.success(AlertStatus.samples)), path: $path)
             }
         }

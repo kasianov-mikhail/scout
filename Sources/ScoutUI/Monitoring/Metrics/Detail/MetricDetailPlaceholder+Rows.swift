@@ -21,38 +21,39 @@ extension MetricDetailPlaceholder {
         let delay = 0.24 + Double(index) * 0.08
         let isCurrent = range.isCurrent(date: date, now: now)
 
-        return HStack(spacing: .space8) {
-            Text(verbatim: range.rowLabel(date: date))
-                .font(.scoutValue)
-                .monospacedDigit()
-                .foregroundStyle(Color.textMuted)
-                .frame(width: 56, alignment: .leading)
+        return VStack(spacing: 0) {
+            HStack(spacing: .space8) {
+                Text(verbatim: range.rowLabel(date: date))
+                    .font(.scoutValue)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.textMuted)
+                    .frame(width: 56, alignment: .leading)
 
-            HStack(spacing: .space6) {
-                SkeletonBar(height: 8, delay: delay, cornerRadius: .radiusBar, fill: .surfaceGrey)
-                    .frame(maxWidth: .infinity)
+                HStack(spacing: .space6) {
+                    SkeletonBar(height: 8, delay: delay, cornerRadius: .radiusBar, fill: .surfaceGrey)
+                        .frame(maxWidth: .infinity)
+
+                    if isCurrent {
+                        Text(verbatim: "so far")
+                            .font(.scoutFootnote)
+                            .foregroundStyle(Color.textMuted)
+                            .frame(width: 34, alignment: .leading)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                SkeletonBar(width: 28, height: 10, delay: delay)
+                    .frame(width: 56, alignment: .trailing)
 
                 if isCurrent {
-                    Text(verbatim: "so far")
-                        .font(.scoutFootnote)
-                        .foregroundStyle(Color.textMuted)
-                        .frame(width: 34, alignment: .leading)
+                    Color.clear.frame(width: 48)
+                } else {
+                    SkeletonBar(width: 28, height: 9, delay: delay)
+                        .frame(width: 48, alignment: .trailing)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: .rowTable)
 
-            SkeletonBar(width: 28, height: 10, delay: delay)
-                .frame(width: 56, alignment: .trailing)
-
-            if isCurrent {
-                Color.clear.frame(width: 48)
-            } else {
-                SkeletonBar(width: 28, height: 9, delay: delay)
-                    .frame(width: 48, alignment: .trailing)
-            }
-        }
-        .frame(height: .rowTable)
-        .overlay(alignment: .bottom) {
             if index < dates.count - 1 {
                 Separator.dashed
             }

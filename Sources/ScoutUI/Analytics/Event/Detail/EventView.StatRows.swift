@@ -13,54 +13,55 @@ extension EventView {
 
         var body: some View {
             VStack(spacing: 0) {
-                HStack(alignment: .firstTextBaseline) {
-                    HStack(alignment: .firstTextBaseline, spacing: .space6) {
-                        Text(verbatim: "Today")
-                            .font(.scoutRowStrong)
+                VStack(spacing: 0) {
+                    HStack(alignment: .firstTextBaseline) {
+                        HStack(alignment: .firstTextBaseline, spacing: .space6) {
+                            Text(verbatim: "Today")
+                                .font(.scoutRowStrong)
 
-                        if stats != nil {
-                            Text(verbatim: "so far")
-                                .font(.scoutMicro)
-                                .foregroundStyle(Color.textMuted)
-                        }
-                    }
-
-                    Spacer()
-
-                    if let stats {
-                        CountText(count: stats.today)
-                    } else {
-                        SkeletonBar(width: 28, height: 11, delay: 0.72)
-                    }
-                }
-                .frame(height: 18)
-
-                Group {
-                    if let stats {
-                        TodayBar(stats: stats)
-                    } else {
-                        SkeletonBar(height: 8, delay: 0.72, cornerRadius: .radiusBar, fill: .surfaceGrey)
-                    }
-                }
-                .frame(height: 8)
-                .padding(.top, .space8)
-
-                HStack {
-                    ForEach(Array(hourLabels.enumerated()), id: \.offset) { index, label in
-                        if index > 0 {
-                            Spacer(minLength: 0)
+                            if stats != nil {
+                                Text(verbatim: "so far")
+                                    .font(.scoutMicro)
+                                    .foregroundStyle(Color.textMuted)
+                            }
                         }
 
-                        Text(verbatim: label)
+                        Spacer()
+
+                        if let stats {
+                            CountText(count: stats.today)
+                        } else {
+                            SkeletonBar(width: 28, height: 11, delay: 0.72)
+                        }
                     }
+                    .frame(height: 18)
+
+                    Group {
+                        if let stats {
+                            TodayBar(stats: stats)
+                        } else {
+                            SkeletonBar(height: 8, delay: 0.72, cornerRadius: .radiusBar, fill: .surfaceGrey)
+                        }
+                    }
+                    .frame(height: 8)
+                    .padding(.top, .space8)
+
+                    HStack {
+                        ForEach(Array(hourLabels.enumerated()), id: \.offset) { index, label in
+                            if index > 0 {
+                                Spacer(minLength: 0)
+                            }
+
+                            Text(verbatim: label)
+                        }
+                    }
+                    .font(.scoutAxis)
+                    .foregroundStyle(Color.textMuted)
+                    .padding(.top, .space6)
                 }
-                .font(.scoutAxis)
-                .foregroundStyle(Color.textMuted)
-                .padding(.top, .space6)
-            }
-            .padding(.top, .space10)
-            .frame(height: 72, alignment: .top)
-            .overlay(alignment: .bottom) {
+                .padding(.top, .space12)
+                .frame(height: 72, alignment: .top)
+
                 Separator()
             }
         }
@@ -161,20 +162,21 @@ extension EventView {
         @ViewBuilder let value: () -> Value
 
         var body: some View {
-            HStack(spacing: .space8) {
-                Text(verbatim: title)
-                    .font(.scoutRow)
-                    .lineLimit(1)
-                    .frame(width: 76, alignment: .leading)
+            VStack(spacing: 0) {
+                HStack(spacing: .space8) {
+                    Text(verbatim: title)
+                        .font(.scoutRow)
+                        .lineLimit(1)
+                        .frame(width: 76, alignment: .leading)
 
-                bar()
-                    .frame(maxWidth: .infinity)
+                    bar()
+                        .frame(maxWidth: .infinity)
 
-                value()
-                    .frame(width: 44, alignment: .trailing)
-            }
-            .frame(height: .rowTable)
-            .overlay(alignment: .bottom) {
+                    value()
+                        .frame(width: 44, alignment: .trailing)
+                }
+                .frame(height: .rowTable)
+
                 Separator.dashed
             }
         }

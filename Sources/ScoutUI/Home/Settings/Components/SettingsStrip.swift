@@ -57,29 +57,30 @@ struct SettingsSegmentCell: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: .space2) {
-            Text(verbatim: title)
-                .font(isSelected ? .scoutRowStrong : .scoutRow)
-                .foregroundStyle(foreground)
-                .lineLimit(1)
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: .space2) {
+                Text(verbatim: title)
+                    .font(isSelected ? .scoutRowStrong : .scoutRow)
+                    .foregroundStyle(foreground)
+                    .lineLimit(1)
 
-            if hasDetail {
-                if let detail, state != .loading {
-                    Text(verbatim: detail)
-                        .font(.scoutMicro)
-                        .foregroundStyle(detailForeground)
-                        .lineLimit(1)
-                } else {
-                    SkeletonBar(width: 46, height: 7, delay: 0)
-                        .frame(height: 13)
+                if hasDetail {
+                    if let detail, state != .loading {
+                        Text(verbatim: detail)
+                            .font(.scoutMicro)
+                            .foregroundStyle(detailForeground)
+                            .lineLimit(1)
+                    } else {
+                        SkeletonBar(width: 46, height: 7, delay: 0)
+                            .frame(height: 13)
+                    }
                 }
             }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: hasDetail ? .rowSubtitle : .rowTable)
-        .padding(.horizontal, .space8)
-        .background(isSelected ? Color.surfaceSelected : Color.clear)
-        .overlay(alignment: .trailing) {
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: hasDetail ? .rowSubtitle : .rowTable)
+            .padding(.horizontal, .space8)
+            .background(isSelected ? Color.surfaceSelected : Color.clear)
+
             if showsDivider {
                 Separator(axis: .vertical)
             }

@@ -10,7 +10,10 @@ import SwiftUI
 extension HomeRetentionSection {
     struct Placeholder: View {
         var body: some View {
-            Section(title: "Retention", note: "kept on day 7", bottomGap: .space10) {
+            Section(rowEdges: .top) {
+                Header(title: "Retention", note: "kept on day 7")
+                Separator()
+            } content: {
                 ForEach(0..<4) { index in
                     row(index: index)
                 }
@@ -18,26 +21,26 @@ extension HomeRetentionSection {
                 SkeletonBar(width: 194, height: 8, delay: 1.52)
                     .matchingLineHeight(.scoutCaption)
                     .padding(.top, .space4)
-                    .padding(.bottom, .space6)
             }
         }
 
         private func row(index: Int) -> some View {
             let delay = 1.2 + Double(index) * 0.08
 
-            return HStack(spacing: .space10) {
-                SkeletonBar(width: 46, height: 9, delay: delay)
-                    .frame(width: 56, alignment: .leading)
+            return VStack(spacing: 0) {
+                HStack(spacing: .space10) {
+                    SkeletonBar(width: 46, height: 9, delay: delay)
+                        .frame(width: 56, alignment: .leading)
 
-                SkeletonBar(height: 18, delay: delay)
-                    .frame(maxWidth: .infinity)
-                    .padding(.trailing, .space4)
+                    SkeletonBar(height: 18, delay: delay)
+                        .frame(maxWidth: .infinity)
+                        .padding(.trailing, .space4)
 
-                SkeletonBar(width: 46, height: 8, delay: delay)
-                    .frame(width: 84, alignment: .trailing)
-            }
-            .frame(height: .rowTable)
-            .overlay(alignment: .bottom) {
+                    SkeletonBar(width: 46, height: 8, delay: delay)
+                        .frame(width: 84, alignment: .trailing)
+                }
+                .frame(height: .rowTable)
+
                 if index < 3 {
                     Separator.dashed
                 }

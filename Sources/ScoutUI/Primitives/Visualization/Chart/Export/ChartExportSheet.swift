@@ -33,7 +33,8 @@ struct ChartExportSheet<ChartContent: View>: View {
                     chart: chart
                 )
 
-                SectionHeader(title: "Format")
+                Header(title: "Format")
+                Separator()
 
                 HStack {
                     Text(verbatim: "File Type")
@@ -50,9 +51,7 @@ struct ChartExportSheet<ChartContent: View>: View {
                 }
                 .frame(height: 22)
                 .frame(height: .rowRegular)
-                .overlay(alignment: .bottom) {
-                    Separator()
-                }
+                Separator()
 
                 HStack {
                     Text(verbatim: "Appearance")
@@ -68,19 +67,16 @@ struct ChartExportSheet<ChartContent: View>: View {
                 }
                 .frame(height: 22)
                 .frame(height: .rowRegular)
-                .overlay(alignment: .bottom) {
-                    Separator()
-                }
+                Separator()
 
-                SectionHeader(title: "Content")
+                Header(title: "Content")
+                Separator()
 
                 Toggle(isOn: $options.includesTitle) {
                     Text(verbatim: "Chart Title")
                 }
                 .frame(height: .rowRegular)
-                .overlay(alignment: .bottom) {
-                    Separator()
-                }
+                Separator()
 
                 Toggle(isOn: $options.includesRange) {
                     Text(verbatim: "Period Label")

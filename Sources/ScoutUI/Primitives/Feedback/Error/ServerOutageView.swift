@@ -80,28 +80,27 @@ struct ServerOutageView: View {
 
     private var details: some View {
         VStack(spacing: 0) {
+            Separator()
             detailRow(title: "Last answer", value: lastAnswer)
             detailRow(title: "Checks failed", value: String(checksFailed))
             detailRow(title: "Next check", value: nextCheck)
         }
-        .overlay(alignment: .top) {
-            Separator()
-        }
     }
 
     private func detailRow(title: String, value: String) -> some View {
-        HStack {
-            Text(verbatim: title)
-                .foregroundStyle(Color.textMuted)
+        VStack(spacing: 0) {
+            HStack {
+                Text(verbatim: title)
+                    .foregroundStyle(Color.textMuted)
 
-            Spacer(minLength: 8)
+                Spacer(minLength: 8)
 
-            Text(verbatim: value)
-                .monospacedDigit()
-        }
-        .font(.scoutBody)
-        .frame(height: .rowRegular)
-        .overlay(alignment: .bottom) {
+                Text(verbatim: value)
+                    .monospacedDigit()
+            }
+            .font(.scoutBody)
+            .frame(height: .rowRegular)
+
             Separator()
         }
     }

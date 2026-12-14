@@ -51,15 +51,15 @@ extension AlertListView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if provider.notificationsDenied, statuses.contains(where: \.rule.notifies) {
                     NotificationsDeniedRow()
-                        .overlay(alignment: .bottom) {
-                            Separator()
-                        }
+                        .padding(.horizontal, .gutter)
+
+                    Separator()
                         .padding(.horizontal, .gutter)
                 }
 
-                AlertListLegend()
-                    .padding(.top, .space10)
-                    .padding(.horizontal, .gutter)
+                Section {
+                    AlertListLegend()
+                }
 
                 section(statuses.firing, title: "Firing")
                 section(statuses.armed, title: "Armed")
@@ -69,10 +69,9 @@ extension AlertListView {
 
         @ViewBuilder private func section(_ statuses: [AlertStatus], title: String) -> some View {
             if !statuses.isEmpty {
-                Section(title: title) {
-                    Text(verbatim: "\(statuses.count)")
-                        .font(.scoutCaption)
-                        .foregroundStyle(Color.textMuted)
+                Section(rowEdges: .vertical) {
+                    Header(title: title, note: "\(statuses.count)")
+                    Separator()
                 } content: {
                     ForEach(Array(statuses.enumerated()), id: \.element.rule) { index, status in
                         AlertRuleRow(

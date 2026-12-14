@@ -15,7 +15,6 @@ extension DeviceDetailView {
             stat("hangs", value: detail.hangs, color: .hangText, divider: true, leading: 10, trailing: 10)
             stat("resources", value: detail.resources, color: .resourceText, divider: false, leading: 10, trailing: 0)
         }
-        .padding(.bottom, .space6)
     }
 
     func stat(_ title: String, value: Int, color: Color, divider: Bool, leading: CGFloat, trailing: CGFloat) -> some View {
@@ -37,18 +36,19 @@ struct StatColumn<Value: View>: View {
     @ViewBuilder let value: () -> Value
 
     var body: some View {
-        VStack(alignment: .leading, spacing: .space2) {
-            value()
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: .space2) {
+                value()
 
-            Text(verbatim: title)
-                .font(.scoutCaption)
-                .foregroundStyle(Color.textMuted)
-        }
-        .padding(.vertical, .space12)
-        .padding(.leading, leading)
-        .padding(.trailing, trailing)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .trailing) {
+                Text(verbatim: title)
+                    .font(.scoutCaption)
+                    .foregroundStyle(Color.textMuted)
+            }
+            .padding(.vertical, .space12)
+            .padding(.leading, leading)
+            .padding(.trailing, trailing)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
             if divider {
                 Separator(axis: .vertical)
             }
@@ -62,30 +62,31 @@ struct SessionLine: View {
     let showsDivider: Bool
 
     var body: some View {
-        HStack(spacing: .space8) {
-            Circle()
-                .fill(session.crashed ? Color.textDanger : Color.clear)
-                .frame(width: 8, height: 8)
+        VStack(spacing: 0) {
+            HStack(spacing: .space8) {
+                Circle()
+                    .fill(session.crashed ? Color.textDanger : Color.clear)
+                    .frame(width: 8, height: 8)
 
-            Text(verbatim: session.time)
-                .font(.scoutValue)
-                .monospacedDigit()
-                .lineLimit(1)
-                .frame(width: 76, alignment: .leading)
+                Text(verbatim: session.time)
+                    .font(.scoutValue)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .frame(width: 76, alignment: .leading)
 
-            BarValue(text: session.durationText ?? "—", fraction: share, color: .deviceTrack, barHeight: 25.5)
-                .frame(height: 18)
+                BarValue(text: session.durationText ?? "—", fraction: share, color: .deviceTrack, barHeight: 25.5)
+                    .frame(height: 18)
 
-            Text(verbatim: session.appVersion ?? "—")
-                .font(.scoutCode)
-                .monospacedDigit()
-                .foregroundStyle(Color.textMuted)
-                .lineLimit(1)
-                .frame(width: 44, alignment: .trailing)
-        }
-        .lineLimit(1)
-        .frame(height: .rowRegular)
-        .overlay(alignment: .bottom) {
+                Text(verbatim: session.appVersion ?? "—")
+                    .font(.scoutCode)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.textMuted)
+                    .lineLimit(1)
+                    .frame(width: 44, alignment: .trailing)
+            }
+            .lineLimit(1)
+            .frame(height: .rowRegular)
+
             if showsDivider {
                 Separator.dashed
             }

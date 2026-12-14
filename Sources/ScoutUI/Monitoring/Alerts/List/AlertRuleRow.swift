@@ -67,15 +67,9 @@ struct AlertRuleRow: View {
                 .padding(.top, .space4)
         }
         .padding(.top, .space12)
-        .padding(.bottom, .space12)
+        .bottomSpacing(.space12, separator: !isLast ? Separator() : nil)
         .padding(.horizontal, .gutter)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) {
-            if !isLast {
-                Separator()
-                    .padding(.horizontal, .gutter)
-            }
-        }
         .accessibilityElement(children: .combine)
     }
 

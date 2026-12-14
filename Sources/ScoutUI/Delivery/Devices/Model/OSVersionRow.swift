@@ -14,34 +14,35 @@ struct OSVersionRow: View {
     let showsDivider: Bool
 
     var body: some View {
-        HStack(spacing: .space8) {
-            RoundedRectangle(cornerRadius: .radiusBar)
-                .fill(color)
-                .frame(width: 8, height: 8)
-                .frame(width: 14, alignment: .leading)
+        VStack(spacing: 0) {
+            HStack(spacing: .space8) {
+                RoundedRectangle(cornerRadius: .radiusBar)
+                    .fill(color)
+                    .frame(width: 8, height: 8)
+                    .frame(width: 14, alignment: .leading)
 
-            (Text(verbatim: osVersion.version).font(.scoutValueStrong)
-                + Text(verbatim: " · \(osVersion.devices) \(osVersion.devices == 1 ? "device" : "devices")")
-                .font(.scoutCaption)
-                .foregroundColor(Color.textMuted))
-                .font(.scoutValue)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                (Text(verbatim: osVersion.version).font(.scoutValueStrong)
+                    + Text(verbatim: " · \(osVersion.devices) \(osVersion.devices == 1 ? "device" : "devices")")
+                    .font(.scoutCaption)
+                    .foregroundColor(Color.textMuted))
+                    .font(.scoutValue)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text(verbatim: osVersion.sessions.compact)
-                .font(.scoutValue)
-                .monospacedDigit()
-                .frame(width: 72, alignment: .trailing)
+                Text(verbatim: osVersion.sessions.compact)
+                    .font(.scoutValue)
+                    .monospacedDigit()
+                    .frame(width: 72, alignment: .trailing)
 
-            Text(verbatim: osVersion.percentageText)
-                .font(.scoutValue)
-                .monospacedDigit()
-                .foregroundStyle(Color.textMuted)
-                .frame(width: 56, alignment: .trailing)
-        }
-        .lineLimit(1)
-        .frame(height: .rowTable)
-        .overlay(alignment: .bottom) {
+                Text(verbatim: osVersion.percentageText)
+                    .font(.scoutValue)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.textMuted)
+                    .frame(width: 56, alignment: .trailing)
+            }
+            .lineLimit(1)
+            .frame(height: .rowTable)
+
             if showsDivider {
                 Separator.dashed
             }

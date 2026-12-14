@@ -13,22 +13,22 @@ struct SkeletonRowView: View {
     let showsSeparator: Bool
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            rails
+        VStack(spacing: 0) {
+            ZStack(alignment: .topLeading) {
+                marker
 
-            marker
+                bars
+            }
+            .frame(height: height)
 
-            bars
-        }
-        .frame(height: height)
-        .overlay(alignment: .bottom) {
             if showsSeparator {
-                Rectangle()
-                    .fill(Color.timelineTrack)
-                    .frame(height: 1)
+                Separator(color: .timelineTrack)
                     .padding(.leading, 72)
                     .padding(.trailing, .gutter)
             }
+        }
+        .background(alignment: .topLeading) {
+            rails
         }
         .accessibilityHidden(true)
     }

@@ -82,10 +82,8 @@ private struct ReleaseSummary: View {
             AdoptionLegend(squareSize: 8, squareColor: nil)
                 .padding(.top, .space8)
         }
-        .padding(.vertical, .space12)
-        .overlay(alignment: .bottom) {
-            Separator()
-        }
+        .padding(.top, .space12)
+        .bottomSpacing(.space12, separator: Separator())
     }
 }
 

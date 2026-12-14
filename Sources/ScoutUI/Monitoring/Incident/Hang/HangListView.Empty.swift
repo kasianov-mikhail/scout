@@ -14,7 +14,7 @@ extension HangListView {
         var body: some View {
             VStack(spacing: 0) {
                 SectionGap()
-                    .padding(.top, 35)
+                    .padding(.top, .space12)
 
                 IncidentGrid(count: 2) { index in
                     EmptyTile(isLeading: index == 0)

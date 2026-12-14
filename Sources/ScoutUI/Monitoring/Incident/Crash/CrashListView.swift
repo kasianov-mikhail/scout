@@ -14,7 +14,7 @@ struct CrashListView: View {
     var body: some View {
         IncidentList(provider: provider) { _ in
             SectionGap()
-                .padding(.top, .space8)
+                .padding(.top, .space12)
 
             Placeholder(
                 text: "No crashes",

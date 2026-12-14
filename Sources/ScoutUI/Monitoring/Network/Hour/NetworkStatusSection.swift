@@ -15,28 +15,29 @@ struct NetworkStatusRow: View {
     let showsDivider: Bool
 
     var body: some View {
-        HStack(spacing: .space8) {
-            RoundedRectangle(cornerRadius: .radiusBar)
-                .fill(item.color)
-                .frame(width: 8, height: 8)
-                .frame(width: 14, alignment: .leading)
+        VStack(spacing: 0) {
+            HStack(spacing: .space8) {
+                RoundedRectangle(cornerRadius: .radiusBar)
+                    .fill(item.color)
+                    .frame(width: 8, height: 8)
+                    .frame(width: 14, alignment: .leading)
 
-            Text(verbatim: item.label)
-                .font(.weighted(size: 13, weight: item.isFailure ? .semibold : .regular, design: .monospaced))
-                .foregroundStyle(item.labelColor)
-                .frame(width: 44, alignment: .leading)
+                Text(verbatim: item.label)
+                    .font(.weighted(size: 13, weight: item.isFailure ? .semibold : .regular, design: .monospaced))
+                    .foregroundStyle(item.labelColor)
+                    .frame(width: 44, alignment: .leading)
 
-            Text(verbatim: item.count.compact)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: item.count.compact)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text(verbatim: item.percent(total: total))
-                .foregroundStyle(Color.textMuted)
-                .frame(width: 56, alignment: .trailing)
-        }
-        .font(.scoutValue)
-        .lineLimit(1)
-        .frame(height: .rowTable)
-        .overlay(alignment: .bottom) {
+                Text(verbatim: item.percent(total: total))
+                    .foregroundStyle(Color.textMuted)
+                    .frame(width: 56, alignment: .trailing)
+            }
+            .font(.scoutValue)
+            .lineLimit(1)
+            .frame(height: .rowTable)
+
             if showsDivider {
                 Separator.dashed
             }

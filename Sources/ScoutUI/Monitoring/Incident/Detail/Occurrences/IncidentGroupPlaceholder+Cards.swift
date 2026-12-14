@@ -15,9 +15,6 @@ extension IncidentGroupPlaceholder {
                 card(title: item.element)
             }
         }
-        .padding(.top, .space20)
-        .padding(.bottom, .space18)
-        .padding(.horizontal, .gutter)
     }
 
     private func card(title: String) -> some View {

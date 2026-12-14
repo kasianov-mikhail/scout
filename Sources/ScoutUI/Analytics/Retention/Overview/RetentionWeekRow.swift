@@ -13,19 +13,20 @@ struct RetentionWeekRow: View {
     let showsDivider: Bool
 
     var body: some View {
-        HStack(spacing: .space8) {
-            Text(verbatim: week.label)
-                .font(.scoutCaption)
-                .frame(width: 52, alignment: .leading)
+        VStack(spacing: 0) {
+            HStack(spacing: .space8) {
+                Text(verbatim: week.label)
+                    .font(.scoutCaption)
+                    .frame(width: 52, alignment: .leading)
 
-            RetentionBar(week: week, maxInstalls: maxInstalls)
+                RetentionBar(week: week, maxInstalls: maxInstalls)
 
-            RetentionValueLabel(kept: week.keptLabel, rate: week.rateLabel, pending: week.pendingLabel)
-                .frame(width: 76, alignment: .trailing)
-        }
-        .lineLimit(1)
-        .frame(height: .rowTable)
-        .overlay(alignment: .bottom) {
+                RetentionValueLabel(kept: week.keptLabel, rate: week.rateLabel, pending: week.pendingLabel)
+                    .frame(width: 76, alignment: .trailing)
+            }
+            .lineLimit(1)
+            .frame(height: .rowTable)
+
             if showsDivider {
                 Separator.dashed
             }

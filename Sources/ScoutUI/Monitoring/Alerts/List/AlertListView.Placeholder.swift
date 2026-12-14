@@ -18,18 +18,26 @@ extension AlertListView {
                         .padding(.horizontal, .gutter)
                 }
 
-                AlertListLegend()
-                    .padding(.top, .space10)
-                    .padding(.horizontal, .gutter)
+                Section {
+                    AlertListLegend()
+                }
 
-                Section(title: "Firing", bottomGap: .space6) {
-                    SkeletonBar(width: 28, height: 10, delay: 0)
+                Section(rowEdges: .vertical) {
+                    Header(title: "Firing") {
+                        SkeletonBar(width: 28, height: 10, delay: 0)
+                    }
+
+                    Separator()
                 } content: {
                     row(titleWidth: 95, delay: 0, isLast: true)
                 }
 
-                Section(title: "Armed", bottomGap: .space6) {
-                    SkeletonBar(width: 28, height: 10, delay: 0.08)
+                Section(rowEdges: .vertical) {
+                    Header(title: "Armed") {
+                        SkeletonBar(width: 28, height: 10, delay: 0.08)
+                    }
+
+                    Separator()
                 } content: {
                     row(titleWidth: 69, delay: 0.08, isLast: false)
                     row(titleWidth: 120, delay: 0.16, isLast: false)
@@ -37,8 +45,12 @@ extension AlertListView {
                     row(titleWidth: 95, delay: 0.32, isLast: true)
                 }
 
-                Section(title: "Muted", bottomGap: .space6) {
-                    SkeletonBar(width: 28, height: 10, delay: 0.40)
+                Section(rowEdges: .vertical) {
+                    Header(title: "Muted") {
+                        SkeletonBar(width: 28, height: 10, delay: 0.40)
+                    }
+
+                    Separator()
                 } content: {
                     row(titleWidth: 69, delay: 0.40, isLast: true)
                 }
@@ -48,21 +60,22 @@ extension AlertListView {
         }
 
         private var banner: some View {
-            HStack(spacing: .space12) {
-                SkeletonBar(width: 20, height: 20, delay: 0, cornerRadius: .radiusBadge)
+            VStack(spacing: 0) {
+                HStack(spacing: .space12) {
+                    SkeletonBar(width: 20, height: 20, delay: 0, cornerRadius: .radiusBadge)
 
-                VStack(alignment: .leading, spacing: .space2) {
-                    SkeletonBar(width: 120, height: 11, delay: 0)
-                    SkeletonBar(width: 74, height: 9, delay: 0)
+                    VStack(alignment: .leading, spacing: .space2) {
+                        SkeletonBar(width: 120, height: 11, delay: 0)
+                        SkeletonBar(width: 74, height: 9, delay: 0)
+                    }
+
+                    Spacer(minLength: 0)
+
+                    SkeletonBar(width: 46, height: 11, delay: 0)
                 }
+                .frame(height: 60)
 
-                Spacer(minLength: 0)
-
-                SkeletonBar(width: 46, height: 11, delay: 0)
-            }
-            .frame(height: 60)
-            .overlay(alignment: .bottom) {
-                separator
+                Separator()
             }
         }
 
@@ -84,16 +97,7 @@ extension AlertListView {
                     .padding(.top, .space4)
             }
             .padding(.top, .space12)
-            .padding(.bottom, .space12)
-            .overlay(alignment: .bottom) {
-                if !isLast {
-                    separator
-                }
-            }
-        }
-
-        private var separator: some View {
-            Separator()
+            .bottomSpacing(.space12, separator: !isLast ? Separator() : nil)
         }
     }
 }

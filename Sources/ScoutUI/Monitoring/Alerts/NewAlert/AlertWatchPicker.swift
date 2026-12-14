@@ -24,10 +24,9 @@ struct AlertWatchPicker: View {
                         AlertWatchPickerRow(watch: option, isSelected: option == watch)
                     }
                     .buttonStyle(.solid)
-                    .overlay(alignment: .bottom) {
-                        if index < AlertDraft.Watch.allCases.count - 1 {
-                            Separator()
-                        }
+
+                    if index < AlertDraft.Watch.allCases.count - 1 {
+                        Separator()
                     }
                 }
             }

@@ -10,7 +10,7 @@ import SwiftUI
 extension HomeAlertSection {
     struct Placeholder: View {
         var body: some View {
-            VStack(alignment: .leading, spacing: 0) {
+            Section {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: "ALERTS")
                         .font(.scoutCaptionStrong)
@@ -38,12 +38,6 @@ extension HomeAlertSection {
                 }
                 .padding(.top, .space8)
             }
-            .padding(.top, .space18)
-            .padding(.bottom, .space12)
-            .overlay(alignment: .bottom) {
-                Separator()
-            }
-            .padding(.horizontal, .gutter)
         }
     }
 }

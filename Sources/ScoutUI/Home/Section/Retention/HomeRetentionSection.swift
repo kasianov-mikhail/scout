@@ -50,7 +50,10 @@ struct HomeRetentionSection: View {
     private func content(weeks: [RetentionWeek]) -> some View {
         let maxInstalls = weeks.maxInstalls
 
-        return Section(title: "Retention", note: "kept on day 7", bottomGap: .space10) {
+        return Section(rowEdges: .top) {
+            Header(title: "Retention", note: "kept on day 7")
+            Separator()
+        } content: {
             ForEach(Array(weeks.enumerated()), id: \.element.id) { index, week in
                 Button(action: showRetention) {
                     RetentionRowContent(
@@ -64,7 +67,6 @@ struct HomeRetentionSection: View {
 
             footer
                 .padding(.top, .space4)
-                .padding(.bottom, .space6)
         }
     }
 
@@ -81,24 +83,25 @@ private struct RetentionRowContent: View {
     let showsDivider: Bool
 
     var body: some View {
-        HStack(spacing: .space10) {
-            Text(verbatim: DateFormatter.monthDay.string(from: week.start))
-                .font(.scoutRow)
-                .frame(width: 56, alignment: .leading)
+        VStack(spacing: 0) {
+            HStack(spacing: .space10) {
+                Text(verbatim: DateFormatter.monthDay.string(from: week.start))
+                    .font(.scoutRow)
+                    .frame(width: 56, alignment: .leading)
 
-            RetentionBar(week: week, maxInstalls: maxInstalls)
-                .frame(maxWidth: .infinity)
+                RetentionBar(week: week, maxInstalls: maxInstalls)
+                    .frame(maxWidth: .infinity)
 
-            value
-                .frame(width: 84, alignment: .trailing)
-        }
-        .frame(height: .rowTable)
-        .contentShape(Rectangle())
-        .overlay(alignment: .bottom) {
+                value
+                    .frame(width: 84, alignment: .trailing)
+            }
+            .frame(height: .rowTable)
+
             if showsDivider {
                 Separator.dashed
             }
         }
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder

@@ -21,7 +21,10 @@ extension RetentionView {
                     .padding(.horizontal, .gutter)
                     .zIndex(1)
 
-                Section(title: "Kept per install week", note: "day \(day.rawValue)") {
+                Section(rowEdges: .vertical) {
+                    Header(title: "Kept per install week", note: "day \(day.rawValue)")
+                    Separator()
+                } content: {
                     ForEach(0..<8, id: \.self) { index in
                         retentionLoadingRow(index: index)
                     }
@@ -37,17 +40,18 @@ extension RetentionView {
 private func retentionLoadingRow(index: Int) -> some View {
     let delay = 0.24 + Double(index) * 0.08
 
-    return HStack(spacing: .space8) {
-        SkeletonBar(width: 46, height: 9, delay: delay)
-            .frame(width: 52, alignment: .leading)
+    return VStack(spacing: 0) {
+        HStack(spacing: .space8) {
+            SkeletonBar(width: 46, height: 9, delay: delay)
+                .frame(width: 52, alignment: .leading)
 
-        SkeletonBar(height: 18, delay: delay, fill: .surfaceGrey)
+            SkeletonBar(height: 18, delay: delay, fill: .surfaceGrey)
 
-        SkeletonBar(width: 74, height: 9, delay: delay)
-            .frame(width: 76, alignment: .trailing)
-    }
-    .frame(height: .rowTable)
-    .overlay(alignment: .bottom) {
+            SkeletonBar(width: 74, height: 9, delay: delay)
+                .frame(width: 76, alignment: .trailing)
+        }
+        .frame(height: .rowTable)
+
         if index < 7 {
             Separator.dashed
         }
