@@ -78,7 +78,7 @@ struct AlertRuleRow: View {
         case .eventCount:
             .scoutRowMono
         case .crashFreeSessions:
-            .system(size: 16, weight: .semibold)
+            .scoutSubheadline
         }
     }
 }

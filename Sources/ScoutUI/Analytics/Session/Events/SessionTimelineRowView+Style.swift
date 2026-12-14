@@ -23,7 +23,7 @@ extension SessionTimelineRowView {
         case .event:
             .scoutEventName
         case .screen, .crash, .hang, .resource:
-            .system(size: 16, weight: .semibold)
+            .scoutSubheadline
         case .start, .end:
             .scoutCaptionStrong
         case .gap:

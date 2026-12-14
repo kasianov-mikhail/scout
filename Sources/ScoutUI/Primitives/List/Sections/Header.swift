@@ -59,7 +59,7 @@ struct Header<Trailing: View>: View {
 
             Header(title: "SESSIONS") {
                 Text(verbatim: "TIMELINE")
-                    .font(.scoutSectionAction)
+                    .font(.scoutSubheadline)
                     .foregroundStyle(Color.textLink)
             }
 
