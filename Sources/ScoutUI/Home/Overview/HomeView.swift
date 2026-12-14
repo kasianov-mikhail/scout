@@ -5,6 +5,7 @@
 // license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
 
+import DemoConnector
 import Scout
 import SwiftUI
 
@@ -30,7 +31,7 @@ struct HomeView: View {
             )
             return backend
         }
-        _backend = State(initialValue: backend)
+        _backend = State(initialValue: backend ?? backends.first { isDemoDatabase($0.database) })
     }
 
     var body: some View {
@@ -45,6 +46,13 @@ struct HomeView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .navigationTitle(en: "Home")
             .inlineNavigationTitle(divider: nil)
+            .toolbar {
+                if let backend, isDemoDatabase(backend.database) {
+                    ToolbarItem(placement: .principal) {
+                        demoTitle
+                    }
+                }
+            }
             .dismissable()
             .id(backend?.id)
         }
@@ -60,6 +68,27 @@ struct HomeView: View {
         .environment(\.database, backend?.database ?? DefaultDatabase())
         .environmentObject(tint)
     }
+
+    private var demoTitle: some View {
+        HStack(spacing: .space6) {
+            Text(verbatim: "Home")
+                .font(.headline)
+
+            Text(verbatim: "DEMO")
+                .font(.system(size: 10, weight: .semibold))
+                .tracking(0.7)
+                .foregroundStyle(Color.textCaution)
+                .padding(.horizontal, .space4)
+                .frame(height: 16)
+                .background(Color.tintCaution, in: RoundedRectangle(cornerRadius: .radiusBar))
+                .overlay {
+                    RoundedRectangle(cornerRadius: .radiusBar)
+                        .strokeBorder(Color.lineTintCaution, lineWidth: .hairline)
+                }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
 }
 
 extension View {
@@ -71,7 +100,7 @@ extension View {
     ///
     /// - Parameters:
     ///   - isPresented: A binding that controls whether the dashboard is shown.
-    ///   - backends: The dashboard uses the first CloudKit backend in this array.
+    ///   - backends: The dashboard uses the first CloudKit backend, or the first demo backend if no CloudKit backend is provided.
     /// - Returns: A view that presents the dashboard over this view while `isPresented` is `true`.
     ///
     public func scoutHome(isPresented: Binding<Bool>, backends: [Backend]) -> some View {
