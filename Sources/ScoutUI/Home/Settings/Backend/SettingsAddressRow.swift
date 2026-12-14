@@ -18,7 +18,9 @@ struct SettingsAddressRow: View {
             Text(verbatim: value)
                 .font(.scoutRowMono)
                 .padding(.horizontal, .space8)
-                .padding(.vertical, .space10)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(height: .rowAddress)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             SettingsCardAction(title: "Copy", action: action)

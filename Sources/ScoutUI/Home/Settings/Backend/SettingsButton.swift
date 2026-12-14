@@ -20,7 +20,7 @@ struct SettingsButton: View {
                 .font(.scoutRowStrong)
                 .foregroundStyle(isEnabled ? Color.fillAccent : Color.textMuted)
                 .frame(maxWidth: .infinity)
-                .frame(height: 46)
+                .frame(height: .rowAction)
                 .settingsCardStyle()
                 .contentShape(Rectangle())
         }

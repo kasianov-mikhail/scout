@@ -14,7 +14,7 @@ struct FilterSegment: View {
     let fill: Color
     let showsDivider: Bool
     let alignment: Alignment
-    var height: CGFloat = 35
+    let height: CGFloat
     let action: () -> Void
 
     var body: some View {

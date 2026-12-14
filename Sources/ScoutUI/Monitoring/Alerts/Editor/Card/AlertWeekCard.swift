@@ -25,7 +25,9 @@ struct AlertWeekCard: View {
                 countsRow(counts)
                 Separator()
                 grid(breaches)
+                    .padding(.top, .hairline)
             }
+            .padding(.vertical, .hairline)
         }
         .animation(.easeOut(duration: 0.2), value: week)
         .loadingInk(isLoading: isLoading)
@@ -86,9 +88,10 @@ struct AlertWeekCard: View {
                             .matchingLineHeight(.scoutRowStrong)
                     }
                 }
-                .padding(.vertical, .space8)
+                .frame(height: .rowColumns)
                 .padding(.horizontal, .space8)
                 .frame(maxWidth: .infinity, alignment: .leading)
+
                 if index < AlertDraft.Sensitivity.allCases.count - 1 {
                     Separator(axis: .vertical)
                 }

@@ -36,7 +36,12 @@ struct SessionSkeletonRow {
     let extraWidth: CGFloat?
 
     var height: CGFloat {
-        .rowStep
+        switch kind {
+        case .screen, .event:
+            .rowRegular
+        case .start, .gap, .end:
+            .rowStep
+        }
     }
 
     var titleHeight: CGFloat {
@@ -109,6 +114,7 @@ struct SessionSkeletonRowView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(height: row.height)
+        .padding(.top, row.kind == .start ? .space8 : 0)
         .accessibilityHidden(true)
     }
 

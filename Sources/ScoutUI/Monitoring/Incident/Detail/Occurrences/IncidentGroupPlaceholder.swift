@@ -25,13 +25,17 @@ struct IncidentGroupPlaceholder: View {
                 cards
             }
 
-            Section(rowEdges: .vertical) {
+            Section {
                 Header(title: "Affected")
                 Separator()
             } content: {
                 ForEach(Array(IncidentAffected.titles.enumerated()), id: \.offset) { item in
                     incidentGroupAffectedRow(title: item.element, delay: 0.16 + Double(item.offset) * 0.08)
-                        .bottomSpacing(.space12, separator: item.offset < IncidentAffected.titles.count - 1 ? Separator() : nil)
+
+                    if item.offset < IncidentAffected.titles.count - 1 {
+                        Separator()
+                            .frame(height: .affectedRowSpacing)
+                    }
                 }
             }
 
@@ -98,7 +102,7 @@ private func incidentGroupAffectedRow(title: String, delay: Double) -> some View
             SkeletonBar(width: 46, height: 9, delay: delay)
         }
     }
-    .padding(.top, .space12)
+    .frame(height: .rowAffected)
 }
 
 @MainActor
