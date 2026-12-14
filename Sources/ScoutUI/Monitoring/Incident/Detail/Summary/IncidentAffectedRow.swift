@@ -34,7 +34,7 @@ struct IncidentAffectedRow: View {
                 legend(visible: affected.segments.count - 4)
             }
         }
-        .frame(height: .rowAffected)
+        .frame(height: .rowDetailed)
     }
 
     private func legend(visible count: Int) -> some View {

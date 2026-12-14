@@ -32,9 +32,13 @@ struct AlertTemplateListView: View {
                         let watch = AlertDraft.Watch.allCases[index]
 
                         NavigationLink(value: watch) {
-                            AlertTemplateRow(watch: watch, separator: index < AlertDraft.Watch.allCases.count - 1 ? Separator() : nil)
+                            AlertTemplateRow(watch: watch)
                         }
                         .buttonStyle(.solid)
+
+                        if index < AlertDraft.Watch.allCases.count - 1 {
+                            Separator()
+                        }
                     }
                 }
                 .padding(.horizontal, .gutter)
@@ -66,9 +70,8 @@ struct AlertTemplateListView: View {
     }
 }
 
-private struct AlertTemplateRow: View {
+struct AlertTemplateRow: View {
     let watch: AlertDraft.Watch
-    let separator: Separator?
 
     var body: some View {
         HStack(alignment: .top, spacing: .space12) {
@@ -92,9 +95,7 @@ private struct AlertTemplateRow: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.top, .space12)
-        .frame(height: .rowAlertTemplate - .space12, alignment: .top)
-        .bottomSpacing(.space12, separator: separator)
+        .frame(height: .rowDetailed)
         .contentShape(Rectangle())
     }
 
