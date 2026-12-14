@@ -20,7 +20,7 @@ extension DeviceDetailView {
                         Timeline(deviceID: deviceID)
                     } label: {
                         Text(verbatim: "TIMELINE")
-                            .font(.scoutSectionAction)
+                            .font(.scoutSubheadline)
                             .foregroundStyle(Color.textLink)
                     }
                     .buttonStyle(.solid)
@@ -72,7 +72,7 @@ extension DeviceDetailView {
                 Section(rowEdges: .vertical) {
                     Header(title: "Sessions") {
                         Text(verbatim: "TIMELINE")
-                            .font(.scoutSectionAction)
+                            .font(.scoutSubheadline)
                             .foregroundStyle(Color.textLink)
                     }
 
