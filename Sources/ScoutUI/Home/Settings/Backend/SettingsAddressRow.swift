@@ -20,11 +20,11 @@ struct SettingsAddressRow: View {
                 .padding(.horizontal, .space8)
                 .lineLimit(1)
                 .truncationMode(.middle)
-                .frame(height: .rowAddress)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             SettingsCardAction(title: "Copy", action: action)
         }
+        .frame(height: .rowRegular)
     }
 }
 

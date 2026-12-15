@@ -17,13 +17,11 @@ struct AlertWatchPicker: View {
             VStack(spacing: 0) {
                 ForEach(AlertDraft.Watch.allCases.indices, id: \.self) { index in
                     let option = AlertDraft.Watch.allCases[index]
-                    // The four options alternate between 56 and 54 pt regardless of selection.
-                    let height: CGFloat = index.isMultiple(of: 2) ? .rowSubtitle : .rowWatchCompact
 
                     Button {
                         select(option)
                     } label: {
-                        AlertWatchPickerRow(watch: option, isSelected: option == watch, height: height)
+                        AlertWatchPickerRow(watch: option, isSelected: option == watch)
                     }
                     .buttonStyle(.solid)
 
@@ -40,7 +38,6 @@ struct AlertWatchPicker: View {
 struct AlertWatchPickerRow: View {
     let watch: AlertDraft.Watch
     let isSelected: Bool
-    let height: CGFloat
 
     var body: some View {
         HStack(spacing: .space8) {
@@ -62,7 +59,7 @@ struct AlertWatchPickerRow: View {
         }
         .foregroundStyle(isSelected ? Color.fillAccent : Color.textPrimary)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: height)
+        .frame(height: .rowSubtitle)
         .padding(.horizontal, .space8)
         .background(isSelected ? Color.surfaceSelected : Color.clear)
         .contentShape(Rectangle())

@@ -30,8 +30,8 @@ struct RowHeightTests {
         let loading = EventView.StatSection(stat: StatProvider(subject: .event("event")))
         let loaded = EventView.StatSection(stat: StatProvider(.success(.samples), subject: .event("event")))
 
-        #expect(try height(loading) == 322.5)
-        #expect(try height(loaded) == 322.5)
+        #expect(try height(loading) == 321)
+        #expect(try height(loaded) == 321)
         #expect(try height(EventView.PeriodPlaceholder(period: .week, delay: 0)) == 36.5)
     }
 
@@ -63,9 +63,34 @@ struct RowHeightTests {
     @Test("Changing the watched metric keeps the four options in place")
     func watchPicker() throws {
         for watch in AlertDraft.Watch.allCases {
+            let option = AlertWatchPickerRow(watch: watch, isSelected: false)
+            let selected = AlertWatchPickerRow(watch: watch, isSelected: true)
+            #expect(try height(option) == 56)
+            #expect(try height(selected) == 56)
+
             let picker = AlertWatchPicker(watch: watch, select: { _ in })
-            #expect(try height(picker) == 222.5)
+            #expect(try height(picker) == 226.5)
         }
+    }
+
+    @Test("Two-line alert controls use a single height")
+    func alertControls() throws {
+        let event = AlertEventCard(name: "Checkout", range: 1...4, isFailed: false, change: {})
+        let notify = AlertNotifyCard(notifies: .constant(true))
+        let sensitivity = AlertSensitivityCard(watch: .eventSpike, sensitivity: .constant(.normal), countIsBelow: false)
+
+        #expect(try height(event) == 56)
+        #expect(try height(notify) == 56)
+        #expect(try height(sensitivity) == 56)
+    }
+
+    @Test("Settings and alert actions use the standard button height")
+    func actionButtons() throws {
+        let settings = SettingsButton(title: "Read", isEnabled: true, action: {})
+        let alert = AlertActionButton(title: "Delete", color: .red, action: {})
+
+        #expect(try height(settings) == 50)
+        #expect(try height(alert) == 50)
     }
 
     @Test("Settings cards reserve space for their borders and internal separator")
@@ -88,8 +113,19 @@ struct RowHeightTests {
             columns
         }
 
-        #expect(try height(storage) == 95)
-        #expect(try height(address) == 90)
+        #expect(try height(storage) == 95.5)
+        #expect(try height(address) == 95.5)
+    }
+
+    @Test("Alert summary columns keep their height during loading")
+    func alertColumns() throws {
+        let loading = AlertNowCard(status: nil, metric: .crashFreeSessions)
+        let loaded = AlertNowCard(status: .firingSample, metric: .crashFreeSessions)
+        let week = AlertWeekCard(week: nil, draft: AlertDraft(), isFailed: false)
+
+        #expect(try height(loading) == 95.5)
+        #expect(try height(loaded) == 95.5)
+        #expect(try height(week) == 251.5)
     }
 
     @Test("Current and past network periods match their loading row", arguments: [false, true])

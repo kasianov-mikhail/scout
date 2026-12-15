@@ -4,36 +4,13 @@
 // Use of this source code is governed by an MIT-style
 // license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
-//
 
 import SwiftUI
 
 extension CGFloat {
-    /// A one-line timeline step or a compact, noninteractive table row.
     static let rowCompact: CGFloat = 36
-
-    /// A standard row at the 44 pt touch target: event, param, context and detail rows, occurrences and install milestones.
     static let rowRegular: CGFloat = 44
-
-    /// A row with a title and a subtitle on two lines.
     static let rowSubtitle: CGFloat = 56
-
-    /// A row with a title, a subtitle and a bar or a mini chart.
     static let rowChart: CGFloat = 64
-
-    /// An alert rule, an alert template or an affected breakdown.
     static let rowDetailed: CGFloat = 86
-
-    static let rowToday: CGFloat = 73.5
-    static let rowAddress: CGFloat = 39
-    static let rowColumns: CGFloat = 49.5
-    static let rowOption: CGFloat = 55
-    static let rowWatchCompact: CGFloat = 54
-    static let rowAction: CGFloat = 48
-
-    /// A line of 12–13 pt explanatory text.
-    static let captionStep: CGFloat = 18
-
-    /// A line of 12–13 pt monospaced code, such as a stack frame or a log line.
-    static let codeStep: CGFloat = 20
 }

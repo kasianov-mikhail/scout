@@ -88,7 +88,7 @@ struct AlertWeekCard: View {
                             .matchingLineHeight(.scoutRowStrong)
                     }
                 }
-                .frame(height: .rowColumns)
+                .frame(height: .cardColumnHeight)
                 .padding(.horizontal, .space8)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
