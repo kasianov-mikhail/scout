@@ -26,7 +26,7 @@ struct MetricQuantileSelector: View {
             indicator: { _ in
                 Rectangle()
                     .fill(Color.fillAccent)
-                    .frame(height: .ruleThick)
+                    .frame(height: .strokeThick)
             }
         ) { quantile, isActive in
             cell(quantile, isActive: isActive)

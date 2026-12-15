@@ -25,9 +25,9 @@ struct AlertWeekCard: View {
                 countsRow(counts)
                 Separator()
                 grid(breaches)
-                    .padding(.top, .hairline)
+                    .padding(.top, .strokeHairline)
             }
-            .padding(.vertical, .hairline)
+            .padding(.vertical, .strokeHairline)
         }
         .animation(.easeOut(duration: 0.2), value: week)
         .loadingInk(isLoading: isLoading)
@@ -88,7 +88,7 @@ struct AlertWeekCard: View {
                             .matchingLineHeight(.sansRowStrong)
                     }
                 }
-                .frame(height: .cardColumnHeight)
+                .frame(height: .heightCardColumn)
                 .padding(.horizontal, .space8)
                 .frame(maxWidth: .infinity, alignment: .leading)
 

@@ -46,7 +46,7 @@ struct Header<Trailing: View>: View {
 
             trailing
         }
-        .frame(height: .sectionHeaderHeight)
+        .frame(height: .heightSectionHeader)
     }
 }
 

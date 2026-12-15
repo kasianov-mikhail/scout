@@ -31,7 +31,7 @@ struct DemoStartView: View {
                     .badgeStyle(fill: Color.tintCaution)
                     .overlay {
                         RoundedRectangle(cornerRadius: .radiusBadge)
-                            .strokeBorder(Color.lineTintCaution, lineWidth: .hairline)
+                            .strokeBorder(Color.lineTintCaution, lineWidth: .strokeHairline)
                     }
 
                 Text(verbatim: "Pick a day to explore")
@@ -83,7 +83,7 @@ struct DemoStartView: View {
                         .font(.sansBody)
                         .foregroundStyle(Color.textLink)
                         .frame(maxWidth: .infinity)
-                        .frame(height: .touchTarget)
+                        .frame(height: .sizeTouchTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.solid)
