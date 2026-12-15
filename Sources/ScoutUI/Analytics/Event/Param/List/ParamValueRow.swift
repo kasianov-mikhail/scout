@@ -19,14 +19,14 @@ struct ParamValueRow: View {
             ParamIcon(value: value)
 
             Text(label)
-                .font(.scoutRow)
+                .font(.sansRow)
                 .foregroundStyle(labelStyle)
 
             Spacer()
 
             Text(value.summary)
                 .monospaced()
-                .font(.scoutRowMono)
+                .font(.monoRow)
                 .foregroundStyle(summaryStyle)
                 .lineLimit(1)
         }

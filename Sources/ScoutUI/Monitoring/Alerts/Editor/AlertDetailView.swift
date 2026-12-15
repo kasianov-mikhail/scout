@@ -51,7 +51,7 @@ struct AlertDetailView: View {
                 }
 
                 Text(verbatim: draft.hint)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space4)
 

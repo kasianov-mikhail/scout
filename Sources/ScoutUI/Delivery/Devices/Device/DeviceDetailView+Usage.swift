@@ -17,7 +17,7 @@ struct UsageGrid: View {
             ForEach(0..<7, id: \.self) { day in
                 HStack(spacing: .space6) {
                     Text(verbatim: labels[day])
-                        .font(.book(size: 10))
+                        .font(.sansMicro)
                         .foregroundStyle(Color.textMuted)
                         .frame(width: 10, alignment: .leading)
 
@@ -42,7 +42,7 @@ struct UsageGrid: View {
                 Spacer()
                 Text(verbatim: "23")
             }
-            .font(.scoutAxis)
+            .font(.monoCaption)
             .foregroundStyle(Color.textMuted)
             .padding(.leading, .gutter)
             .padding(.top, .space2)

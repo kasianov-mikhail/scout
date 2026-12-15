@@ -67,26 +67,18 @@ struct MetricHistogramChart: View {
                 .offset(x: x)
 
             Text(verbatim: title)
-                .font(.scoutLabelCaps)
+                .font(.sansLabelCaps)
                 .foregroundStyle(color)
                 .offset(x: min(x + 3, width - 26))
         }
     }
 
     private func axis(layout: MetricHistogramLayout) -> some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .topLeading) {
-                ForEach(layout.labelIndices, id: \.self) { index in
-                    Text(verbatim: layout.label(at: index, format: format))
-                        .font(.scoutAxis)
-                        .foregroundStyle(Color.textMuted)
-                        .position(
-                            x: (CGFloat(index) + 0.5) / CGFloat(bounds.count + 1) * proxy.size.width,
-                            y: 8
-                        )
-                }
-            }
+        let labels = layout.labelIndices.map { index in
+            MetricAxisLabel(text: layout.label(at: index, format: format), position: (Double(index) + 0.5) / Double(bounds.count + 1))
         }
+
+        return MetricAxisLabels(labels: labels, topInset: 0)
     }
 }
 

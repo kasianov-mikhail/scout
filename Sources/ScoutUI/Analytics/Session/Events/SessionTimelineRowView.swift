@@ -67,7 +67,7 @@ struct SessionTimelineRowView: View {
 
                 if let time = row.time {
                     Text(verbatim: time)
-                        .font(.scoutCode)
+                        .font(.monoValue)
                         .foregroundStyle(Color.timelineMuted)
                         .layoutPriority(1)
                 }

@@ -45,9 +45,9 @@ extension SessionTimelineView {
         private var summary: some View {
             HStack(spacing: .space4) {
                 SkeletonBar(width: 74, height: 9, delay: 0.08)
-                    .matchingLineHeight(.scoutRow)
+                    .matchingLineHeight(.sansRow)
                 SkeletonBar(width: 120, height: 9, delay: 0.08)
-                    .matchingLineHeight(.scoutRow)
+                    .matchingLineHeight(.sansRow)
                 Spacer()
             }
         }

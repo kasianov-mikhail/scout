@@ -16,7 +16,7 @@ struct RetentionWeekRow: View {
         VStack(spacing: 0) {
             HStack(spacing: .space8) {
                 Text(verbatim: week.label)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .frame(width: 52, alignment: .leading)
 
                 RetentionBar(week: week, maxInstalls: maxInstalls)

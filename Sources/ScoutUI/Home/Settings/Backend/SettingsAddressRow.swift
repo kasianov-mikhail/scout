@@ -16,7 +16,7 @@ struct SettingsAddressRow: View {
     var body: some View {
         HStack(spacing: 0) {
             Text(verbatim: value)
-                .font(.scoutRowMono)
+                .font(.monoRow)
                 .padding(.horizontal, .space8)
                 .lineLimit(1)
                 .truncationMode(.middle)

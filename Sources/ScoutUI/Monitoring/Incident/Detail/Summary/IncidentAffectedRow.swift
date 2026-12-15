@@ -14,12 +14,12 @@ struct IncidentAffectedRow: View {
         VStack(alignment: .leading, spacing: .space8) {
             HStack {
                 Text(verbatim: affected.title)
-                    .font(.scoutRow)
+                    .font(.sansRow)
 
                 Spacer()
 
                 Text(verbatim: "\(affected.total)")
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .monospacedDigit()
                     .foregroundStyle(Color.textMuted)
             }
@@ -56,7 +56,7 @@ struct IncidentAffectedRow: View {
                 Text(verbatim: "+\(affected.segments.count - visible)")
             }
         }
-        .font(.scoutFootnote)
+        .font(.sansMicro)
         .foregroundStyle(Color.textMuted)
         .fixedSize(horizontal: true, vertical: false)
     }

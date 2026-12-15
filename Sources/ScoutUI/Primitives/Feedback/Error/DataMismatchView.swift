@@ -17,10 +17,10 @@ struct DataMismatchView: View {
         ErrorScreen {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: "Data didn't match")
-                    .font(.scoutHeadline)
+                    .font(.sansHeadline)
 
                 Text(verbatim: "The server answered, but Scout couldn't read the reply. The app and the server may run different Scout versions.")
-                    .font(.scoutBody)
+                    .font(.sansBody)
                     .lineSpacing(4)
                     .foregroundStyle(Color.textSecondary)
                     .padding(.top, .space8)
@@ -70,7 +70,7 @@ struct DataMismatchView: View {
                 .foregroundStyle(color)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .font(.scoutValue)
+        .font(.monoValue)
         .frame(height: .codeStep)
     }
 }

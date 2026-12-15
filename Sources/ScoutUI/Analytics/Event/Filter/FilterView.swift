@@ -45,7 +45,7 @@ struct FilterView: View {
         FilterBox {
             Button(action: draft.reset) {
                 Text(verbatim: "Reset Filter")
-                    .font(.scoutRowStrong)
+                    .font(.sansRowStrong)
                     .foregroundStyle(Color.textDanger)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)

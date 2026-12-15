@@ -33,7 +33,7 @@ extension EventView {
                     Text(verbatim: "now")
                 }
             }
-            .font(.scoutFootnote)
+            .font(.sansMicro)
             .foregroundStyle(Color.textMuted)
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)

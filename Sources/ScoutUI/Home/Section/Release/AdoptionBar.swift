@@ -10,8 +10,6 @@ import SwiftUI
 struct AdoptionBar: View {
     let versions: [ReleaseAdoption.Version]
     let height: CGFloat
-    let labelSize: CGFloat
-    let labelWeight: Font.Weight
     let labelInset: CGFloat
 
     var body: some View {
@@ -27,10 +25,9 @@ struct AdoptionBar: View {
                         .overlay(alignment: .leading) {
                             if version.showsLabel {
                                 Text(verbatim: version.id)
-                                    .font(.weighted(size: labelSize, weight: labelWeight, design: .monospaced))
+                                    .font(.monoCaptionStrong)
                                     .foregroundStyle(Color.textOnFill)
                                     .lineLimit(1)
-                                    .minimumScaleFactor(0.8)
                                     .padding(.leading, labelInset)
                             }
                         }
@@ -49,8 +46,6 @@ struct AdoptionBar: View {
     AdoptionBar(
         versions: ReleaseAdoption.sample.versions,
         height: 32,
-        labelSize: 10,
-        labelWeight: .semibold,
         labelInset: 6
     )
     .padding()

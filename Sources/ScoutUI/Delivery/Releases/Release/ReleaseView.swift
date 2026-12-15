@@ -60,7 +60,7 @@ struct ReleaseView: View {
     private func hangRate(_ value: ReleaseHangRate) -> some View {
         HStack(spacing: .space8) {
             Text(verbatim: "Hang rate")
-                .font(.scoutRow)
+                .font(.sansRow)
 
             Spacer()
 
@@ -71,7 +71,7 @@ struct ReleaseView: View {
                     Text(verbatim: " · \(change)")
                 }
             }
-            .font(.scoutValueStrong)
+            .font(.monoValueStrong)
             .foregroundStyle(value.color)
         }
         .frame(height: .rowRegular)

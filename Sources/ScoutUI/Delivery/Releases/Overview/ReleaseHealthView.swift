@@ -63,18 +63,16 @@ private struct ReleaseSummary: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: .space8) {
                 Text(verbatim: adoption.headline)
-                    .font(.scoutNumberL)
+                    .font(.roundedNumberL)
 
                 Text(verbatim: "of sessions")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
             }
 
             AdoptionBar(
                 versions: adoption.versions,
                 height: 32,
-                labelSize: 10,
-                labelWeight: .semibold,
                 labelInset: 6
             )
             .padding(.top, .space12)

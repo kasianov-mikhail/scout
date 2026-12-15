@@ -17,7 +17,7 @@ struct MetricBucketRow: View {
         VStack(spacing: 0) {
             HStack(spacing: .space8) {
                 Text(verbatim: label)
-                    .font(.scoutValue)
+                    .font(.monoValue)
                     .monospacedDigit()
                     .foregroundStyle(Color.textMuted)
                     .frame(width: 56, alignment: .leading)
@@ -38,19 +38,19 @@ struct MetricBucketRow: View {
 
                     if row.isCurrent {
                         Text(verbatim: "so far")
-                            .font(.scoutFootnote)
+                            .font(.sansMicro)
                             .foregroundStyle(Color.textMuted)
                             .frame(width: 34, alignment: .leading)
                     }
                 }
 
                 Text(verbatim: row.value.map { format.label($0) } ?? "—")
-                    .font(.scoutValue)
+                    .font(.monoValue)
                     .monospacedDigit()
                     .frame(width: 56, alignment: .trailing)
 
                 Text(verbatim: deltaLabel)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(row.isCurrent ? Color.fillLevel : tone.color)
                     .frame(width: 48, alignment: .trailing)
             }

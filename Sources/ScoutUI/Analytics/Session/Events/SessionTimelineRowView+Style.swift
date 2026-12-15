@@ -21,13 +21,13 @@ extension SessionTimelineRowView {
     var titleFont: Font {
         switch row.kind {
         case .event:
-            .scoutEventName
+            .monoEventName
         case .screen, .crash, .hang, .resource:
-            .scoutSubheadline
+            .sansSubheadline
         case .start, .end:
-            .scoutCaptionStrong
+            .sansCaptionStrong
         case .gap:
-            .scoutCaption
+            .sansCaption
         }
     }
 
@@ -53,9 +53,9 @@ extension SessionTimelineRowView {
     var subtitleFont: Font {
         switch row.kind {
         case .crash, .hang, .resource:
-            .scoutValue
+            .monoValue
         default:
-            .scoutCaption
+            .sansCaption
         }
     }
 

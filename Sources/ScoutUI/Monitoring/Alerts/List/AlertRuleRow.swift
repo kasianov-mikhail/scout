@@ -34,12 +34,12 @@ struct AlertRuleRow: View {
 
                 if let label = status.firingLabel() {
                     Text(verbatim: label)
-                        .font(.scoutCaptionStrong)
+                        .font(.sansCaptionStrong)
                         .foregroundStyle(Color.textDanger)
                         .fixedSize()
                 } else if let label = status.mutedLabel {
                     Text(verbatim: label)
-                        .font(.scoutCaption)
+                        .font(.sansCaption)
                         .foregroundStyle(Color.textMuted)
                         .fixedSize()
                 }
@@ -48,7 +48,7 @@ struct AlertRuleRow: View {
 
             HStack(alignment: .firstTextBaseline, spacing: .space12) {
                 Text(verbatim: status.summary)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .lineLimit(1)
 
@@ -56,7 +56,7 @@ struct AlertRuleRow: View {
 
                 if let value = status.value {
                     Text(verbatim: value)
-                        .font(.scoutValue)
+                        .font(.monoValue)
                         .monospacedDigit()
                         .foregroundStyle(status.isFiring ? Color.textDanger : .primary)
                         .fixedSize()
@@ -76,9 +76,9 @@ struct AlertRuleRow: View {
     private var titleFont: Font {
         switch status.rule.metric {
         case .eventCount:
-            .scoutRowMono
+            .monoRow
         case .crashFreeSessions:
-            .scoutSubheadline
+            .sansSubheadline
         }
     }
 }

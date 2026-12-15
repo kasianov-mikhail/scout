@@ -24,17 +24,17 @@ struct ErrorCodeScreen<Actions: View>: View {
                 ErrorCodeArtwork(code: code, cloud: cloud)
 
                 Text(verbatim: title)
-                    .font(.scoutHeadline)
+                    .font(.sansHeadline)
                     .padding(.top, .space8)
 
                 Text(verbatim: message)
-                    .font(.scoutBody)
+                    .font(.sansBody)
                     .lineSpacing(4)
                     .foregroundStyle(Color.textSecondary)
                     .padding(.top, .space10)
 
                 Text(verbatim: endpoint)
-                    .font(.scoutValue)
+                    .font(.monoValue)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space16)
 

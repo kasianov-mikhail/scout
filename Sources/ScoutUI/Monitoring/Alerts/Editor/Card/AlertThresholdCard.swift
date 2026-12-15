@@ -46,11 +46,11 @@ private struct AlertSensitivityCell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: .space2) {
             Text(verbatim: title)
-                .font(isSelected ? .scoutRowStrong : .scoutRow)
+                .font(isSelected ? .sansRowStrong : .sansRow)
                 .foregroundStyle(isSelected ? Color.fillAccent : Color.textPrimary)
 
             Text(verbatim: detail)
-                .font(.scoutMicro)
+                .font(.sansMicro)
                 .foregroundStyle(isSelected ? Color.textLink.opacity(0.75) : Color.textMuted)
                 .lineLimit(1)
         }
@@ -73,11 +73,11 @@ struct AlertThresholdCard: View {
             HStack(spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     Text(verbatim: value)
-                        .font(.scoutNumberS)
+                        .font(.roundedNumberS)
                         .monospacedDigit()
 
                     Text(verbatim: " \(unit)")
-                        .font(.scoutCaption)
+                        .font(.sansCaption)
                         .foregroundStyle(Color.textMuted)
                 }
                 .padding(.vertical, .space10)
@@ -98,7 +98,7 @@ struct AlertThresholdCard: View {
 
             Button(action: action) {
                 Text(verbatim: symbol)
-                    .font(.scoutRowStrong)
+                    .font(.sansRowStrong)
                     .foregroundStyle(Color.textLink)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())

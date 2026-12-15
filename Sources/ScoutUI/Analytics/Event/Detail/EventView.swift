@@ -69,7 +69,7 @@ extension EventView {
             HStack(spacing: .space10) {
                 if let level = event.level {
                     Text(verbatim: level.description.uppercased())
-                        .font(.scoutBadge)
+                        .font(.sansBadge)
                         .tracking(0.3)
                         .foregroundStyle(level.badgeInk)
                         .badgeStyle(fill: level.badgeFill)
@@ -77,7 +77,7 @@ extension EventView {
 
                 if let date = event.date {
                     Text(verbatim: eventDateFormatter.string(from: date) + " UTC")
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .monospacedDigit()
                         .foregroundStyle(Color.eventTimestamp)
                 }

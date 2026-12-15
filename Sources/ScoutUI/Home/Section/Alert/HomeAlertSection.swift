@@ -42,7 +42,7 @@ struct HomeAlertSection: View {
         Section {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: "ALERTS")
-                    .font(.scoutCaptionStrong)
+                    .font(.sansCaptionStrong)
 
                 Spacer()
 
@@ -61,7 +61,7 @@ struct HomeAlertSection: View {
                 Text(verbatim: history.rulesLabel)
                     .fixedSize(horizontal: true, vertical: false)
             }
-            .font(.scoutCaption)
+            .font(.sansCaption)
             .foregroundStyle(Color.textMuted)
             .padding(.top, .space8)
         }
@@ -71,7 +71,7 @@ struct HomeAlertSection: View {
 
     private var status: some View {
         Text(verbatim: history.statusLabel)
-            .font(history.isEmpty || history.firing > 0 ? .scoutCaptionStrong : .scoutCaption)
+            .font(history.isEmpty || history.firing > 0 ? .sansCaptionStrong : .sansCaption)
             .foregroundStyle(statusColor)
     }
 

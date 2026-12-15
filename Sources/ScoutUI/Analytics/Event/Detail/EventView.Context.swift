@@ -30,7 +30,7 @@ extension EventView {
                     }
                     sessionRow {
                         Text(verbatim: value.sessionSummary)
-                            .font(.scoutBody)
+                            .font(.sansBody)
                             .lineLimit(1)
                     }
                 case .failure(let error):
@@ -63,12 +63,12 @@ extension EventView {
             } label: {
                 HStack(spacing: .space12) {
                     Image(systemName: "clock")
-                        .font(.scoutBody)
+                        .font(.sansBody)
                         .foregroundStyle(Color.textLink)
                         .frame(width: 24)
 
                     Text(verbatim: "Session")
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .foregroundStyle(Color.eventContextLabel)
 
                     Spacer(minLength: 0)
