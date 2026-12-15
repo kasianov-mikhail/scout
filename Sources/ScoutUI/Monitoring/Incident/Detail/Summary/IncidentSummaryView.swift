@@ -27,13 +27,17 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
             }
 
             if !summary.affected.isEmpty {
-                Section(rowEdges: .vertical) {
+                Section {
                     Header(title: "Affected")
                     Separator()
                 } content: {
                     ForEach(Array(summary.affected.enumerated()), id: \.element.id) { index, affected in
                         IncidentAffectedRow(affected: affected)
-                            .bottomSpacing(.space12, separator: index < summary.affected.count - 1 ? Separator() : nil)
+
+                        if index < summary.affected.count - 1 {
+                            Separator()
+                                .frame(height: .affectedRowSpacing)
+                        }
                     }
                 }
             }

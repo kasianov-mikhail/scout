@@ -54,7 +54,7 @@ private struct AlertSensitivityCell: View {
                 .foregroundStyle(isSelected ? Color.textLink.opacity(0.75) : Color.textMuted)
                 .lineLimit(1)
         }
-        .padding(.vertical, .space10)
+        .frame(height: .rowOption)
         .padding(.horizontal, .space8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(isSelected ? Color.surfaceSelected : Color.clear)
@@ -87,7 +87,8 @@ struct AlertThresholdCard: View {
                 stepButton(symbol: "−", label: "Decrease", action: decrement)
                 stepButton(symbol: "+", label: "Increase", action: increment)
             }
-            .frame(height: 44)
+            .frame(height: .rowRegular)
+            .padding(.vertical, .hairline)
         }
     }
 
@@ -104,7 +105,7 @@ struct AlertThresholdCard: View {
             }
             .buttonStyle(.solid)
         }
-        .frame(width: 48, height: 44)
+        .frame(width: 48)
         .accessibilityLabel(Text(verbatim: label))
     }
 }

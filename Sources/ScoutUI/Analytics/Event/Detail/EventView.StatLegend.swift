@@ -37,6 +37,7 @@ extension EventView {
             .foregroundStyle(Color.textMuted)
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: 14)
             .padding(.top, .space8)
         }
     }
@@ -44,8 +45,8 @@ extension EventView {
     struct StatLegendPlaceholder: View {
         var body: some View {
             SkeletonBar(width: 150, height: 9, delay: 1.12)
-                .matchingLineHeight(.scoutFootnote)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: 14)
                 .padding(.top, .space8)
         }
     }

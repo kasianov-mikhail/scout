@@ -35,7 +35,7 @@ struct AlertComposerView: View {
 
                 if draft.watch.isEvent {
                     AlertSection(title: "Event") {
-                        AlertEventCard(name: draft.eventName, range: backtest.week?.usualRange, isFailed: backtest.error != nil) {
+                        AlertEventCard(name: draft.eventName, range: backtest.week?.usualRange, isFailed: backtest.error != nil, height: .rowOption) {
                             isEditingEvent = true
                         }
                     }
