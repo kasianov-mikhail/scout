@@ -25,7 +25,7 @@ struct SessionComparison: View {
                 Circle().fill(Color.lineSubtle).frame(width: 7, height: 7)
                 Text(verbatim: stats.label(prior))
             }
-            .font(.scoutMicro)
+            .font(.sansMicro)
 
             SessionMetricPair(title: "Sessions", current: Double(count), previous: previous.map(Double.init), digits: 0)
             SessionMetricPair(title: "Users", current: Double(users), previous: previousUsers.map(Double.init), digits: 0)
@@ -52,7 +52,7 @@ private struct SessionMetricPair: View {
                     EmptyBar(width: 36, height: 8)
                 }
             }
-            .font(.scoutCaptionStrong)
+            .font(.sansCaptionStrong)
 
             bar(current, color: .fillSession)
             bar(previous, color: .lineSubtle)
@@ -67,7 +67,7 @@ private struct SessionMetricPair: View {
                 HStack(spacing: 6) {
                     RoundedRectangle(cornerRadius: 2).fill(color)
                         .frame(width: proxy.size.width * 0.52 * value / maximum, height: 8)
-                    Text(verbatim: value.formatted(.number.locale(Locale(identifier: "en_US")).precision(.fractionLength(digits)))).font(.scoutMonoCaption)
+                    Text(verbatim: value.formatted(.number.locale(Locale(identifier: "en_US")).precision(.fractionLength(digits)))).font(.monoCaption)
                 }
             } else {
                 EmptyBar(width: proxy.size.width * 0.52, height: 8)

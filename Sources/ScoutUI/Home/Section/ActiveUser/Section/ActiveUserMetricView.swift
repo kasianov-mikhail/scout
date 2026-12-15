@@ -16,16 +16,16 @@ struct ActiveUserMetricView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: .space2) {
             Text(verbatim: metric.kind.title.uppercased())
-                .font(.scoutCaptionStrong)
+                .font(.sansCaptionStrong)
                 .foregroundStyle(isActive ? Color.textPrimary : Color.textMuted)
 
             Text(verbatim: metric.valueLabel)
-                .font(.scoutNumberL)
+                .font(.roundedNumberL)
                 .foregroundStyle(isActive ? Color.textPrimary : Color.inactiveValue)
                 .frame(height: 34, alignment: .leading)
 
             Text(verbatim: metric.deltaLabel)
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundStyle(metric.delta >= 0 ? Color.positive : Color.fillDanger)
         }
         .padding(.bottom, .space10)

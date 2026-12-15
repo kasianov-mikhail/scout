@@ -19,7 +19,7 @@ extension DevicesView {
                     .padding(.horizontal, -.gutter)
 
                 SkeletonBar(width: 200, height: 9, delay: 0)
-                    .matchingLineHeight(.scoutRow)
+                    .matchingLineHeight(.sansRow)
                     .padding(.top, .space4)
                     .padding(.bottom, .space12)
 

@@ -38,21 +38,11 @@ private struct IncidentStackRowView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fadingEdge(width: 28)
         }
-        .font(.weighted(size: 12, weight: weight, design: .monospaced))
+        .font(isCulprit || row.location != nil ? .monoValueStrong : .monoValue)
         .foregroundStyle(foreground)
         .lineLimit(1)
         .frame(height: .codeStep)
         .accessibilityElement(children: .combine)
-    }
-
-    private var weight: Font.Weight {
-        if isCulprit {
-            return .semibold
-        }
-        if row.location != nil {
-            return .semibold
-        }
-        return .regular
     }
 
     private var foreground: Color {

@@ -20,12 +20,12 @@ struct OfflineScreen<Action: View>: View {
                     .accessibilityHidden(true)
 
                 Text(verbatim: "You're offline")
-                    .font(.scoutHeadline)
+                    .font(.sansHeadline)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, .space8)
 
                 Text(verbatim: "Check your internet connection and try again.")
-                    .font(.scoutBody)
+                    .font(.sansBody)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space10)
             }

@@ -16,7 +16,7 @@ struct ParamRawView: View {
             Header(title: "RAW")
         } content: {
             Text(raw.attributed)
-                .font(.scoutValue)
+                .font(.monoValue)
                 .foregroundStyle(Color.jsonPunctuation)
                 .lineSpacing(3.7)
                 .textSelection(.enabled)

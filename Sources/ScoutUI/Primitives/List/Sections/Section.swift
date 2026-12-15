@@ -50,14 +50,14 @@ struct Section<HeaderContent: View, Content: View>: View {
     ScrollView {
         VStack(alignment: .leading, spacing: 0) {
             Section {
-                Text(verbatim: "7 days").font(.scoutNumberL)
+                Text(verbatim: "7 days").font(.roundedNumberL)
             }
 
             Section {
                 Header(title: "Releases", note: "last 7 days")
                 Separator()
             } content: {
-                Text(verbatim: "62% on 3.2.0").font(.scoutNumberM)
+                Text(verbatim: "62% on 3.2.0").font(.roundedNumberM)
             }
 
             Section(rowEdges: .vertical) {

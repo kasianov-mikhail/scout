@@ -34,7 +34,7 @@ extension HomeActivitySection {
                     .padding(.top, .space12)
 
                 Text(verbatim: "No sessions in the last 30 days")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space10)
             }
@@ -43,7 +43,7 @@ extension HomeActivitySection {
         private func metric(kind: HomeActivitySelection) -> some View {
             VStack(alignment: .leading, spacing: .space6) {
                 Text(verbatim: kind.title.uppercased())
-                    .font(.scoutCaptionStrong)
+                    .font(.sansCaptionStrong)
 
                 EmptyBar(width: 83, height: 28, cornerRadius: .radiusBadge)
 

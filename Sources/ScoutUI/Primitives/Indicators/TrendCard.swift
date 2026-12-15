@@ -16,7 +16,7 @@ struct TrendCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: .space4) {
             Text(verbatim: title.uppercased())
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundStyle(Color.textSecondary)
                 .padding(.leading, .space2)
 
@@ -27,18 +27,18 @@ struct TrendCard: View {
                     if let count = trend?.count {
                         Text(count == 0 ? "—" : count.compact)
                     } else if trend != nil {
-                        Redacted(length: 5).font(.scoutBody)
+                        Redacted(length: 5).font(.sansBody)
                     } else {
                         Text(verbatim: "0")
                     }
                 }
-                .font(.scoutNumberM)
+                .font(.roundedNumberM)
 
                 Spacer()
 
                 if let delta = trend?.delta {
                     Text(verbatim: delta.formatted)
-                        .font(.scoutCaptionStrong)
+                        .font(.sansCaptionStrong)
                         .foregroundStyle(delta.isFavorable(risesAreBad: risesAreBad) ? Color.textSuccess : Color.textDanger)
                         .padding(.top, .space2)
                 }

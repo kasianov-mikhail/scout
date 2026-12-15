@@ -45,16 +45,16 @@ struct TimelineRow: View {
 
     private var content: some View {
         HStack(spacing: .space8) {
-            text(entry.title)
+            entry.title
 
             if let subtitle = entry.subtitle {
-                text(subtitle)
+                subtitle
                     .layoutPriority(-1)
             }
 
             if let chip = entry.chip {
                 Text(verbatim: chip)
-                    .font(.scoutBadge)
+                    .font(.sansBadge)
                     .foregroundStyle(Color.textOnFill)
                     .lineLimit(1)
                     .badgeStyle(fill: chipColor)
@@ -64,7 +64,7 @@ struct TimelineRow: View {
 
             if let time = entry.time {
                 Text(verbatim: time)
-                    .font(.scoutCode)
+                    .font(.monoValue)
                     .foregroundStyle(Color.timelineMuted)
                     .layoutPriority(1)
             }
@@ -72,14 +72,6 @@ struct TimelineRow: View {
         .padding(.leading, 72)
         .padding(.trailing, .gutter)
         .frame(height: entry.height)
-    }
-
-    private func text(_ label: TimelineEntry.Label) -> some View {
-        Text(verbatim: label.text)
-            .font(.weighted(size: label.size, weight: label.weight, design: label.monospaced ? .monospaced : .default))
-            .italic(label.italic)
-            .foregroundStyle(label.color)
-            .lineLimit(1)
     }
 
     private var chipColor: Color {

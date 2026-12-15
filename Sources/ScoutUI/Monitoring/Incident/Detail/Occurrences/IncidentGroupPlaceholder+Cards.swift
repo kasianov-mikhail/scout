@@ -20,7 +20,7 @@ extension IncidentGroupPlaceholder {
     private func card(title: String) -> some View {
         VStack(alignment: .leading, spacing: .space4) {
             Text(verbatim: title)
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundStyle(Color.textMuted)
 
             HStack {

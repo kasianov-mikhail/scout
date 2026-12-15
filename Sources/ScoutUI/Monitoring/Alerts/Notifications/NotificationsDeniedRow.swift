@@ -18,10 +18,10 @@ struct NotificationsDeniedRow: View {
 
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: "Notifications are off")
-                    .font(.scoutRow)
+                    .font(.sansRow)
 
                 Text(verbatim: "Firing rules won't reach this device.")
-                    .font(.scoutFootnote)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
             }
 
@@ -32,7 +32,7 @@ struct NotificationsDeniedRow: View {
                     openURL(settingsURL)
                 } label: {
                     Text(verbatim: "Settings")
-                        .font(.scoutRow)
+                        .font(.sansRow)
                 }
                 .buttonStyle(.borderless)
             }

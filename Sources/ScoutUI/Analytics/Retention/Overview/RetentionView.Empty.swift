@@ -77,10 +77,10 @@ extension RetentionView {
             var body: some View {
                 VStack(spacing: .space4) {
                     Text(verbatim: "Not enough data yet")
-                        .font(.scoutTitle)
+                        .font(.sansTitle)
 
                     Text(verbatim: explanation)
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .foregroundStyle(Color.textMuted)
                         .multilineTextAlignment(.center)
 
@@ -90,7 +90,7 @@ extension RetentionView {
                             .day()
 
                         Text(verbatim: "First results expected \(availableDate.formatted(format)).")
-                            .font(.scoutCaptionStrong)
+                            .font(.sansCaptionStrong)
                             .foregroundStyle(Color.textMuted)
                             .padding(.top, .space4)
                     }

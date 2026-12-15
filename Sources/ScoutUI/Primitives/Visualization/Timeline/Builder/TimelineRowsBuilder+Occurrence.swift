@@ -61,7 +61,7 @@ extension TimelineRowsBuilder {
                 session: TimelineEntry.Lane(color: .timelineSession, dashed: false, top: 0, bottom: 0),
                 connector: nil,
                 marker: .event,
-                title: label(event.name, size: 16, weight: .regular, color: .primary, monospaced: true),
+                title: .init(text: event.name, font: .monoEventName, color: .primary),
                 subtitle: nil,
                 time: date.timelineSecond,
                 chip: nil,
@@ -92,9 +92,9 @@ extension TimelineRowsBuilder {
                 ),
                 connector: nil,
                 marker: .incident(incidentKind),
-                title: label(title, size: 16, weight: .semibold, color: incidentKind.timelineInk),
+                title: .init(text: title, font: .sansSubheadline, color: incidentKind.timelineInk),
                 subtitle: subtitle.map {
-                    label($0, size: 13, weight: .regular, color: .timelineMuted, monospaced: true)
+                    .init(text: $0, font: .monoValue, color: .timelineMuted)
                 },
                 time: date.timelineSecond,
                 chip: focused ? focus?.chip : nil,

@@ -22,12 +22,12 @@ struct Placeholder: View {
             }
 
             Text(text)
-                .font(.scoutTitle)
+                .font(.sansTitle)
                 .foregroundStyle(Color.textMuted.opacity(0.7))
 
             if let description {
                 Text(description)
-                    .font(.scoutBody)
+                    .font(.sansBody)
                     .kerning(0.3)
                     .foregroundStyle(Color.textSecondary)
                     .multilineTextAlignment(.center)

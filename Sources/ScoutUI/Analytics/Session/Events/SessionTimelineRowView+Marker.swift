@@ -147,7 +147,7 @@ extension SessionTimelineRowView {
 
     func chip(_ text: String, level: EventLevel) -> some View {
         Text(verbatim: text)
-            .font(.scoutBadge)
+            .font(.sansBadge)
             .tracking(0.3)
             .foregroundStyle(level.sessionChipInk)
             .badgeStyle(fill: level.sessionChipBackground)

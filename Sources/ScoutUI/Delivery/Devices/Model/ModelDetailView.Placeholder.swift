@@ -18,7 +18,7 @@ extension ModelDetailView {
                 RangeStrip(selection: $range, ranges: IncidentRange.allCases, title: \.title)
 
                 SkeletonBar(width: 194, height: 9, delay: 0.08)
-                    .matchingLineHeight(.scoutRow)
+                    .matchingLineHeight(.sansRow)
                     .padding(.top, .space4)
                     .padding(.bottom, .space12)
                     .padding(.horizontal, .gutter)

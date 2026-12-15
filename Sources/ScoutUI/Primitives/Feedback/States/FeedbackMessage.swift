@@ -25,12 +25,12 @@ struct FeedbackMessage: View {
                 .accessibilityHidden(true)
 
             Text(verbatim: title)
-                .font(.scoutTitle)
+                .font(.sansTitle)
                 .padding(.top, .space12)
                 .accessibilityAddTraits(titleIsHeader ? .isHeader : [])
 
             Text(verbatim: description)
-                .font(.scoutRow)
+                .font(.sansRow)
                 .foregroundStyle(Color.textMuted)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: descriptionWidth)

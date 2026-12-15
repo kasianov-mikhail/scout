@@ -15,7 +15,7 @@ struct CountBadge: View {
 
     var body: some View {
         Text(verbatim: "\(prefix)\(count)\(suffix)")
-            .font(.scoutFootnoteStrong)
+            .font(.sansLabelCaps)
             .monospacedDigit()
             .foregroundStyle(color)
             .padding(.horizontal, .space6)

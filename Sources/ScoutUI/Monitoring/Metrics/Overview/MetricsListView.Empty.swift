@@ -83,7 +83,7 @@ extension MetricsListView {
 
                 Link(destination: guide) {
                     Text(verbatim: "Read the guide")
-                        .font(.scoutBody)
+                        .font(.sansBody)
                         .foregroundStyle(Color.textLink)
                         .frame(height: .touchTarget)
                         .contentShape(Rectangle())

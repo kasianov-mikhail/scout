@@ -59,7 +59,7 @@ private struct NetworkStatusRowPlaceholder: View {
                     .frame(width: 14, alignment: .leading)
 
                 Text(verbatim: label)
-                    .font(.weighted(size: 13, weight: .regular, design: .monospaced))
+                    .font(.monoValue)
                     .frame(width: 44, alignment: .leading)
                 SkeletonBar(width: 28, height: 9, delay: 0.24)
                     .frame(maxWidth: .infinity, alignment: .leading)

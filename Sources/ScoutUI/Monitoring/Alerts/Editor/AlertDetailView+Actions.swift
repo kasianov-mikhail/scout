@@ -16,7 +16,7 @@ struct AlertActionButton: View {
     var body: some View {
         Button(action: action) {
             Text(verbatim: title)
-                .font(.scoutRowStrong)
+                .font(.sansRowStrong)
                 .foregroundStyle(color)
                 .frame(maxWidth: .infinity)
                 .frame(height: .buttonHeight)

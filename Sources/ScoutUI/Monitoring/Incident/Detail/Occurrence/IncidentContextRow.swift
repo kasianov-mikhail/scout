@@ -26,7 +26,7 @@ struct IncidentContextRow: View {
                         .frame(width: 24)
                 } else {
                     Image(systemName: systemImage)
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .frame(width: 24)
                         .foregroundStyle(color)
                 }
@@ -35,7 +35,7 @@ struct IncidentContextRow: View {
                     SkeletonBar(width: skeletonLabelWidth, height: 9, delay: delay)
                 } else if let label {
                     Text(verbatim: label)
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .lineLimit(1)
                 }
 
@@ -45,7 +45,7 @@ struct IncidentContextRow: View {
                     SkeletonBar(width: 74, height: 9, delay: delay)
                 } else if let value {
                     Text(verbatim: value)
-                        .font(.scoutCaption)
+                        .font(.sansCaption)
                         .foregroundStyle(Color.textMuted)
                         .lineLimit(1)
                 }

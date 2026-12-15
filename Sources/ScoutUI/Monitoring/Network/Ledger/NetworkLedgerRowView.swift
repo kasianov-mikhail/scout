@@ -39,12 +39,12 @@ struct NetworkLedgerRowView: View {
             HStack(spacing: .space8) {
                 VStack(alignment: .leading, spacing: .space2) {
                     Text(verbatim: label.formatter.string(from: row.date))
-                        .font(.weighted(size: 13, weight: row.isCurrent ? .semibold : .regular, design: .monospaced))
+                        .font(row.isCurrent ? .monoValueStrong : .monoValue)
                         .lineLimit(1)
 
                     if let caption {
                         Text(verbatim: caption)
-                            .font(.scoutMicro)
+                            .font(.sansMicro)
                             .foregroundStyle(Color.textMuted)
                     }
                 }
@@ -58,11 +58,11 @@ struct NetworkLedgerRowView: View {
                     .frame(width: 56, alignment: .trailing)
 
                 Text(verbatim: row.p99.networkP99Value)
-                    .font(.weighted(size: 13, weight: row.p99.networkP99Weight, design: .monospaced))
+                    .font(row.p99.networkP99Font)
                     .foregroundStyle(row.p99.networkP99Color)
                     .frame(width: 64, alignment: .trailing)
             }
-            .font(.scoutValue)
+            .font(.monoValue)
             .lineLimit(1)
             .frame(height: .rowRegular)
 

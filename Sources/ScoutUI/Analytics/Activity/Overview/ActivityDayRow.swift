@@ -15,7 +15,7 @@ struct ActivityDayRow: View {
         VStack(spacing: 0) {
             HStack(spacing: .space8) {
                 Text(verbatim: row.dayLabel)
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .frame(width: 64, alignment: .leading)
 
                 GeometryReader { proxy in
@@ -31,11 +31,11 @@ struct ActivityDayRow: View {
                 .frame(height: 8)
 
                 Text(verbatim: row.valueLabel)
-                    .font(.scoutRowMono)
+                    .font(.monoRow)
                     .frame(width: 52, alignment: .trailing)
 
                 Text(verbatim: row.deltaLabel)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(row.isRising ? Color.trendPositive : Color.fillLevel)
                     .frame(width: 52, alignment: .trailing)
             }

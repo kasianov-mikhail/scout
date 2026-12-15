@@ -14,7 +14,7 @@ struct MetricTileView: View {
     var body: some View {
         MetricTileLayout(isLeading: isLeading) {
             Text(verbatim: tile.displayName)
-                .font(.scoutCode)
+                .font(.monoValue)
                 .foregroundStyle(Color.textMuted)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -22,12 +22,12 @@ struct MetricTileView: View {
 
             HStack(alignment: .firstTextBaseline, spacing: .space12) {
                 Text(verbatim: tile.valueLabel)
-                    .font(.scoutNumberM)
+                    .font(.roundedNumberM)
                     .monospacedDigit()
                     .layoutPriority(1)
 
                 Text(verbatim: tile.suffix)
-                    .font(.scoutFootnote)
+                    .font(.sansMicro)
                     .foregroundStyle(Color.textMuted)
             }
             .lineLimit(1)

@@ -16,26 +16,26 @@ struct IncidentCulpritCard<Element: Incident & IncidentDetailInfo>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: .space2) {
             Text(verbatim: element.detailCulprit)
-                .font(.scoutFootnote)
+                .font(.sansMicro)
                 .foregroundStyle(Color.textMuted)
 
             if let symbol = culprit.symbol {
                 Text(verbatim: symbol)
-                    .font(.scoutNavEvent)
+                    .font(.monoNavEvent)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             if let location = culprit.location {
                 Text(verbatim: location.text)
-                    .font(.scoutCode)
+                    .font(.monoValue)
                     .foregroundStyle(Element.kind.detailColor)
             }
 
             if let caller, let callerSymbol = caller.bareSymbol, let callerLocation = caller.location {
                 (Text(verbatim: "called from ")
-                    + Text(verbatim: callerSymbol).font(.scoutCode).foregroundColor(Color.textPrimary)
+                    + Text(verbatim: callerSymbol).font(.monoValue).foregroundColor(Color.textPrimary)
                     + Text(verbatim: " · line \(callerLocation.line)"))
-                    .font(.scoutFootnote)
+                    .font(.sansMicro)
                     .foregroundStyle(Color.textMuted)
             }
         }

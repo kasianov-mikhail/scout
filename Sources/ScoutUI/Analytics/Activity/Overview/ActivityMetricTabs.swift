@@ -34,17 +34,17 @@ struct ActivityMetricTabs: View {
 
         return VStack(alignment: .leading, spacing: .space2) {
             Text(verbatim: period.rawValue)
-                .font(.scoutCaptionStrong)
+                .font(.sansCaptionStrong)
                 .foregroundStyle(isActive ? Color.textPrimary : Color.textMuted)
 
             Text(verbatim: metric.valueLabel)
-                .font(.scoutNumberL)
+                .font(.roundedNumberL)
                 .monospacedDigit()
                 .foregroundStyle(isActive ? Color.textPrimary : Color.inactiveValue)
                 .frame(height: 33)
 
             Text(verbatim: metric.deltaLabel(precision: 1))
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundStyle(metric.isRising ? Color.trendPositive : Color.textMuted)
         }
         .padding(.bottom, .space12)

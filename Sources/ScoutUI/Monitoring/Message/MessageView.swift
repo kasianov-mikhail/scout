@@ -13,7 +13,7 @@ struct MessageView: View {
 
     var body: some View {
         Text(text)
-            .font(.scoutBody)
+            .font(.sansBody)
             .multilineTextAlignment(.center)
             .lineSpacing(4)
             .padding(.horizontal)

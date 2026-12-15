@@ -50,8 +50,8 @@ extension TimelineRowsBuilder {
                 session: nil,
                 connector: nil,
                 marker: .milestone(symbol: "arrow.down.to.line", color: .timelineInstall),
-                title: label(isFirst ? "App installed" : "App reinstalled", size: 15, weight: .semibold, color: .primary),
-                subtitle: label(isFirst ? date.timelineDay : "\(date.timelineDay) · new install", size: 13, weight: .regular, color: .timelineMuted),
+                title: .init(text: isFirst ? "App installed" : "App reinstalled", font: .sansRowStrong, color: .primary),
+                subtitle: .init(text: isFirst ? date.timelineDay : "\(date.timelineDay) · new install", font: .sansCaption, color: .timelineMuted),
                 time: date.timelineTime,
                 chip: nil,
                 tint: nil

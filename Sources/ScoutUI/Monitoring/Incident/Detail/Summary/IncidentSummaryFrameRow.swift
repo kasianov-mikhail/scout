@@ -23,7 +23,7 @@ struct IncidentSummaryFrameRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fadingEdge(width: 28)
         }
-        .font(frame.isApp ? .scoutCodeStrong : .scoutCode)
+        .font(frame.isApp ? .monoValueStrong : .monoValue)
         .foregroundStyle(frame.isApp ? Color.textPrimary : Color.fillLevel)
         .lineLimit(1)
         .frame(height: .codeStep)

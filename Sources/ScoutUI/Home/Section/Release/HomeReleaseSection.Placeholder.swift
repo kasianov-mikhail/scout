@@ -24,7 +24,7 @@ extension HomeReleaseSection {
                     .padding(.top, .space8)
 
                 SkeletonBar(width: 194, height: 8, delay: 1.12)
-                    .matchingLineHeight(.scoutCaption)
+                    .matchingLineHeight(.sansCaption)
                     .padding(.top, .space10)
             }
         }

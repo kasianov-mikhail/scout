@@ -43,10 +43,10 @@ struct AlertWatchPickerRow: View {
         HStack(spacing: .space8) {
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: watch.title)
-                    .font(isSelected ? .scoutRowStrong : .scoutRow)
+                    .font(isSelected ? .sansRowStrong : .sansRow)
 
                 Text(verbatim: watch.detail)
-                    .font(.scoutMicro)
+                    .font(.sansMicro)
                     .foregroundStyle(isSelected ? Color.textLink.opacity(0.75) : Color.textMuted)
             }
 
@@ -54,7 +54,7 @@ struct AlertWatchPickerRow: View {
 
             if isSelected {
                 Image(systemName: "checkmark")
-                    .font(.scoutLabelCaps)
+                    .font(.sansLabelCaps)
             }
         }
         .foregroundStyle(isSelected ? Color.fillAccent : Color.textPrimary)

@@ -85,7 +85,7 @@ private func incidentGroupAffectedRow(title: String, delay: Double) -> some View
     VStack(alignment: .leading, spacing: .space8) {
         HStack {
             Text(verbatim: title)
-                .font(.scoutRow)
+                .font(.sansRow)
 
             Spacer()
 
@@ -96,7 +96,7 @@ private func incidentGroupAffectedRow(title: String, delay: Double) -> some View
 
         HStack(spacing: .space12) {
             SkeletonBar(width: 74, height: 9, delay: delay)
-                .matchingLineHeight(.scoutFootnote)
+                .matchingLineHeight(.sansMicro)
             SkeletonBar(width: 46, height: 9, delay: delay)
             SkeletonBar(width: 46, height: 9, delay: delay)
         }

@@ -20,7 +20,7 @@ extension DeviceDetailView {
     func stat(_ title: String, value: Int, color: Color, divider: Bool, leading: CGFloat, trailing: CGFloat) -> some View {
         StatColumn(title: title, leading: leading, trailing: trailing, divider: divider) {
             Text(verbatim: "\(value)")
-                .font(.scoutNumberL)
+                .font(.roundedNumberL)
                 .monospacedDigit()
                 .foregroundStyle(value > 0 ? color : Color.textPrimary)
         }
@@ -41,7 +41,7 @@ struct StatColumn<Value: View>: View {
                 value()
 
                 Text(verbatim: title)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
             }
             .padding(.vertical, .space12)
@@ -69,7 +69,7 @@ struct SessionLine: View {
                     .frame(width: 8, height: 8)
 
                 Text(verbatim: session.time)
-                    .font(.scoutValue)
+                    .font(.monoValue)
                     .monospacedDigit()
                     .lineLimit(1)
                     .frame(width: 76, alignment: .leading)
@@ -78,7 +78,7 @@ struct SessionLine: View {
                     .frame(height: 18)
 
                 Text(verbatim: session.appVersion ?? "—")
-                    .font(.scoutCode)
+                    .font(.monoCaption)
                     .monospacedDigit()
                     .foregroundStyle(Color.textMuted)
                     .lineLimit(1)

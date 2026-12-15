@@ -47,7 +47,7 @@ struct FilterLevelsView: View {
                 }
 
                 Text(verbatim: "Pick none to see every level.")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .frame(height: 17)
                     .foregroundStyle(Color.textMuted)
             }

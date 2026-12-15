@@ -28,7 +28,7 @@ extension EventView {
                             isParamPresented = true
                         } label: {
                             Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                .font(.scoutRowStrong)
+                                .font(.sansRowStrong)
                                 .foregroundStyle(Color.textLink)
                                 .frame(width: 44, height: 44)
                                 .contentShape(.rect)
@@ -92,7 +92,7 @@ extension EventView {
                     ParamIcon(value: value)
 
                     Text(verbatim: item.key)
-                        .font(.scoutBody)
+                        .font(.sansBody)
                         .foregroundStyle(Color.textSecondary)
                         .lineLimit(1)
                         .fixedSize()
@@ -150,7 +150,7 @@ extension EventView {
 
         private var label: some View {
             Text(verbatim: text)
-                .font(.scoutEventName)
+                .font(.monoEventName)
                 .lineLimit(1)
                 .fixedSize()
         }

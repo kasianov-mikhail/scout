@@ -62,7 +62,7 @@ private struct RetentionSegmentRow: View {
             HStack(spacing: .space8) {
                 VStack(alignment: .leading, spacing: .space2) {
                     Text(verbatim: value.name)
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .lineLimit(1)
 
                     HStack(spacing: 0) {
@@ -75,7 +75,7 @@ private struct RetentionSegmentRow: View {
                         Text(verbatim: " crashed")
                             .foregroundStyle(Color.textMuted)
                     }
-                    .font(.scoutFootnote)
+                    .font(.sansCaption)
                 }
 
                 Spacer(minLength: 0)

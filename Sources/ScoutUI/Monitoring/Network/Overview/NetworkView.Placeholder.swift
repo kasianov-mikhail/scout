@@ -24,7 +24,7 @@ extension NetworkView {
         private var loadingContent: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 SkeletonBar(width: 160, height: 9, delay: 0)
-                    .matchingLineHeight(.scoutRow)
+                    .matchingLineHeight(.sansRow)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, .space4)
                     .padding(.bottom, .space12)
