@@ -26,16 +26,16 @@ struct ServerOutageView: View {
                         .frame(width: 8, height: 8)
 
                     Text(verbatim: "Down for \(downFor)")
-                        .font(.scoutRowStrong)
+                        .font(.sansRowStrong)
                         .foregroundStyle(Color.textDanger)
                 }
 
                 Text(verbatim: "Scout server is down")
-                    .font(.scoutHeadline)
+                    .font(.sansHeadline)
                     .padding(.top, .space6)
 
                 Text(verbatim: "No answer since \(since). Events wait on the devices and upload when it is back.")
-                    .font(.scoutBody)
+                    .font(.sansBody)
                     .lineSpacing(4)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space8)
@@ -48,7 +48,7 @@ struct ServerOutageView: View {
                     Spacer(minLength: 0)
                     Text(verbatim: "now")
                 }
-                .font(.scoutFootnote)
+                .font(.sansMicro)
                 .foregroundStyle(Color.textMuted)
                 .padding(.top, .space6)
 
@@ -98,7 +98,7 @@ struct ServerOutageView: View {
                 Text(verbatim: value)
                     .monospacedDigit()
             }
-            .font(.scoutBody)
+            .font(.sansBody)
             .frame(height: .rowRegular)
 
             Separator()

@@ -19,7 +19,7 @@ struct ErrorRow: View {
                 .foregroundStyle(Color.textCaution)
 
             Text(verbatim: description)
-                .font(.scoutRow)
+                .font(.sansRow)
                 .lineLimit(1)
 
             Spacer()

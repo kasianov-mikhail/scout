@@ -60,14 +60,14 @@ struct SettingsSegmentCell: View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: title)
-                    .font(isSelected ? .scoutRowStrong : .scoutRow)
+                    .font(isSelected ? .sansRowStrong : .sansRow)
                     .foregroundStyle(foreground)
                     .lineLimit(1)
 
                 if hasDetail {
                     if let detail, state != .loading {
                         Text(verbatim: detail)
-                            .font(.scoutMicro)
+                            .font(.sansMicro)
                             .foregroundStyle(detailForeground)
                             .lineLimit(1)
                     } else {

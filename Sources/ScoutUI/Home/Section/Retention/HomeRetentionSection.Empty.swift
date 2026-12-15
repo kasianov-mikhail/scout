@@ -22,7 +22,7 @@ extension HomeRetentionSection {
                 }
 
                 Text(verbatim: "Needs one full week of installs")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space10)
             }
@@ -32,7 +32,7 @@ extension HomeRetentionSection {
             VStack(spacing: 0) {
                 HStack(spacing: .space10) {
                     Text(verbatim: DateFormatter.monthDay.string(from: start))
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .frame(width: 60, alignment: .leading)
 
                     GeometryReader { proxy in

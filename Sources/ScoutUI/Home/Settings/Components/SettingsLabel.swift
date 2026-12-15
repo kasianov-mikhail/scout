@@ -13,7 +13,7 @@ struct SettingsLabel: View {
 
     var body: some View {
         Text(verbatim: title)
-            .font(.scoutFootnoteStrong)
+            .font(.sansLabelCaps)
             .tracking(0.3)
             .foregroundStyle(Color.textMuted)
             .padding(.top, .space22)
@@ -27,7 +27,7 @@ struct SettingsNote: View {
 
     var body: some View {
         Text(verbatim: text)
-            .font(.scoutCaption)
+            .font(.sansCaption)
             .foregroundStyle(Color.textMuted)
             .padding(.top, .space4)
             .frame(maxWidth: .infinity, alignment: .leading)

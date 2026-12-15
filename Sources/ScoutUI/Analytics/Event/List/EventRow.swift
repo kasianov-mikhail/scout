@@ -21,7 +21,7 @@ struct EventRow: View {
                         .frame(width: 16, height: 16)
 
                     Text(verbatim: event.name)
-                        .font(.scoutEventName)
+                        .font(.monoEventName)
                         .foregroundStyle(event.level == .critical ? criticalNameColor : Color.textPrimary)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -29,7 +29,7 @@ struct EventRow: View {
 
                     if let date = event.date {
                         Text(verbatim: eventTimeFormatter.string(from: date))
-                            .font(.scoutValue)
+                            .font(.monoValue)
                             .foregroundStyle(Color.textMuted)
                             .lineLimit(1)
                             .frame(width: 68, alignment: .trailing)

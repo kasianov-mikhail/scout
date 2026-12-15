@@ -99,7 +99,7 @@ struct DevicesView: View {
             (Text(verbatim: "\(devices) \(devices == 1 ? "device" : "devices") in \(models.count) \(models.count == 1 ? "model" : "models") · ")
             + Text(verbatim: "\(crashing)").foregroundColor(crashing > 0 ? .crashText : Color.fillLevel)
             + Text(verbatim: " \(crashing == 1 ? "model" : "models") with crashes"))
-            .font(.scoutRow)
+            .font(.sansRow)
             .foregroundStyle(Color.textMuted)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

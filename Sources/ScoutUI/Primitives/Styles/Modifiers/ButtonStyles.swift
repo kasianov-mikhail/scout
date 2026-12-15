@@ -11,7 +11,7 @@ import SwiftUI
 struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.scoutTitle)
+            .font(.sansTitle)
             .foregroundStyle(Color.textOnFill)
             .frame(maxWidth: .infinity)
             .frame(height: .buttonHeight)
@@ -24,7 +24,7 @@ struct PrimaryButtonStyle: ButtonStyle {
 struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.scoutTitle)
+            .font(.sansTitle)
             .foregroundStyle(Color.textPrimary)
             .frame(maxWidth: .infinity)
             .frame(height: .buttonHeight)
@@ -37,7 +37,7 @@ struct SecondaryButtonStyle: ButtonStyle {
 struct OutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.scoutTitle)
+            .font(.sansTitle)
             .foregroundStyle(Color.textPrimary)
             .frame(maxWidth: .infinity)
             .frame(height: .buttonHeight)

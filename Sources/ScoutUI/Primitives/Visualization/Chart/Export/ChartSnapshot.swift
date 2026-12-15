@@ -52,12 +52,12 @@ struct ChartSnapshot<ChartContent: View>: View {
     }
 
     private var titleText: some View {
-        Text(verbatim: title).font(.scoutTitle)
+        Text(verbatim: title).font(.sansTitle)
     }
 
     private var rangeText: some View {
         Text(verbatim: rangeLabel)
-            .font(.scoutFootnote)
+            .font(.sansCaption)
             .foregroundStyle(Color.textSecondary)
     }
 }

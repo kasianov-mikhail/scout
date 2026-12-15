@@ -105,7 +105,7 @@ struct HomeActivitySection: View {
                 Text(verbatim: "Stickiness ")
 
                 Text(verbatim: users.stickinessLabel)
-                    .font(.scoutCaptionStrong)
+                    .font(.sansCaptionStrong)
                     .foregroundStyle(Color.textPrimary)
 
                 Text(verbatim: " · \(users.sessionsPerUserLabel) sessions per user")
@@ -114,7 +114,7 @@ struct HomeActivitySection: View {
                     Text(verbatim: "Median ")
 
                     Text(verbatim: median)
-                        .font(.scoutCaptionStrong)
+                        .font(.sansCaptionStrong)
                         .foregroundStyle(Color.textPrimary)
 
                     Text(verbatim: " · \(users.sessionsPerUserLabel) sessions per user")
@@ -127,13 +127,13 @@ struct HomeActivitySection: View {
                 }
 
                 Text(verbatim: users.devicesThisWeekLabel)
-                    .font(.scoutCaptionStrong)
+                    .font(.sansCaptionStrong)
                     .foregroundStyle(Color.textPrimary)
 
                 Text(verbatim: " this week")
             }
         }
-        .font(.scoutCaption)
+        .font(.sansCaption)
         .foregroundStyle(Color.textMuted)
         .lineLimit(1)
         .minimumScaleFactor(0.8)

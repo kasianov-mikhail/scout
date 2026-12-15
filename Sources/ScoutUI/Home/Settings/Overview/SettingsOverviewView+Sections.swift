@@ -18,7 +18,7 @@ extension SettingsOverviewView {
         if health.backends.isEmpty {
             SettingsCard {
                 Text(verbatim: "No backends configured.")
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .foregroundStyle(Color.textMuted)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, .space8)
@@ -86,7 +86,7 @@ extension SettingsOverviewView {
 
     var versionLabel: some View {
         Text(verbatim: version)
-            .font(.scoutCaption)
+            .font(.sansCaption)
             .foregroundStyle(Color.textMuted)
             .padding(.top, .space22)
     }

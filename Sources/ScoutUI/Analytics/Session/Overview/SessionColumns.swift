@@ -46,7 +46,7 @@ struct SessionColumns: View {
                         let guide = max(1, Int(floor(Double(peak) / step) * step))
                         Spacer(minLength: 0)
                         Text(verbatim: guide.formatted(.number.locale(Locale(identifier: "en_US")).notation(.compactName)))
-                            .font(.scoutAxis).foregroundStyle(Color.textMuted)
+                            .font(.monoCaption).foregroundStyle(Color.textMuted)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                         Separator()
                         Color.clear.frame(height: (height - 18) * CGFloat(guide) / CGFloat(peak))
@@ -75,7 +75,7 @@ struct SessionColumns: View {
                     Text(verbatim: hourly ? "24:00" : "Today*")
                 }
             }
-            .font(.scoutAxis)
+            .font(.monoCaption)
             .foregroundStyle(Color.textMuted)
         }
     }
@@ -84,7 +84,7 @@ struct SessionColumns: View {
         VStack(spacing: 2) {
             Spacer(minLength: 0)
             if hourly && selection == index {
-                Text(verbatim: values[index].formatted(.count)).font(.scoutAxis).fixedSize()
+                Text(verbatim: values[index].formatted(.count)).font(.monoCaption).fixedSize()
             }
 
             RoundedRectangle(cornerRadius: 2)

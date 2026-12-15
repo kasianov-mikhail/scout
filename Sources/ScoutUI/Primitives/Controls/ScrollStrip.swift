@@ -93,7 +93,7 @@ struct ScrollStripViewportKey: PreferenceKey {
     ScrollStrip {
         ForEach(0..<20, id: \.self) { index in
             Text(verbatim: "Item \(index)")
-                .font(.scoutNumberL)
+                .font(.roundedNumberL)
                 .foregroundStyle(Color.textPrimary)
         }
     }

@@ -33,7 +33,7 @@ extension AlertSwipeRow {
                 .frame(width: capsuleWidth, height: swipeActionSize)
                 .overlay(alignment: side.alignment) {
                     Image(systemName: icon)
-                        .font(.scoutBody)
+                        .font(.sansBody)
                         .foregroundStyle(Color.textOnFill)
                         .padding(side.iconPadding, 14)
                 }

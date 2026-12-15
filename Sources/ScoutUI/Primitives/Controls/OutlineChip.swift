@@ -13,7 +13,7 @@ struct OutlineChip: View {
 
     var body: some View {
         Text(verbatim: text)
-            .font(.scoutCaption)
+            .font(.sansCaption)
             .monospaced(monospaced)
             .lineLimit(1)
             .padding(.horizontal, .space8)

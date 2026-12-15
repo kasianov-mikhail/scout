@@ -21,11 +21,11 @@ struct ReleaseRow: View {
 
                     VStack(alignment: .leading, spacing: .space2) {
                         Text(verbatim: release.id)
-                            .font(.scoutRowMonoStrong)
+                            .font(.monoRowStrong)
                             .lineLimit(1)
 
                         Text(verbatim: release.adoptionLabel)
-                            .font(.scoutCaption)
+                            .font(.sansCaption)
                             .foregroundStyle(Color.textMuted)
                             .lineLimit(1)
                     }
@@ -34,10 +34,10 @@ struct ReleaseRow: View {
 
                     VStack(alignment: .trailing, spacing: .space2) {
                         Text(verbatim: release.freeSessions.formatted)
-                            .font(.scoutRowMonoStrong)
+                            .font(.monoRowStrong)
 
                         Text(verbatim: release.freeSessions.level.displayTitle)
-                            .font(.scoutFootnoteStrong)
+                            .font(.sansCaptionStrong)
                             .foregroundStyle(release.freeSessions.level.labelColor)
                     }
                 }

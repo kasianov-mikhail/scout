@@ -28,7 +28,7 @@ struct FilterHeader: View {
             .accessibilityLabel(Text(verbatim: "Close"))
 
             Text(verbatim: "Filter")
-                .font(.scoutTitle)
+                .font(.sansTitle)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
 
@@ -56,7 +56,7 @@ struct FilterSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: .space8) {
             Text(verbatim: title.uppercased())
-                .font(.scoutFootnoteStrong)
+                .font(.sansLabelCaps)
                 .tracking(0.3)
                 .foregroundStyle(Color.textMuted)
 

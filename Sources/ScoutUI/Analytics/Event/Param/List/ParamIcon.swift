@@ -16,10 +16,10 @@ struct ParamIcon: View {
             switch value.icon {
             case .symbol(let name):
                 Image(systemName: name)
-                    .font(.scoutBody)
+                    .font(.sansBody)
             case .text(let text):
                 Text(text)
-                    .font(.scoutTitle)
+                    .font(.sansTitle)
                     .fixedSize()
             }
         }

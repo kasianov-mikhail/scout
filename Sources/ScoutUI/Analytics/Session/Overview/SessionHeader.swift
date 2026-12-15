@@ -28,11 +28,11 @@ struct SessionHeader: View {
     @ViewBuilder
     private var summary: some View {
         if let duration = info.duration, let detail = info.detail {
-            (Text(verbatim: duration).font(.scoutRowStrong) + Text(verbatim: " · \(detail)"))
-                .font(.scoutRow)
+            (Text(verbatim: duration).font(.sansRowStrong) + Text(verbatim: " · \(detail)"))
+                .font(.sansRow)
         } else if let text = info.summary {
             Text(verbatim: text)
-                .font(.scoutRow)
+                .font(.sansRow)
         }
     }
 

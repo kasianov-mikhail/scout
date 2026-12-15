@@ -13,7 +13,7 @@ extension HomeAlertSection {
             Section {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: "ALERTS")
-                        .font(.scoutCaptionStrong)
+                        .font(.sansCaptionStrong)
 
                     Spacer()
 
@@ -30,7 +30,7 @@ extension HomeAlertSection {
 
                 HStack {
                     SkeletonBar(width: 194, height: 9, delay: 0.16)
-                        .matchingLineHeight(.scoutCaption)
+                        .matchingLineHeight(.sansCaption)
 
                     Spacer()
 

@@ -16,15 +16,15 @@ struct ReleaseHero: View {
                 HStack(spacing: .space16) {
                     VStack(alignment: .leading, spacing: .space6) {
                         Text(verbatim: detail.release.id)
-                            .font(.scoutNumberXL)
+                            .font(.roundedNumberXL)
                             .tracking(-0.5)
 
                         Text(verbatim: detail.statusLabel)
-                            .font(.scoutRow)
+                            .font(.sansRow)
                             .foregroundStyle(level.labelColor)
 
                         Text(verbatim: detail.subtitle)
-                            .font(.scoutRow)
+                            .font(.sansRow)
                             .foregroundStyle(Color.textMuted)
                     }
 
@@ -46,11 +46,11 @@ struct ReleaseHero: View {
     private var badge: some View {
         VStack(spacing: .space2) {
             Text(verbatim: "SHIPPED")
-                .font(.system(size: 10, weight: .bold))
+                .font(.sansBadge)
                 .tracking(1)
 
             Text(verbatim: detail.release.shipped.map { DateFormatter.monthDay.string(from: $0).uppercased() } ?? "—")
-                .font(.scoutValueStrong)
+                .font(.monoValueStrong)
         }
         .foregroundStyle(level.labelColor)
         .frame(width: 76, height: 76)

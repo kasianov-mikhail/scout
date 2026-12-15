@@ -79,17 +79,13 @@ extension TimelineRowsBuilder {
                 session: nil,
                 connector: nil,
                 marker: nil,
-                title: label(interval.timelineGap, size: 13, weight: .regular, color: .timelineMuted, italic: true),
+                title: .init(text: interval.timelineGap, font: .sansCaption.italic(), color: .timelineMuted),
                 subtitle: nil,
                 time: nil,
                 chip: nil,
                 tint: nil
             )
         )
-    }
-
-    func label(_ text: String, size: CGFloat, weight: Font.Weight, color: Color, italic: Bool = false, monospaced: Bool = false) -> TimelineEntry.Label {
-        TimelineEntry.Label(text: text, size: size, weight: weight, color: color, italic: italic, monospaced: monospaced)
     }
 }
 

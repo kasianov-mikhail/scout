@@ -19,7 +19,7 @@ extension HomeRetentionSection {
                 }
 
                 SkeletonBar(width: 194, height: 8, delay: 1.52)
-                    .matchingLineHeight(.scoutCaption)
+                    .matchingLineHeight(.sansCaption)
                     .padding(.top, .space4)
             }
         }

@@ -85,7 +85,7 @@ private struct IncidentIssuesSection<Element: Incident, Destination: View>: View
             } label: {
                 HStack(spacing: .space8) {
                     Text(verbatim: group.name)
-                        .font(.scoutEventName)
+                        .font(.monoEventName)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fadingEdge(width: 28)

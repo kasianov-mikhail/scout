@@ -17,11 +17,11 @@ extension EventView {
                     HStack(alignment: .firstTextBaseline) {
                         HStack(alignment: .firstTextBaseline, spacing: .space6) {
                             Text(verbatim: "Today")
-                                .font(.scoutRowStrong)
+                                .font(.sansRowStrong)
 
                             if stats != nil {
                                 Text(verbatim: "so far")
-                                    .font(.scoutMicro)
+                                    .font(.sansMicro)
                                     .foregroundStyle(Color.textMuted)
                             }
                         }
@@ -55,9 +55,11 @@ extension EventView {
                             Text(verbatim: label)
                         }
                     }
-                    .font(.scoutAxis)
+                    .font(.monoCaption)
                     .foregroundStyle(Color.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, .space6)
+                    .frame(height: 18, alignment: .top)
                 }
                 .padding(.top, .space12)
                 .padding(.bottom, .space8)
@@ -165,7 +167,7 @@ extension EventView {
             VStack(spacing: 0) {
                 HStack(spacing: .space8) {
                     Text(verbatim: title)
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .lineLimit(1)
                         .frame(width: 76, alignment: .leading)
 
@@ -187,7 +189,7 @@ extension EventView {
 
         var body: some View {
             Text(verbatim: EventStats.countLabel(count))
-                .font(.scoutValue)
+                .font(.monoValue)
                 .monospacedDigit()
                 .lineLimit(1)
                 .foregroundStyle(count == 0 ? Color.lineSeparator : Color.textPrimary)

@@ -14,12 +14,12 @@ struct IncidentSummaryCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: .space4) {
             Text(verbatim: card.title)
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundStyle(Color.textMuted)
 
             HStack(alignment: .top) {
                 Text(verbatim: card.value)
-                    .font(.scoutNumberM)
+                    .font(.roundedNumberM)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -28,7 +28,7 @@ struct IncidentSummaryCardView: View {
 
                 if let change = card.change {
                     Text(verbatim: change)
-                        .font(.scoutCaptionStrong)
+                        .font(.sansCaptionStrong)
                         .foregroundStyle(kind.textColor)
                         .lineLimit(1)
                         .padding(.top, .space2)

@@ -12,7 +12,7 @@ struct ListTitle: View {
 
     var body: some View {
         Text(verbatim: title)
-            .font(.scoutNumberL)
+            .font(.roundedNumberL)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, .space12)
     }

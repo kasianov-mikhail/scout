@@ -59,7 +59,7 @@ struct ConnectionMenu: View {
                             Text(verbatim: "Settings")
                             Spacer(minLength: 0)
                         }
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .lineLimit(1)
 
                         .padding(.horizontal, .gutter)

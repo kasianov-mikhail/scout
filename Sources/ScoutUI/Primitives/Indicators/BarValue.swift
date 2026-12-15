@@ -37,7 +37,7 @@ struct BarValue: View {
 
     private var label: some View {
         Text(verbatim: text)
-            .font(.scoutValue)
+            .font(.monoValue)
             .monospacedDigit()
             .padding(.horizontal, .space4)
     }

@@ -22,7 +22,7 @@ struct ConnectionRow: View {
                     .accessibilityLabel(Text(verbatim: connection.status.healthLabel))
 
                 Text(verbatim: connection.name)
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .lineLimit(1)
 
                 Spacer(minLength: 0)

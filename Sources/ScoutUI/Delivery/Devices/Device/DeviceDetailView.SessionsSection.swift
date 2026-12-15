@@ -20,7 +20,7 @@ extension DeviceDetailView {
                         Timeline(deviceID: deviceID)
                     } label: {
                         Text(verbatim: "TIMELINE")
-                            .font(.scoutSubheadline)
+                            .font(.sansSubheadline)
                             .foregroundStyle(Color.textLink)
                     }
                     .buttonStyle(.solid)
@@ -60,7 +60,7 @@ extension DeviceDetailView {
         private struct Empty: View {
             var body: some View {
                 Text(verbatim: "No sessions in this period")
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .foregroundStyle(Color.textMuted)
                     .lineLimit(1)
                     .frame(height: .rowRegular)
@@ -72,7 +72,7 @@ extension DeviceDetailView {
                 Section(rowEdges: .vertical) {
                     Header(title: "Sessions") {
                         Text(verbatim: "TIMELINE")
-                            .font(.scoutSubheadline)
+                            .font(.sansSubheadline)
                             .foregroundStyle(Color.textLink)
                     }
 

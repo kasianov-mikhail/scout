@@ -60,7 +60,7 @@ struct ScreensView: View {
 
         return VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: "\(formattedScreenViews(total)) views across \(count) \(label)")
-                .font(.scoutRow)
+                .font(.sansRow)
                 .foregroundStyle(Color.textMuted)
                 .padding(.top, .space4)
                 .padding(.bottom, .space12)
@@ -89,7 +89,7 @@ struct ScreensView: View {
             VStack(alignment: .leading, spacing: .space4) {
                 Label {
                     Text(verbatim: screen.name)
-                        .font(.scoutRowStrong)
+                        .font(.sansRowStrong)
                         .lineLimit(1)
                 } icon: {
                     Image(systemName: "iphone")
@@ -106,7 +106,7 @@ struct ScreensView: View {
                             .frame(width: proxy.size.width * screen.count / maximum)
                             .overlay(alignment: .leading) {
                                 Text(verbatim: formattedScreenViews(screen.count))
-                                    .font(.scoutValue)
+                                    .font(.monoValue)
                                     .fixedSize()
                                     .padding(.leading, .space4)
                             }
@@ -118,7 +118,7 @@ struct ScreensView: View {
                     Text(verbatim: "—")
                         .frame(width: 44, alignment: .trailing)
                 }
-                .font(.scoutValue)
+                .font(.monoValue)
             }
             .frame(height: .rowChart)
 

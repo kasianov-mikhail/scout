@@ -54,7 +54,7 @@ struct MetricDetailPlaceholder: View {
                     .padding(.horizontal, .gutter)
 
                 SkeletonBar(width: 120, height: 9, delay: 0.08)
-                    .matchingLineHeight(.scoutCaption)
+                    .matchingLineHeight(.sansCaption)
                     .padding(.top, .space8)
                     .padding(.horizontal, .gutter)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -98,16 +98,16 @@ struct MetricDetailPlaceholder: View {
         VStack(alignment: .leading, spacing: .space2) {
             HStack(alignment: .firstTextBaseline, spacing: .space8) {
                 SkeletonBar(width: 74, height: 24, delay: 0.08)
-                    .matchingLineHeight(.scoutNumberXL)
+                    .matchingLineHeight(.roundedNumberXL)
 
                 if telemetry == .meter {
                     SkeletonBar(width: 74, height: 11, delay: 0.08)
-                        .matchingLineHeight(.scoutRow)
+                        .matchingLineHeight(.sansRow)
                 }
             }
 
             SkeletonBar(width: 120, height: 9, delay: 0.08)
-                .matchingLineHeight(.scoutCaption)
+                .matchingLineHeight(.sansCaption)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

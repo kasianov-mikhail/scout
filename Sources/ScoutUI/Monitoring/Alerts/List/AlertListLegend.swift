@@ -19,7 +19,7 @@ struct AlertListLegend: View {
                 Spacer()
                 Text(verbatim: "now")
             }
-            .font(.scoutAxis)
+            .font(.monoCaption)
             .foregroundStyle(Color.textMuted)
             .opacity(showsAxis ? 1 : 0)
 
@@ -27,7 +27,7 @@ struct AlertListLegend: View {
                 legendItem(color: Color.fillLevel, title: "breached")
                 legendItem(color: Color.textDanger, title: "firing now")
             }
-            .font(.scoutFootnote)
+            .font(.sansMicro)
             .foregroundStyle(Color.textMuted)
         }
     }

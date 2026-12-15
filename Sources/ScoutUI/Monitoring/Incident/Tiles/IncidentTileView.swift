@@ -22,12 +22,12 @@ struct IncidentTileView<Element: Incident>: View {
             headline
 
             Text(verbatim: tile.name)
-                .font(.scoutValue)
+                .font(.monoValue)
                 .foregroundStyle(Color.textPrimary)
                 .lineLimit(1)
 
             Text(verbatim: tile.subtitle)
-                .font(.scoutMonoCaption)
+                .font(.monoCaption)
                 .foregroundStyle(Color.textMuted)
                 .lineLimit(1)
 
@@ -45,7 +45,7 @@ struct IncidentTileView<Element: Incident>: View {
     private var headline: some View {
         HStack(alignment: .firstTextBaseline, spacing: .space8) {
             Text(verbatim: "\(tile.count)")
-                .font(.scoutNumberXL)
+                .font(.roundedNumberXL)
                 .foregroundStyle(tile.isAccented ? Element.kind.detailColor : Color.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -54,7 +54,7 @@ struct IncidentTileView<Element: Incident>: View {
 
             if let change = tile.changeLabel {
                 Text(verbatim: change)
-                    .font(.scoutCaptionStrong)
+                    .font(.sansCaptionStrong)
                     .foregroundStyle(tile.isAccented ? Element.kind.detailColor : Color.fillLevel)
                     .lineLimit(1)
             }

@@ -44,8 +44,8 @@ extension TimelineRowsBuilder {
                 session: nil,
                 connector: nil,
                 marker: .milestone(symbol: "play.fill", color: .timelineLaunch),
-                title: label("App launched", size: 15, weight: .semibold, color: .primary),
-                subtitle: subtitle.map { label($0, size: 13, weight: .regular, color: .timelineMuted) },
+                title: .init(text: "App launched", font: .sansRowStrong, color: .primary),
+                subtitle: subtitle.map { .init(text: $0, font: .sansCaption, color: .timelineMuted) },
                 time: start.timelineTime,
                 chip: nil,
                 tint: nil
