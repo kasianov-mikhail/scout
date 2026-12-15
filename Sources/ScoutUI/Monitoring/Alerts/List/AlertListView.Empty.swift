@@ -50,7 +50,7 @@ extension AlertListView {
                     Text(verbatim: "Start from a template")
                         .font(.sansBody)
                         .foregroundStyle(Color.textLink)
-                        .frame(height: .touchTarget)
+                        .frame(height: .sizeTouchTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

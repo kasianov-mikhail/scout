@@ -88,7 +88,7 @@ struct AlertThresholdCard: View {
                 stepButton(symbol: "+", label: "Increase", action: increment)
             }
             .frame(height: .rowRegular)
-            .padding(.vertical, .hairline)
+            .padding(.vertical, .strokeHairline)
         }
     }
 
