@@ -24,11 +24,10 @@ extension CGFloat {
     /// A row with a title, a subtitle and a bar or a mini chart.
     static let rowChart: CGFloat = 64
 
+    /// An alert rule, an alert template or an affected breakdown.
+    static let rowDetailed: CGFloat = 86
+
     static let rowToday: CGFloat = 73.5
-    static let rowStatPeriod: CGFloat = 41
-    static let rowAffected: CGFloat = 57
-    static let affectedRowSpacing: CGFloat = 33
-    static let rowAlertTemplate: CGFloat = 85
     static let rowAddress: CGFloat = 39
     static let rowColumns: CGFloat = 49.5
     static let rowOption: CGFloat = 55

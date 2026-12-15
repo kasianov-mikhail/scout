@@ -9,7 +9,6 @@ import SwiftUI
 
 struct AlertRuleRow: View {
     let status: AlertStatus
-    let isLast: Bool
     let onDelete: () -> Void
     let onMute: () -> Void
     let onOpen: () -> Void
@@ -68,8 +67,7 @@ struct AlertRuleRow: View {
             AlertHealthStrip(buckets: status.buckets)
                 .padding(.top, .space4)
         }
-        .padding(.top, .space12)
-        .bottomSpacing(.space12, separator: !isLast ? Separator() : nil)
+        .frame(height: .rowDetailed)
         .padding(.horizontal, .gutter)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -88,22 +86,16 @@ struct AlertRuleRow: View {
 #Preview("Alert rows") {
     ScrollView {
         LazyVStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(AlertStatus.armedSamples.enumerated()), id: \.element.rule) { index, status in
-                AlertRuleRow(
-                    status: status,
-                    isLast: index == AlertStatus.armedSamples.count - 1,
-                    onDelete: {},
-                    onMute: {},
-                    onOpen: {}
-                )
-                .padding(.horizontal, -16)
+            let statuses = AlertStatus.armedSamples + [.firingSample, .mutedSample]
+
+            ForEach(Array(statuses.enumerated()), id: \.offset) { index, status in
+                AlertRuleRow(status: status, onDelete: {}, onMute: {}, onOpen: {})
+                    .padding(.horizontal, -.gutter)
+
+                if index < statuses.count - 1 {
+                    Separator()
+                }
             }
-
-            AlertRuleRow(status: .firingSample, isLast: false, onDelete: {}, onMute: {}, onOpen: {})
-                .padding(.horizontal, -16)
-
-            AlertRuleRow(status: .mutedSample, isLast: true, onDelete: {}, onMute: {}, onOpen: {})
-                .padding(.horizontal, -16)
         }
         .padding(.horizontal, .gutter)
     }

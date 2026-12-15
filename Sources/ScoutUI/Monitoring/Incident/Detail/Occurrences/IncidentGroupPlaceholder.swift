@@ -25,7 +25,7 @@ struct IncidentGroupPlaceholder: View {
                 cards
             }
 
-            Section {
+            Section(rowEdges: .vertical) {
                 Header(title: "Affected")
                 Separator()
             } content: {
@@ -34,7 +34,6 @@ struct IncidentGroupPlaceholder: View {
 
                     if item.offset < IncidentAffected.titles.count - 1 {
                         Separator()
-                            .frame(height: .affectedRowSpacing)
                     }
                 }
             }
@@ -102,7 +101,7 @@ private func incidentGroupAffectedRow(title: String, delay: Double) -> some View
             SkeletonBar(width: 46, height: 9, delay: delay)
         }
     }
-    .frame(height: .rowAffected)
+    .frame(height: .rowDetailed)
 }
 
 @MainActor

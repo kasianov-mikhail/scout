@@ -10,27 +10,26 @@ import SwiftUI
 struct ConnectionRow: View {
     let connection: Connection
     let isActive: Bool
-    let showsSeparator: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack {
+            HStack(spacing: .space8) {
                 Image(systemName: "circle.fill")
                     .imageScale(.medium)
+                    .frame(width: .space16)
                     .foregroundStyle(connection.status.healthColor)
                     .accessibilityLabel(Text(verbatim: connection.status.healthLabel))
-                HStack {
-                    Text(verbatim: connection.name)
-                        .font(.scoutRow)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                }
-                .padding(.top, .space12)
-                .bottomSpacing(.space12, separator: showsSeparator ? Separator() : nil)
-                .padding(.trailing, .gutter)
+
+                Text(verbatim: connection.name)
+                    .font(.scoutRow)
+                    .lineLimit(1)
+
+                Spacer(minLength: 0)
             }
-            .padding(.leading, .gutter)
+            .padding(.horizontal, .gutter)
+            .frame(height: .rowRegular)
+
             .background {
                 if isActive {
                     Rectangle().fill(.tint.opacity(0.12))
@@ -45,8 +44,13 @@ struct ConnectionRow: View {
 
 #Preview {
     VStack(spacing: 0) {
-        ConnectionRow(connection: [Connection].samples[0], isActive: true, showsSeparator: true, action: {})
-        ConnectionRow(connection: [Connection].samples[1], isActive: false, showsSeparator: false, action: {})
+        ConnectionRow(connection: [Connection].samples[0], isActive: true, action: {})
+
+        Separator()
+            .padding(.leading, .gutter + .space16 + .space8)
+            .padding(.trailing, .gutter)
+
+        ConnectionRow(connection: [Connection].samples[1], isActive: false, action: {})
     }
     .frame(minWidth: 240)
 }
