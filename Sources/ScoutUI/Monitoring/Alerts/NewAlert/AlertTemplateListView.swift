@@ -18,7 +18,7 @@ struct AlertTemplateListView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: "What should Scout watch?")
-                        .font(.listTitle)
+                        .font(.scoutHeadline)
                         .padding(.top, .space20)
 
                     Text(verbatim: "Pick a starting point. You can change everything on the next step.")

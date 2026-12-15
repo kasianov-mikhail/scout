@@ -15,12 +15,6 @@ import SwiftUI
 #endif
 
 extension Font {
-    static let placeholderTitle = scoutTitle
-    static let codeChip = Font.book(size: 13, design: .monospaced)
-    static let listTitle = Font.system(size: 28, weight: .bold)
-    static let telemetryTitle = scoutRow
-    static let telemetryCaption = scoutCaption
-
     /// A system font at weight 450, the app's weight for body text, in any design.
     ///
     /// Regular text at 400 renders lighter on device than in the mockup, because the
@@ -77,8 +71,7 @@ extension Font {
     static let scoutTitle = Font.system(size: 17, weight: .semibold)
     static let scoutBody = Font.book(size: 17)
     static let scoutSection = Font.system(size: 16, weight: .bold)
-    static let scoutSectionAction = Font.system(size: 16, weight: .semibold)
-    static let scoutTimelineRow = Font.system(size: 16, weight: .semibold)
+    static let scoutSubheadline = Font.system(size: 16, weight: .semibold)
     static let scoutEventName = Font.book(size: 16, design: .monospaced)
     static let scoutRow = Font.book(size: 15)
     static let scoutRowStrong = Font.system(size: 15, weight: .semibold)
