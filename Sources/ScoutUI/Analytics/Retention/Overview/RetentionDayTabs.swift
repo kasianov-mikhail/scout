@@ -30,7 +30,7 @@ struct RetentionDayTabs: View {
 
                 Rectangle()
                     .fill(Color.fillSuccess)
-                    .frame(height: .ruleThick)
+                    .frame(height: .strokeThick)
                     .clipShape(shape)
                     .padding(.horizontal, .space10)
             }

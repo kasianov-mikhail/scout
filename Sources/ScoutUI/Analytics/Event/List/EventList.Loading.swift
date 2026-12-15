@@ -50,7 +50,7 @@ extension EventList {
                     Text(verbatim: "Cancel")
                         .font(.sansBody)
                         .foregroundStyle(Color.textLink)
-                        .frame(height: .touchTarget)
+                        .frame(height: .sizeTouchTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

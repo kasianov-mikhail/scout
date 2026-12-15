@@ -14,7 +14,7 @@ struct SectionGap: View {
             Color.surfaceGrey
             Separator(color: .lineGap)
         }
-        .frame(height: .sectionGap)
+        .frame(height: .spaceSection)
         .accessibilityHidden(true)
     }
 }

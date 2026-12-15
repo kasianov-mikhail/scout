@@ -20,6 +20,7 @@ extension CGFloat {
     static let space20: CGFloat = 20
     static let space22: CGFloat = 22
     static let space24: CGFloat = 24
+    static let spaceSection: CGFloat = 12
 
     static let gutter: CGFloat = 16
 
@@ -28,18 +29,19 @@ extension CGFloat {
     static let radiusBadge: CGFloat = 4
     static let radiusRound: CGFloat = 999
 
-    static let sectionGap: CGFloat = 12
-    static let sectionHeaderHeight: CGFloat = 52
-    static let navbarHeight: CGFloat = 106
-    static let outlineChipHeight: CGFloat = 26
-    static let touchTarget: CGFloat = 44
-    static let controlHeight: CGFloat = 40
-    static let buttonHeight: CGFloat = 50
-    static let cardColumnHeight: CGFloat = 50
+    static let heightSectionHeader: CGFloat = 52
+    static let heightOutlineChip: CGFloat = 26
+    static let heightButton: CGFloat = 50
+    static let heightCardColumn: CGFloat = 50
 
-    static let hairline: CGFloat = 0.5
-    static let ruleThick: CGFloat = 2
-    static let iconStroke: CGFloat = 1.6
-    static let iconStrokeBold: CGFloat = 2
-    static let iconStrokeChevron: CGFloat = 2.4
+    static let sizeTouchTarget: CGFloat = 44
+
+    static let captionStep: CGFloat = 18
+    static let codeStep: CGFloat = 20
+
+    static let strokeHairline: CGFloat = 0.5
+    static let strokeThick: CGFloat = 2
+    static let strokeIcon: CGFloat = 1.6
+    static let strokeIconBold: CGFloat = 2
+    static let strokeChevron: CGFloat = 2.4
 }

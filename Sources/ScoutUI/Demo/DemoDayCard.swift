@@ -34,7 +34,7 @@ struct DemoDayCard: View {
         .background(isSelected ? Color.surfaceSelected : Color.surface, in: RoundedRectangle(cornerRadius: .radiusBlock))
         .overlay {
             RoundedRectangle(cornerRadius: .radiusBlock)
-                .strokeBorder(isSelected ? Color.fillAccent : Color.lineSeparator, lineWidth: isSelected ? .ruleThick : .hairline)
+                .strokeBorder(isSelected ? Color.fillAccent : Color.lineSeparator, lineWidth: isSelected ? .strokeThick : .strokeHairline)
         }
         .contentShape(RoundedRectangle(cornerRadius: .radiusBlock))
     }

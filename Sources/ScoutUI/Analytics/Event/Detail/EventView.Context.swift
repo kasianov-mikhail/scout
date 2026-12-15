@@ -42,7 +42,7 @@ extension EventView {
                         ForEach(0..<3) { index in
                             SkeletonBar(
                                 width: index == 0 ? 120 : 74,
-                                height: .outlineChipHeight,
+                                height: .heightOutlineChip,
                                 delay: 0.08,
                                 cornerRadius: .radiusRound
                             )
