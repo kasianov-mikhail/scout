@@ -67,7 +67,7 @@ struct SectionSpacingTests {
         #expect(image.height == (12 + 52 + 12 + 60 + 16) * 2 + 1)
     }
 
-    @Test("Separators add one pixel after the header and between full-height rows at 2×", arguments: [40, 44, 56, 64])
+    @Test("Separators add one pixel after the header and between full-height rows at 2×", arguments: [36, 44, 56, 64, 86])
     func listInsets(height: Int) throws {
         let section = ScoutUI.Section(rowEdges: .vertical) {
             Header(title: "Sessions")

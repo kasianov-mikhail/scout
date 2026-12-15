@@ -36,7 +36,7 @@ struct NetworkStatusRow: View {
             }
             .font(.scoutValue)
             .lineLimit(1)
-            .frame(height: .rowTable)
+            .frame(height: .rowCompact)
 
             if showsDivider {
                 Separator.dashed

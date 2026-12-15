@@ -55,7 +55,7 @@ extension RetentionView {
                             Spacer(minLength: 0)
                             EmptyBar(width: 47, height: 8)
                         }
-                        .frame(height: .rowTable)
+                        .frame(height: .rowRegular)
                     }
                 }
                 .padding(.top, 68)

@@ -39,7 +39,7 @@ extension HomeRetentionSection {
                     SkeletonBar(width: 46, height: 8, delay: delay)
                         .frame(width: 84, alignment: .trailing)
                 }
-                .frame(height: .rowTable)
+                .frame(height: .rowRegular)
 
                 if index < 3 {
                     Separator.dashed
