@@ -65,8 +65,8 @@ struct IncidentLabelLookupTests {
     }
 
     private func resolve(database: DatabaseStub, ids: [UUID]) async throws -> ResolvedLabels {
-        try await IncidentLabelLookup<Event>(database: database, idField: "device_id", labelField: "model")
-            .labels(ids: ids)
+        try await IncidentLabelLookup<Event>(database: database, idField: "device_id")
+            .labels(ids: ids, fields: ["model"])["model"] ?? ResolvedLabels()
     }
 
     private func record(id: UUID, model: String?) -> Record {
