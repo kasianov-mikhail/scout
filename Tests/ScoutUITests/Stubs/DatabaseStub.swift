@@ -26,6 +26,7 @@ final class DatabaseStub: DatabaseReader, @unchecked Sendable {
     private var seriesStorage: [MetricSeries] = []
     private var indexes: [String: IncidentIndex] = [:]
     private var counts: [String: Int] = [:]
+    private var lookupCounts: [String: Int] = [:]
     private var queries: [RecordQuery] = []
     private var seriesCalls = 0
 
@@ -73,8 +74,18 @@ final class DatabaseStub: DatabaseReader, @unchecked Sendable {
         return seriesCalls
     }
 
+    func lookupCount(for recordName: String) -> Int {
+        lock.withLock { lookupCounts[recordName, default: 0] }
+    }
+
     func lookup(recordName: String, fields: [String]?) async throws -> Record {
-        throw RecordNotFoundError()
+        try lock.withLock {
+            lookupCounts[recordName, default: 0] += 1
+            guard let record = storage.values.joined().first(where: { $0.recordID == recordName }) else {
+                throw RecordNotFoundError()
+            }
+            return record
+        }
     }
 
     func read(matching query: RecordQuery, fields: [String]?, limit: Int) async throws -> RecordChunk {
