@@ -30,22 +30,15 @@ When a task involves `scout-db`, `scout-demo`, `scout-ip`, or `scout-server`, re
 ## Typography
 
 - Use flat `Font` constants in `Primitives/Styles/Tokens/Font+Styles.swift`. Prefix style names by family (`sansRow`, `monoValue`, `roundedNumberXL`). Match the text’s role to the Scout type scale in `~/.codex/private/scout/design/patterns/tokens.md`. Reuse existing styles across loaded and placeholder states.
+- Use `Font.book` (450) for regular text, including monospaced and rounded styles. Keep `.semibold` (600) and `.bold` (700).
 - Use 11 pt for axes, legends, field labels and secondary version metadata. Use 13 pt for timeline timestamps, metric names, stack frames, measured values and release row statuses. Large rounded readouts go up to 34 pt. Keep 10, 12 and 40 pt out of text styles. Icon sizes and spacing are independent.
 - Check the first and last axis labels and narrow columns at the rendered font size. Keep fixed list row heights and match the loading and loaded layouts.
 
 ## Colour tokens
 
 - Use shared `Color` tokens from `Primitives/Styles/Colors/Color+Tokens.swift` directly. Avoid local aliases that only give an existing token another name.
+- Match each token to its Light and Dark values in the Scout design palette.
 - Choose the token by its role, even when values match. For example, use `textLink` for link text and `fillAccent` for an accent fill.
-
-## Text colour and weight
-
-- Mockups are drawn for print, and glyph strokes thin enough to fade at antialiasing render lighter on device than in the design file, while solid fills do not shift at all. The code compensates for that; the mockups keep their original values on purpose.
-- The three grey text tokens sit darker than the mockup: `text-muted` `#7C7C80` against `#8E8E93` (measured on device), `text-secondary` `#5E5E62` against `#6C6C70`, and `text-disabled` `#AEAEB2` against `#C7C7CC` — the last two recomputed with the same factor of 0.87 per channel. The compensation is light-mode only; the dark values are not in the design and keep the closest system colour.
-- Every other token takes the design's own value: colored text (`text-danger`, `text-warning`, `text-success`, `text-link`, …), fills, lines, and chart columns do not shift.
-- Regular text is 450, not 400, and monospaced and rounded styles carry the same weight. Every body style goes through `Font.book`; a new text style uses `Font.book` and never `Font.system(size:weight:.regular)`.
-- Weights 600 and 700 keep `.semibold` and `.bold`. Do not move them to 650 or 750.
-- A mockup, spec, or review that hands over `#8E8E93`, `#6C6C70`, `#C7C7CC`, or weight 400 for body text gets these code values, not the mockup ones.
 
 ## UI verification
 
