@@ -24,7 +24,7 @@ extension Color {
     static let textSession = Color(light: 0x0A7A6C, dark: 0x40C8E0)
     static let textP90 = Color(light: 0x0E7C8C, dark: 0x61BECE)
     static let textOnFill = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
-    static let textOnCritical = Color(light: 0xFFFFFF, dark: 0x000000)
+    static let textOnStatus = Color(light: 0xFFFFFF, dark: 0x000000)
 
     static let surface = Color(light: 0xFFFFFF, dark: 0x000000)
     static let surfaceGrey = Color(light: 0xF2F2F7, dark: 0x1C1C1E)
@@ -34,6 +34,7 @@ extension Color {
     static let surfaceTrack = Color(light: 0xE8F1FE, dark: 0x0A2A4A)
 
     static let fillAccent = Color(light: 0x007AFF, dark: 0x0A84FF)
+    static let fillAction = Color(light: 0x0062CC, dark: 0x0062CC)
     static let fillDanger = Color(light: 0xFF3B30, dark: 0xFF453A)
     static let fillDangerStrong = Color(light: 0xC4001A, dark: 0xFF453A)
     static let fillWarning = Color(light: 0xFF9500, dark: 0xFF9F0A)

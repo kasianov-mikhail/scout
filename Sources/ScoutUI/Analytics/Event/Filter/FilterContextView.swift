@@ -42,7 +42,7 @@ private struct FilterIDField: View {
                 HStack(spacing: 0) {
                     Text(verbatim: text.isEmpty ? placeholder : text)
                         .font(text.isEmpty ? .sansBody : .monoRow)
-                        .foregroundStyle(!isValid ? Color.fillDanger : text.isEmpty ? Color.textDisabled : Color.textPrimary)
+                        .foregroundStyle(!isValid ? Color.textDanger : text.isEmpty ? Color.textMuted : Color.textPrimary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .padding(.horizontal, .space8)

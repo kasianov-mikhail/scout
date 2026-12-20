@@ -23,10 +23,10 @@ struct AdoptionBar: View {
                         .fill(version.stability.level.color.opacity(index == 0 ? 1 : 0.55))
                         .frame(width: width * CGFloat(version.share))
                         .overlay(alignment: .leading) {
-                            if version.showsLabel {
+                            if version.showsLabel(at: index) {
                                 Text(verbatim: version.id)
                                     .font(.monoCaptionStrong)
-                                    .foregroundStyle(index == 0 || version.stability.level == .watch ? Color.black : Color.textPrimary)
+                                    .foregroundStyle(Color.textOnFill)
                                     .lineLimit(1)
                                     .padding(.leading, labelInset)
                             }
