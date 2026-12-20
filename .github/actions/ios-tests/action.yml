@@ -40,11 +40,18 @@ runs:
         }
         runtime=$(select_runtime)
         if [ -z "$runtime" ]; then
+          download=(xcodebuild -downloadPlatform iOS)
           if [ -n "$RUNTIME" ]; then
-            xcodebuild -downloadPlatform iOS -buildVersion "$RUNTIME"
-          else
-            xcodebuild -downloadPlatform iOS
+            download+=(-buildVersion "$RUNTIME")
           fi
+          log="$RUNNER_TEMP/ios-runtime-download.log"
+          "${download[@]}" 2>&1 | tee "$log" || {
+            status=$?
+            grep -Fq 'NSURLErrorDomain Code=-1005' "$log" || exit "$status"
+            echo "The connection dropped while downloading the iOS simulator. Retrying once in 5 seconds."
+            sleep 5
+            "${download[@]}"
+          }
           runtime=$(select_runtime)
         fi
         if [ -z "$runtime" ]; then
