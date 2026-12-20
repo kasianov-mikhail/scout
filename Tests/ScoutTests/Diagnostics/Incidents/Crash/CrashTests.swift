@@ -12,6 +12,15 @@ import Testing
 
 @Suite("Crash")
 struct CrashTests {
+    @Test("Missing or malformed stack traces decode as empty")
+    func invalidStackTrace() throws {
+        var record = Record(recordType: Crash.recordType, recordID: "c-1")
+        #expect(try Crash(record: record).stackTrace.isEmpty)
+
+        record["stack_trace"] = Data("invalid".utf8)
+        #expect(try Crash(record: record).stackTrace.isEmpty)
+    }
+
     @Test("Decoding reads the source and window start")
     func decodingReadsSourceAndWindowStart() throws {
         let end = Date(timeIntervalSince1970: 1_750_000_000)
