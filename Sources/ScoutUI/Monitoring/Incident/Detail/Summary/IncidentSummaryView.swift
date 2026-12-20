@@ -97,6 +97,7 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
 }
 
 #Preview {
+    let comparison = IncidentComparison(records: [Crash].samples, previous: [], range: .week, now: Date())
     NavigationStack {
         ScrollView {
             IncidentSummaryView(
@@ -107,8 +108,8 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
                     group: IncidentGroup(records: [Crash].samples),
                     breakdown: .sample,
                     cards: [
-                        .occurrences(records: [Crash].samples, previous: [], range: .week, value: "12"),
-                        .devices(records: [Crash].samples, previous: [], range: .week, value: "8"),
+                        comparison.occurrences(value: "12"),
+                        comparison.devices(value: "8"),
                     ],
                     stack: Crash.sample.stackTrace
                 ),

@@ -24,7 +24,8 @@ struct IncidentSummaryCardTests {
         ]
         let previous = [Crash.stub(date: today.addingDay(-7))]
 
-        let card = IncidentSummaryCard.occurrences(records: records, previous: previous, range: .week, value: "4", now: today)
+        let comparison = IncidentComparison(records: records, previous: previous, range: .week, now: today)
+        let card = comparison.occurrences(value: "4")
 
         #expect(card.title == "OCCURRENCES")
         #expect(card.value == "4")
@@ -38,7 +39,8 @@ struct IncidentSummaryCardTests {
     func missingPrevious() {
         let records = [Crash.stub(date: today)]
 
-        let card = IncidentSummaryCard.occurrences(records: records, previous: [], range: .week, value: "1", now: today)
+        let comparison = IncidentComparison(records: records, previous: [], range: .week, now: today)
+        let card = comparison.occurrences(value: "1")
 
         #expect(card.change == nil)
     }
@@ -50,7 +52,8 @@ struct IncidentSummaryCardTests {
             Crash.stub(date: today.addingDay(-29)),
         ]
 
-        let card = IncidentSummaryCard.occurrences(records: records, previous: [], range: .month, value: "2", now: today)
+        let comparison = IncidentComparison(records: records, previous: [], range: .month, now: today)
+        let card = comparison.occurrences(value: "2")
 
         #expect(card.bars.count == 7)
         #expect(card.bars.first == 1)
@@ -68,7 +71,8 @@ struct IncidentSummaryCardTests {
         ]
         let previous = [Crash.stub(deviceID: second, date: today.addingDay(-7))]
 
-        let card = IncidentSummaryCard.devices(records: records, previous: previous, range: .week, value: "2", now: today)
+        let comparison = IncidentComparison(records: records, previous: previous, range: .week, now: today)
+        let card = comparison.devices(value: "2")
 
         #expect(card.title == "DEVICES")
         #expect(card.bars.last == 2)
@@ -83,7 +87,8 @@ struct IncidentSummaryCardTests {
         ]
         let previous = [Hang.stub(duration: 3, date: today.addingDay(-7))]
 
-        let card = IncidentSummaryCard.longest(records: records, previous: previous, range: .week, now: today)
+        let comparison = IncidentComparison(records: records, previous: previous, range: .week, now: today)
+        let card = comparison.longest()
 
         #expect(card.title == "LONGEST")
         #expect(card.value == "9.8 s")
@@ -96,7 +101,8 @@ struct IncidentSummaryCardTests {
         let records = [makeResource(reason: "84 s of CPU time in 180 s", at: today)]
         let previous = [makeResource(reason: "61 s of CPU time in 180 s", at: today.addingDay(-7))]
 
-        let card = IncidentSummaryCard.peak(records: records, previous: previous, range: .week, now: today)
+        let comparison = IncidentComparison(records: records, previous: previous, range: .week, now: today)
+        let card = comparison.peak()
 
         #expect(card.title == "PEAK CPU")
         #expect(card.value == "84 s")
@@ -108,7 +114,8 @@ struct IncidentSummaryCardTests {
     func peakWithoutAmount() {
         let records = [makeResource(reason: "CPU time exceeded", at: today)]
 
-        let card = IncidentSummaryCard.peak(records: records, previous: [], range: .week, now: today)
+        let comparison = IncidentComparison(records: records, previous: [], range: .week, now: today)
+        let card = comparison.peak()
 
         #expect(card.value == "0")
         #expect(card.change == nil)

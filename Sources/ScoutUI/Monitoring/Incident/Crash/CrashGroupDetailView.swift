@@ -35,17 +35,19 @@ struct CrashGroupDetailView: View {
     }
 
     var body: some View {
+        let group = occurrences.group
+
         Group {
             if let error = occurrences.error {
                 ErrorView(error: error) {
                     await occurrences.fetchIfNeeded(in: database)
                 }
-            } else if occurrences.records != nil, occurrences.currentRecords.isEmpty {
+            } else if occurrences.records != nil, group.records.isEmpty {
                 Placeholder(text: "No occurrences")
             } else {
                 ScrollView {
                     if occurrences.records != nil {
-                        content()
+                        content(group: group)
                             .transition(.opacity)
                     } else {
                         IncidentGroupPlaceholder(kind: .crash)
@@ -64,24 +66,24 @@ struct CrashGroupDetailView: View {
         .task {
             await occurrences.fetchIfNeeded(in: database)
         }
-        .task(id: occurrences.currentRecords.map(\.id)) {
+        .task(id: group.records.map(\.id)) {
             if occurrences.records != nil {
-                await breakdown.fetch(deviceIDs: occurrences.group.deviceIDs, sessionIDs: occurrences.group.sessionIDs, in: database)
+                await breakdown.fetch(deviceIDs: group.deviceIDs, sessionIDs: group.sessionIDs, in: database)
             }
         }
     }
 
-    private func content() -> some View {
+    private func content(group: IncidentGroup<Crash>) -> some View {
         IncidentSummaryView(
-            summary: summary(),
-            records: occurrences.currentRecords,
-            row: occurrenceRow
+            summary: summary(group: group),
+            records: group.records,
+            row: { occurrenceRow($0, group: group) }
         )
-        .exportToolbar(text: CrashGroupExport(group: occurrences.group).text, tint: .primary)
+        .exportToolbar(text: CrashGroupExport(group: group).text, tint: .primary)
     }
 
-    private func summary() -> IncidentSummary {
-        let group = occurrences.group
+    private func summary(group: IncidentGroup<Crash>) -> IncidentSummary {
+        let comparison = occurrences.comparison(for: group)
         return IncidentSummary(
             kind: .crash,
             label: "Crash",
@@ -89,16 +91,16 @@ struct CrashGroupDetailView: View {
             group: group,
             breakdown: breakdown.value,
             cards: [
-                .occurrences(records: occurrences.currentRecords, previous: occurrences.previousRecords, range: occurrences.range, value: group.occurrencesText, now: occurrences.now),
-                .devices(records: occurrences.currentRecords, previous: occurrences.previousRecords, range: occurrences.range, value: group.devicesText, now: occurrences.now),
+                comparison.occurrences(value: group.occurrencesText),
+                comparison.devices(value: group.devicesText),
             ],
             stack: group.representative.stackTrace
         )
     }
 
-    private func occurrenceRow(_ crash: Crash) -> some View {
+    private func occurrenceRow(_ crash: Crash, group: IncidentGroup<Crash>) -> some View {
         NavigationLink {
-            CrashDetailView(crash: crash, group: occurrences.group)
+            CrashDetailView(crash: crash, group: group)
         } label: {
             HStack(spacing: .space8) {
                 if let date = crash.date {

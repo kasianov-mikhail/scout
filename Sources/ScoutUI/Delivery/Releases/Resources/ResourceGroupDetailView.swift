@@ -35,20 +35,22 @@ struct ResourceGroupDetailView: View {
     }
 
     var body: some View {
+        let group = occurrences.group
+
         Group {
             if let error = occurrences.error {
                 ErrorView(error: error) {
                     await occurrences.fetchIfNeeded(in: database)
                 }
-            } else if occurrences.records != nil, occurrences.currentRecords.isEmpty {
+            } else if occurrences.records != nil, group.records.isEmpty {
                 Placeholder(text: "No occurrences")
             } else {
                 ScrollView {
                     if occurrences.records != nil {
-                        content()
+                        content(group: group)
                             .transition(.opacity)
                     } else {
-                        IncidentGroupPlaceholder(kind: .resource, resourceKind: occurrences.group.records.first?.resourceKind)
+                        IncidentGroupPlaceholder(kind: .resource, resourceKind: group.records.first?.resourceKind)
                             .transition(.opacity)
                     }
                 }
@@ -64,23 +66,23 @@ struct ResourceGroupDetailView: View {
         .task {
             await occurrences.fetchIfNeeded(in: database)
         }
-        .task(id: occurrences.currentRecords.map(\.id)) {
+        .task(id: group.records.map(\.id)) {
             if occurrences.records != nil {
-                await breakdown.fetch(deviceIDs: occurrences.group.deviceIDs, sessionIDs: occurrences.group.sessionIDs, in: database)
+                await breakdown.fetch(deviceIDs: group.deviceIDs, sessionIDs: group.sessionIDs, in: database)
             }
         }
     }
 
-    private func content() -> some View {
+    private func content(group: IncidentGroup<ResourceException>) -> some View {
         IncidentSummaryView(
-            summary: summary(),
-            records: occurrences.currentRecords,
-            row: occurrenceRow
+            summary: summary(group: group),
+            records: group.records,
+            row: { occurrenceRow($0, group: group) }
         )
     }
 
-    private func summary() -> IncidentSummary {
-        let group = occurrences.group
+    private func summary(group: IncidentGroup<ResourceException>) -> IncidentSummary {
+        let comparison = occurrences.comparison(for: group)
         let heaviest = group.heaviest
         return IncidentSummary(
             kind: .resource,
@@ -89,16 +91,16 @@ struct ResourceGroupDetailView: View {
             group: group,
             breakdown: breakdown.value,
             cards: [
-                .occurrences(records: occurrences.currentRecords, previous: occurrences.previousRecords, range: occurrences.range, value: group.occurrencesText, now: occurrences.now),
-                .peak(records: occurrences.currentRecords, previous: occurrences.previousRecords, range: occurrences.range, now: occurrences.now),
+                comparison.occurrences(value: group.occurrencesText),
+                comparison.peak(),
             ],
             stack: heaviest.stackTrace
         )
     }
 
-    private func occurrenceRow(_ resource: ResourceException) -> some View {
+    private func occurrenceRow(_ resource: ResourceException, group: IncidentGroup<ResourceException>) -> some View {
         NavigationLink {
-            ResourceDetailView(resource: resource, group: occurrences.group)
+            ResourceDetailView(resource: resource, group: group)
         } label: {
             HStack(spacing: .space8) {
                 if let date = resource.date {
