@@ -18,6 +18,16 @@ import Testing
 struct NetworkProviderTests {
     let base = Calendar.current.startOfDay(for: .now)
 
+    @Test("Grouping by version changes the query identity")
+    func versionQueryIdentity() {
+        let query = NetworkQuery(hour: base, name: "GET /a")
+        var ungrouped = query
+        ungrouped.byVersion = false
+
+        #expect(query != ungrouped)
+        #expect(query == NetworkQuery(hour: base, name: "GET /a"))
+    }
+
     @Test("fetchIfNeeded builds a report from latency and status series")
     func fetchesReport() async throws {
         let database = CategoryDatabaseStub(series: [
