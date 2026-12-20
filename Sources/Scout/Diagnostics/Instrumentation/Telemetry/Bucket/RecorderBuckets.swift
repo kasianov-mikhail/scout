@@ -18,10 +18,8 @@ package enum RecorderBuckets {
     package static let categories = bounds.map { categoryPrefix + String($0) } + [categoryPrefix + overflowSuffix]
 
     static func category(for value: Double) -> String {
-        guard let bound = bounds.first(where: { value <= Double($0) }) else {
-            return categoryPrefix + overflowSuffix
-        }
-        return categoryPrefix + String(bound)
+        let index = bounds.firstIndex { value <= Double($0) }
+        return categories[index ?? bounds.count]
     }
 
     package static func index(of category: String) -> Int? {
