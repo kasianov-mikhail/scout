@@ -30,11 +30,10 @@ extension NativeDatabase: SeriesReader {
             keys[group] = SeriesKey(name: query.name, category: category, version: nil)
         }
 
-        let range = query.bucket.start(of: query.range.lowerBound)..<query.range.upperBound
         let points = try await resolve()
             .query(IntMetricsEntry.recordType)
             .filter(CatalogEntry.metricSeriesKey, .in, .strings(Array(keys.keys)))
-            .series("value", metric: .sum, group: CatalogEntry.metricSeriesKey, range: range)
+            .series("value", metric: .sum, group: CatalogEntry.metricSeriesKey, range: query.readRange)
 
         var totals = SeriesTotals()
         for point in points {
@@ -45,5 +44,11 @@ extension NativeDatabase: SeriesReader {
         }
 
         return totals.series
+    }
+}
+
+extension SeriesQuery {
+    var readRange: Range<Date> {
+        bucket.start(of: range.lowerBound)..<range.upperBound
     }
 }
