@@ -56,7 +56,7 @@ struct TimelineRow: View {
                 Text(verbatim: chip)
                     .font(.sansBadge)
                     .foregroundStyle(entry.kind == .crash || entry.kind == .hang ? Color.textOnStatus : Color.textOnFill)
-                    .lineLimit(1)
+                    .fixedSize()
                     .badgeStyle(fill: chipColor)
             }
 
@@ -66,7 +66,7 @@ struct TimelineRow: View {
                 Text(verbatim: time)
                     .font(.monoValue)
                     .foregroundStyle(Color.textSecondary)
-                    .layoutPriority(1)
+                    .fixedSize()
             }
         }
         .padding(.leading, 72)

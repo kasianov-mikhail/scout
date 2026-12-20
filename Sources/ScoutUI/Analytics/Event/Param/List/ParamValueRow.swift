@@ -18,17 +18,17 @@ struct ParamValueRow: View {
         HStack(spacing: .space12) {
             ParamIcon(value: value)
 
-            Text(label)
+            Text(verbatim: label)
                 .font(.sansRow)
                 .foregroundStyle(labelStyle)
+                .fadingLine()
 
-            Spacer()
+            Spacer(minLength: 0)
 
-            Text(value.summary)
+            Text(verbatim: value.summary)
                 .font(.monoRow)
                 .foregroundStyle(summaryStyle)
-                .lineLimit(1)
+                .fadingLine(width: 48)
         }
-        .lineLimit(1)
     }
 }

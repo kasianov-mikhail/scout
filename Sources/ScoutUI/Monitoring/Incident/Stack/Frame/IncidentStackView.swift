@@ -32,11 +32,12 @@ private struct IncidentStackRowView: View {
                 .frame(width: 18, alignment: .leading)
 
             Text(verbatim: row.image)
+                .fadingLine()
                 .frame(width: 128, alignment: .leading)
 
             Text(verbatim: row.symbol ?? "")
+                .fadingLine()
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .fadingEdge(width: 28)
         }
         .font(isCulprit || row.location != nil ? .monoValueStrong : .monoValue)
         .foregroundStyle(foreground)

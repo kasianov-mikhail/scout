@@ -16,9 +16,8 @@ struct MetricTileView: View {
             Text(verbatim: tile.displayName)
                 .font(.monoValue)
                 .foregroundStyle(Color.textMuted)
-                .lineLimit(1)
+                .fadingLine(width: .space12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .fadingEdge(width: .space12)
 
             HStack(alignment: .firstTextBaseline, spacing: .space12) {
                 Text(verbatim: tile.valueLabel)

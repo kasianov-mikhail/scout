@@ -25,9 +25,8 @@ struct EventRow: View {
                     Text(verbatim: event.name)
                         .font(.monoEventName)
                         .foregroundStyle(event.level == .critical ? Color.textDanger : Color.textPrimary)
-                        .lineLimit(1)
+                        .fadingLine()
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .fadingEdge(width: 28)
 
                     if let date = event.date {
                         Text(verbatim: eventTimeFormatter.string(from: date))
