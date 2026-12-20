@@ -12,7 +12,7 @@ struct ChartPlaceholder: View {
     var body: some View {
         Text(verbatim: "No results")
             .font(.sansTitle)
-            .foregroundStyle(Color.textMuted.opacity(0.7))
+            .foregroundStyle(Color.textMuted)
     }
 }
 

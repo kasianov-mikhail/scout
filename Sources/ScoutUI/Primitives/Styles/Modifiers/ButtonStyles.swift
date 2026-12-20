@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// The main action of a screen: accent fill, white label, 50 pt high.
 struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -15,7 +14,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(Color.textOnFill)
             .frame(maxWidth: .infinity)
             .frame(height: .heightButton)
-            .background(Color.fillAccent, in: RoundedRectangle(cornerRadius: .radiusBlock))
+            .background(Color.fillAction, in: RoundedRectangle(cornerRadius: .radiusBlock))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

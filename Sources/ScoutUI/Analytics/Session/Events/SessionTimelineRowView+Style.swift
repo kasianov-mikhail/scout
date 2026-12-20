@@ -101,7 +101,7 @@ extension EventLevel {
         case .error:
             .textDanger
         case .critical:
-            .textOnCritical
+            .textOnStatus
         default:
             .clear
         }

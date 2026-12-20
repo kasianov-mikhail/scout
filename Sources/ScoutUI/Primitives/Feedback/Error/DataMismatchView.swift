@@ -49,10 +49,10 @@ struct DataMismatchView: View {
 
     private var logView: some View {
         VStack(alignment: .leading, spacing: 0) {
-            logRow(time: log.time, text: log.request, color: .secondary)
-            logRow(time: log.time, text: log.response, color: .secondary)
+            logRow(time: log.time, text: log.request, color: .textSecondary)
+            logRow(time: log.time, text: log.response, color: .textSecondary)
             logRow(time: log.time, text: log.failure, color: .textDanger)
-            logRow(time: "", text: log.versions, color: Color.textMuted)
+            logRow(time: "", text: log.versions, color: .textSecondary)
         }
         .padding(.space12)
         .background(Color.surfaceGrey)
@@ -62,7 +62,7 @@ struct DataMismatchView: View {
     private func logRow(time: String, text: String, color: Color) -> some View {
         HStack(alignment: .top, spacing: .space8) {
             Text(verbatim: time)
-                .foregroundStyle(Color.textMuted)
+                .foregroundStyle(Color.textSecondary)
                 .fixedSize(horizontal: true, vertical: false)
                 .frame(width: 64, alignment: .leading)
 

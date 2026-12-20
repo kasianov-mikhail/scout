@@ -12,6 +12,8 @@ struct EventRow: View {
     let event: Event
 
     var body: some View {
+        let tint = event.level?.color
+
         VStack(spacing: 0) {
             NavigationLink {
                 EventView(event: event)
@@ -30,7 +32,7 @@ struct EventRow: View {
                     if let date = event.date {
                         Text(verbatim: eventTimeFormatter.string(from: date))
                             .font(.monoValue)
-                            .foregroundStyle(Color.textMuted)
+                            .foregroundStyle(tint == nil ? Color.textMuted : Color.textSecondary)
                             .lineLimit(1)
                             .frame(width: 68, alignment: .trailing)
                     }
@@ -44,7 +46,7 @@ struct EventRow: View {
             Separator()
                 .padding(.leading, 42)
         }
-        .background(event.level?.color?.opacity(0.12) ?? Color.clear)
+        .background(tint?.opacity(0.12) ?? Color.clear)
         .padding(.horizontal, -16)
     }
 }

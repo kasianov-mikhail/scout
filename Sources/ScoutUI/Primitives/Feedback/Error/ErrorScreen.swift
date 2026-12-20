@@ -48,7 +48,7 @@ struct ErrorActionButtonStyle: ButtonStyle {
     private var foreground: Color {
         switch role {
         case .primary:
-            .white
+            .textOnFill
         case .secondary:
             .primary
         }
@@ -57,7 +57,7 @@ struct ErrorActionButtonStyle: ButtonStyle {
     private var background: Color {
         switch role {
         case .primary:
-            .fillAccent
+            .fillAction
         case .secondary:
             .surfaceGrey
         }
