@@ -54,7 +54,7 @@ struct MetricBucketRow: View {
                     .foregroundStyle(row.isCurrent ? Color.fillLevel : tone.color)
                     .frame(width: 48, alignment: .trailing)
             }
-            .frame(height: .rowTable)
+            .frame(height: .rowCompact)
 
             if !row.isOldest {
                 Separator.dashed

@@ -38,7 +38,7 @@ struct SkeletonRowView: View {
         case .milestone, .event:
             .rowRegular
         case .fork, .merge, .gap:
-            .rowStep
+            .rowCompact
         }
     }
 

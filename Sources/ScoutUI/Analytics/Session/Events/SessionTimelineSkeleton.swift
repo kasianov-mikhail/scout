@@ -40,7 +40,7 @@ struct SessionSkeletonRow {
         case .screen, .event:
             .rowRegular
         case .start, .gap, .end:
-            .rowStep
+            .rowCompact
         }
     }
 

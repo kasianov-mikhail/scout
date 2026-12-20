@@ -77,7 +77,7 @@ struct SettingsSegmentCell: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: hasDetail ? .rowSubtitle : .rowStep)
+            .frame(height: hasDetail ? .rowSubtitle : .rowCompact)
             .padding(.horizontal, .space8)
             .background(isSelected ? Color.surfaceSelected : Color.clear)
 
