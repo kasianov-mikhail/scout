@@ -11,7 +11,7 @@ import Scout
 extension [DeviceHistoryEvent] {
     init(installs: [Install], versions: [Version], sessions: [Session]) {
         var events: [DeviceHistoryEvent] = []
-        let sortedVersions = versions.sorted { ($0.date ?? .distantPast) < ($1.date ?? .distantPast) }
+        let sortedVersions = versions.sorted(byDate: \.date)
         let versionsByInstall = Dictionary(grouping: sortedVersions, by: \.installID)
         let installedVersions = versionsByInstall.compactMapValues { $0.first?.appVersion }
         let firstVersionIDs = Set(versionsByInstall.values.compactMap { $0.first?.id })
@@ -19,7 +19,7 @@ extension [DeviceHistoryEvent] {
         let datedInstalls =
             installs
             .filter { $0.date != nil }
-            .sorted { ($0.date ?? .distantPast) < ($1.date ?? .distantPast) }
+            .sorted(byDate: \.date)
         var isFirstInstall = true
 
         for install in datedInstalls {
@@ -49,7 +49,7 @@ extension [DeviceHistoryEvent] {
 
         var currentOS: String?
 
-        for session in sessions.sorted(by: { ($0.startDate ?? .distantPast) < ($1.startDate ?? .distantPast) }) {
+        for session in sessions.sorted(byDate: \.startDate) {
             guard let date = session.startDate, let osVersion = session.osVersion, !osVersion.isEmpty else {
                 continue
             }
