@@ -29,7 +29,6 @@ package protocol AudienceReader: Sendable {
 
 package protocol DeviceReader: Sendable {
     func devices(in range: Range<Date>) async throws -> [DeviceActivity]
-    func deviceCounts(in ranges: [Range<Date>]) async throws -> [Int]
 }
 
 package protocol IncidentReader: Sendable {

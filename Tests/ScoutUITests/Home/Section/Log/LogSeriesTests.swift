@@ -57,20 +57,6 @@ struct LogSeriesTests {
         #expect(report[.metrics]?.count == 2)
     }
 
-    @Test("Devices read the period, the previous period and one count per slice")
-    func devices() throws {
-        let report = makeReport(deviceCounts: [2, 1, 0, 1, 2, 0, 0, 1, 2])
-        let devices = try #require(report[.devices])
-
-        #expect(devices.count == 2)
-        #expect(devices.series?.values == [0, 1, 2, 0, 0, 1, 2])
-    }
-
-    @Test("Devices read as zero when the counts do not match the slices")
-    func devicesWithoutCounts() {
-        #expect(makeReport(deviceCounts: [])[.devices]?.count == 0)
-    }
-
     @Test("Today compares against the same part of yesterday")
     func partialDay() throws {
         let report = makeReport(
@@ -95,21 +81,9 @@ struct LogSeriesTests {
         #expect(!values.contains(.zero))
     }
 
-    @Test("Device ranges stop at now and compare against the same part of yesterday")
-    func deviceRanges() throws {
-        let ranges = Period.today.deviceRanges(now: now)
-
-        #expect(ranges[0] == today..<now)
-        #expect(ranges[1] == today.addingDay(-1)..<now.addingDay(-1))
-        #expect(try #require(ranges.last).upperBound == now)
-    }
-
     @Test("Every category draws a sparkline with one value per slice")
     func sliceCount() throws {
-        let report = makeReport(
-            series: [makeSeries(name: "login", value: 3)],
-            deviceCounts: [1, 0, 1, 0, 0, 0, 0, 0, 0]
-        )
+        let report = makeReport(series: [makeSeries(name: "login", value: 3)])
 
         for category in LogCategory.allCases {
             let series = try #require(report[category]?.series)
@@ -117,9 +91,9 @@ struct LogSeriesTests {
         }
     }
 
-    private func makeReport(series: [MetricSeries] = [], deviceCounts: [Int] = []) -> [LogCategory: Trend] {
+    private func makeReport(series: [MetricSeries]) -> [LogCategory: Trend] {
         LogSeries(
-            snapshot: LogSnapshot(series: series, deviceCounts: deviceCounts),
+            snapshot: LogSnapshot(series: series),
             period: .today,
             now: now
         )
