@@ -87,15 +87,23 @@ extension IncidentTile {
     }
 
     var bars: [Int] {
+        if isVersion {
+            var counts: [Date: Int] = [:]
+            for record in records {
+                guard let date = record.date else {
+                    continue
+                }
+                counts[date.startOfDay, default: 0] += 1
+            }
+
+            return [DailyCount](counts: counts, window: range).map(\.count)
+        }
+
         let points = records.compactMap { record -> ChartPoint<Int>? in
             guard let date = record.date else {
                 return nil
             }
             return ChartPoint(date: date, value: 1)
-        }
-        if isVersion {
-            let counts = Dictionary(grouping: points, by: { $0.date.startOfDay }).mapValues(\.count)
-            return [DailyCount](counts: counts, window: range).map(\.count)
         }
         return MiniChartSeries(points: points, range: range, aggregation: .total).values
     }
