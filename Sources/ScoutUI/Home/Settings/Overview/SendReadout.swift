@@ -38,7 +38,7 @@ struct SendReadout: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, .space8)
+        .padding(.horizontal, .space12)
         .lineLimit(1)
         .frame(height: .rowRegular)
     }

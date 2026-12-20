@@ -16,7 +16,7 @@ struct SettingsLabel: View {
             .font(.sansLabelCaps)
             .tracking(0.3)
             .foregroundStyle(Color.textMuted)
-            .padding(.top, .space22)
+            .padding(.top, .space24)
             .padding(.bottom, .space8)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -29,7 +29,7 @@ struct SettingsNote: View {
         Text(verbatim: text)
             .font(.sansCaption)
             .foregroundStyle(Color.textMuted)
-            .padding(.top, .space4)
+            .padding(.top, .space6)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
