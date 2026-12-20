@@ -22,7 +22,7 @@ struct SkeletonRowView: View {
             .frame(height: height)
 
             if showsSeparator {
-                Separator(color: .timelineTrack)
+                Separator(color: .surfaceSkeleton)
                     .padding(.leading, 72)
                     .padding(.trailing, .gutter)
             }
@@ -48,18 +48,18 @@ struct SkeletonRowView: View {
         case .milestone:
             ZStack {
                 Circle()
-                    .fill(Color.timelineBackground)
+                    .fill(Color.surface)
                     .frame(width: 26, height: 26)
 
-                SkeletonBar(width: 20, height: 20, delay: delay, cornerRadius: delay == nil ? .radiusRound : .radiusBlock, fill: Color.timelineTrack)
+                SkeletonBar(width: 20, height: 20, delay: delay, cornerRadius: delay == nil ? .radiusRound : .radiusBlock, fill: Color.surfaceSkeleton)
             }
             .offset(x: 11, y: height / 2 - 13)
         case .event:
             ZStack {
-                SkeletonBar(width: 12, height: 12, delay: delay, cornerRadius: .radiusBadge, fill: Color.timelineTrack)
+                SkeletonBar(width: 12, height: 12, delay: delay, cornerRadius: .radiusBadge, fill: Color.surfaceSkeleton)
 
                 Circle()
-                    .fill(Color.timelineBackground)
+                    .fill(Color.surface)
                     .frame(width: 8, height: 8)
             }
             .offset(x: 42, y: height / 2 - 6)
@@ -74,11 +74,11 @@ struct SkeletonRowView: View {
                 width: row.width,
                 height: row.track == .event ? 12 : row.track == .milestone ? 11 : 9,
                 delay: delay,
-                fill: Color.timelineTrack
+                fill: Color.surfaceSkeleton
             )
 
             if let extraWidth = row.extraWidth {
-                SkeletonBar(width: extraWidth, height: 9, delay: delay, fill: Color.timelineTrack)
+                SkeletonBar(width: extraWidth, height: 9, delay: delay, fill: Color.surfaceSkeleton)
             }
 
             Spacer(minLength: 8)
@@ -88,7 +88,7 @@ struct SkeletonRowView: View {
                     width: row.track == .event ? 58 : 36,
                     height: 9,
                     delay: delay,
-                    fill: Color.timelineTrack
+                    fill: Color.surfaceSkeleton
                 )
             }
         }

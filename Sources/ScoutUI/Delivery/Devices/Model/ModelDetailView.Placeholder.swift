@@ -27,7 +27,7 @@ extension ModelDetailView {
                     Header(title: "OS Versions")
                     Separator()
                 } content: {
-                    SkeletonBar(height: 10, delay: 0.24, cornerRadius: .radiusBadge, fill: Color.deviceShade)
+                    SkeletonBar(height: 10, delay: 0.24, cornerRadius: .radiusBadge, fill: Color.surfaceGrey)
                         .padding(.bottom, .space6)
 
                     ForEach(0..<2, id: \.self) { index in

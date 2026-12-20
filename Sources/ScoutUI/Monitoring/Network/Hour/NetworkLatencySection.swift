@@ -23,7 +23,7 @@ struct NetworkLatencyChart: View {
                                 .frame(height: 64)
 
                             Rectangle()
-                                .fill(band.isSlow ? Color.networkSlow : Color.networkTrack)
+                                .fill(band.isSlow ? Color.networkSlow : Color.surfaceBarIdle)
                                 .frame(height: height(band))
                         }
                     }

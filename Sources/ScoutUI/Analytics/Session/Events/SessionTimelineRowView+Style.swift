@@ -34,17 +34,15 @@ extension SessionTimelineRowView {
     var titleColor: Color {
         switch row.kind {
         case .start, .end(.background):
-            Color.timelineSession
+            .textSession
         case .end(.crash):
-            Color.timelineCrashInk
+            .textDanger
         case .end(.live):
-            sessionLiveInk
-        case .end(.unknown):
-            Color.timelineMuted
+            .textSuccess
+        case .end(.unknown), .gap:
+            .textSecondary
         case .crash, .hang, .resource:
-            row.incident?.timelineInk ?? .primary
-        case .gap:
-            Color.timelineMuted
+            row.incident?.textColor ?? .primary
         case .event, .screen:
             .primary
         }
@@ -64,14 +62,14 @@ extension SessionTimelineRowView {
         case .event:
             switch row.level {
             case .warning, .error:
-                sessionWarningTint
+                .tintCaution
             case .critical:
-                sessionCriticalTint
+                .tintDanger
             default:
                 nil
             }
         case .crash:
-            Color.timelineCrash.opacity(0.10)
+            Color.fillDanger.opacity(0.10)
         default:
             nil
         }
@@ -86,11 +84,11 @@ extension EventLevel {
     var sessionColor: Color {
         switch self {
         case .warning:
-            Color.timelineHang
+            .fillWarning
         case .error:
-            sessionError
+            .fillDanger
         case .critical:
-            Color.timelineCrashInk
+            .textDanger
         default:
             .clear
         }
@@ -99,9 +97,9 @@ extension EventLevel {
     var sessionChipInk: Color {
         switch self {
         case .warning:
-            Color.timelineHangInk
+            .textWarning
         case .error:
-            Color.timelineCrashInk
+            .textDanger
         case .critical:
             .white
         default:
@@ -112,20 +110,13 @@ extension EventLevel {
     var sessionChipBackground: Color {
         switch self {
         case .warning:
-            Color.timelineHang.opacity(0.14)
+            Color.fillWarning.opacity(0.14)
         case .error:
-            sessionError.opacity(0.12)
+            Color.fillDanger.opacity(0.12)
         case .critical:
-            Color.timelineCrashInk
+            .textDanger
         default:
             .clear
         }
     }
 }
-
-let sessionError = Color.fillDanger
-let sessionLive = Color.fillSuccess
-let sessionLiveInk = Color.textSuccess
-let sessionLiveHalo = Color.tintSuccess
-let sessionWarningTint = Color.tintCaution
-let sessionCriticalTint = Color.tintDanger

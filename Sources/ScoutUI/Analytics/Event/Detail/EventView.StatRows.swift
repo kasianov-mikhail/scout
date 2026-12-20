@@ -81,7 +81,7 @@ extension EventView {
 
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: .radiusBar)
-                        .fill(Color.metricTrack)
+                        .fill(Color.surfaceTrack)
 
                     RoundedRectangle(cornerRadius: .radiusBar)
                         .fill(Color.fillAccent)
@@ -116,7 +116,7 @@ extension EventView {
 
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: .radiusBar)
-                            .fill(Color.metricTrack)
+                            .fill(Color.surfaceTrack)
                             .frame(height: 8)
 
                         UnevenRoundedRectangle(

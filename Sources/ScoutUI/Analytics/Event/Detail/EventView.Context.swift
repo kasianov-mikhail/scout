@@ -69,7 +69,7 @@ extension EventView {
 
                     Text(verbatim: "Session")
                         .font(.sansRow)
-                        .foregroundStyle(Color.eventContextLabel)
+                        .foregroundStyle(Color.textSecondary)
 
                     Spacer(minLength: 0)
 

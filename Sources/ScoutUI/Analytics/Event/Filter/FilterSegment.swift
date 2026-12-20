@@ -38,7 +38,3 @@ struct FilterSegment: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
-
-extension Color {
-    static let filterAccent = fillAccent
-}

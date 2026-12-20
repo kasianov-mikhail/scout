@@ -56,7 +56,7 @@ struct RetentionDayTabs: View {
 
                 Text(verbatim: metric.pointsLabel)
                     .font(.sansCaptionStrong)
-                    .foregroundStyle(metric.isRising ? Color.trendPositive : Color.textMuted)
+                    .foregroundStyle(metric.isRising ? Color.textSuccess : Color.textMuted)
                     .frame(height: 14)
             } else {
                 SkeletonBar(width: 46, height: 14, delay: 0.16)

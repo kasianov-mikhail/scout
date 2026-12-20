@@ -69,10 +69,10 @@ struct NetworkStatusClass: Identifiable {
 extension StatusBreakdown {
     var networkClasses: [NetworkStatusClass] {
         let colors: [(Color, Color)] = [
-            (.networkTrack, .primary),
-            (.networkRedirect, .primary),
-            (.networkClient, .networkWarning),
-            (.networkServer, .networkCritical),
+            (.surfaceBarIdle, .primary),
+            (.fillAccent, .primary),
+            (.fillWarning, .textWarning),
+            (.fillDanger, .textDanger),
         ]
 
         return zip(StatusBuckets.classes, counts).enumerated().compactMap { index, pair in

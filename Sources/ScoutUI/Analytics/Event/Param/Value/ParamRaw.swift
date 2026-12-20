@@ -87,15 +87,11 @@ private func attributedText(_ tokens: [JSONToken]) -> AttributedString {
 
 private func color(for kind: JSONToken.Kind) -> Color {
     switch kind {
-    case .key:
-        .jsonKey
+    case .key, .number, .literal:
+        .codeKey
     case .string:
-        .jsonString
-    case .number:
-        .jsonNumber
-    case .literal:
-        .jsonLiteral
+        .codeString
     case .punctuation, .plain:
-        .jsonPunctuation
+        .codeText
     }
 }

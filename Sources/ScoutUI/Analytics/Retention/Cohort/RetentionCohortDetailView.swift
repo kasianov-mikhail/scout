@@ -70,7 +70,7 @@ private struct RetentionSegmentRow: View {
                             .foregroundStyle(Color.textMuted)
 
                         Text(verbatim: value.crashRateLabel)
-                            .foregroundStyle(Color.crashText)
+                            .foregroundStyle(Color.textDanger)
 
                         Text(verbatim: " crashed")
                             .foregroundStyle(Color.textMuted)

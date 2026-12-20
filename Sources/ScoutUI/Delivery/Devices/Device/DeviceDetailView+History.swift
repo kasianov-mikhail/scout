@@ -48,7 +48,7 @@ struct HistoryRow: View {
     private var color: Color {
         switch event.kind {
         case .installed, .reinstalled:
-            .deviceAccent
+            .fillDevice
         case .updated:
             .fillAccent
         case .os:
