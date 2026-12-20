@@ -15,6 +15,9 @@ struct IncidentTile<Element: Incident>: Identifiable {
     let previous: Int?
     let range: Range<Date>
 
+    var isVersion = false
+    var isPartial = false
+
     var id: String {
         tally.fingerprint
     }
@@ -29,6 +32,22 @@ struct IncidentTile<Element: Incident>: Identifiable {
 }
 
 extension IncidentTile {
+    init(group: IncidentGroup<Element>, range: Range<Date>) {
+        let stack = IncidentStackFrame.frames(from: group.representative.stackTrace)
+        let symbol = group.symbol ?? stack.first(where: \.isApp)?.symbol
+        let first = group.firstDate ?? range.lowerBound
+
+        self.init(
+            tally: IncidentTally(fingerprint: group.id, name: group.name, count: group.count, firstHour: first.startOfHour),
+            records: group.records,
+            symbol: symbol,
+            previous: nil,
+            range: range,
+            isVersion: true,
+            isPartial: group.isPartial
+        )
+    }
+
     var changeLabel: String? {
         guard let previous else {
             return nil
@@ -44,6 +63,9 @@ extension IncidentTile {
     }
 
     var isAccented: Bool {
+        if isVersion {
+            return todayCount > 0
+        }
         guard count > 0 else {
             return false
         }
@@ -70,6 +92,10 @@ extension IncidentTile {
                 return nil
             }
             return ChartPoint(date: date, value: 1)
+        }
+        if isVersion {
+            let counts = Dictionary(grouping: points, by: { $0.date.startOfDay }).mapValues(\.count)
+            return [DailyCount](counts: counts, window: range).map(\.count)
         }
         return MiniChartSeries(points: points, range: range, aggregation: .total).values
     }

@@ -32,11 +32,7 @@ struct ReleaseGrid: View {
         switch value.kind {
         case .crashes:
             NavigationLink {
-                VersionIncidentsView(
-                    issuesTitle: "Top crash issues",
-                    days: detail.trend.crashes,
-                    provider: VersionIncidentProvider<Crash>(version: detail.release.id)
-                ) { group in
+                VersionIncidentsView(provider: VersionIncidentProvider<Crash>(version: detail.release.id)) { group in
                     CrashGroupDetailView(group: group)
                 }
             } label: {
@@ -45,11 +41,7 @@ struct ReleaseGrid: View {
             .buttonStyle(.solid)
         case .hangs:
             NavigationLink {
-                VersionIncidentsView(
-                    issuesTitle: "Top hang issues",
-                    days: detail.trend.hangs,
-                    provider: VersionIncidentProvider<Hang>(version: detail.release.id)
-                ) { group in
+                VersionIncidentsView(provider: VersionIncidentProvider<Hang>(version: detail.release.id)) { group in
                     HangGroupDetailView(group: group)
                 }
             } label: {
@@ -58,11 +50,7 @@ struct ReleaseGrid: View {
             .buttonStyle(.solid)
         case .resources:
             NavigationLink {
-                VersionIncidentsView(
-                    issuesTitle: "Top resource issues",
-                    days: detail.trend.resources,
-                    provider: VersionIncidentProvider<ResourceException>(version: detail.release.id)
-                ) { group in
+                VersionIncidentsView(provider: VersionIncidentProvider<ResourceException>(version: detail.release.id)) { group in
                     ResourceGroupDetailView(group: group)
                 }
             } label: {

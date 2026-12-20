@@ -30,6 +30,9 @@ struct NativeMetricScanner {
     }
 
     private func series(values: MetricSeriesQuery.Values) async throws -> [MetricSeries] {
+        if query.byVersion, values == .int, query.reduce == .sum {
+            return try await versionSeries()
+        }
         let points = try await points(values: values)
 
         switch query.reduce {
@@ -51,6 +54,40 @@ struct NativeMetricScanner {
 
             return totals.series
         }
+    }
+
+    private func versionSeries() async throws -> [MetricSeries] {
+        let points = try await store.query(IntMetricsEntry.recordType).series(
+            "value", metric: .sum, group: CatalogEntry.lifecycleKey,
+            range: query.bucket.start(of: query.range.lowerBound)..<query.range.upperBound
+        )
+
+        // Older records lack the version key. Recover their contribution from the original sums.
+        let hasLegacy = points.contains { $0.group.isEmpty }
+        var totals = SeriesTotals()
+
+        if hasLegacy {
+            for point in try await self.points(values: .int) {
+                totals.add(point.value, key: point.key, start: point.start)
+            }
+        }
+
+        for point in points {
+            let group = LifecycleKey(point.group)
+            guard let name = group.name, let key = query.key(metric: name, category: group.category) else {
+                continue
+            }
+
+            let start = query.bucket.start(of: point.date)
+            let versioned = SeriesKey(name: name, category: group.category, version: group.version)
+            totals.add(point.value, key: versioned, start: start)
+
+            if hasLegacy {
+                totals.add(-point.value, key: key, start: start)
+            }
+        }
+
+        return totals.series
     }
 
     private func points(values: MetricSeriesQuery.Values) async throws -> [KeyedPoint] {

@@ -25,6 +25,6 @@ extension LifecycleSeriesQuery: CacheableQuery {
 
 extension MetricSeriesQuery: CacheableQuery {
     var fingerprint: String {
-        "\(name ?? "*")|\(category ?? "*")|\(values?.rawValue ?? "*")|\(bucket.rawValue)|*|metric|\(reduce.rawValue)"
+        "\(name ?? "*")|\(category ?? "*")|\(values?.rawValue ?? "*")|\(bucket.rawValue)|\(byVersion ? "version" : "*")|metric|\(reduce.rawValue)"
     }
 }

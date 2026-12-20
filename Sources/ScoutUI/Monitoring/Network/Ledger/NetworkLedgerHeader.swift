@@ -22,12 +22,12 @@ struct NetworkEndpointListHeader: View {
 }
 
 struct NetworkLedgerHeader: View {
-    let primary: String
+    var primary: String?
 
     var body: some View {
         HStack(spacing: .space8) {
-            ColumnHeader(title: primary + " ↓", color: .textLink)
-                .frame(width: 58, alignment: .leading)
+            ColumnHeader(title: primary.map { $0 + " ↓" } ?? "APP", color: primary == nil ? .textMuted : .textLink)
+                .frame(width: primary == nil ? 52 : 58, alignment: .leading)
             ColumnHeader(title: "REQUESTS")
                 .frame(maxWidth: .infinity, alignment: .leading)
             ColumnHeader(title: "OK")

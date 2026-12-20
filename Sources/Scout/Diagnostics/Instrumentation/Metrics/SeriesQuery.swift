@@ -65,14 +65,16 @@ package struct MetricSeriesQuery: SeriesQuery {
     package var name: String?
     package var category: String?
     package var values: Values?
+    package var byVersion: Bool
     package var bucket: SeriesBucket
     package var reduce: Reduce
     package var range: Range<Date>
 
-    package init(name: String? = nil, category: String? = nil, values: Values? = nil, bucket: SeriesBucket = .day, reduce: Reduce = .sum, range: Range<Date>) {
+    package init(name: String? = nil, category: String? = nil, values: Values? = nil, byVersion: Bool = false, bucket: SeriesBucket = .day, reduce: Reduce = .sum, range: Range<Date>) {
         self.name = name
         self.category = category
         self.values = values
+        self.byVersion = byVersion
         self.bucket = bucket
         self.reduce = reduce
         self.range = range

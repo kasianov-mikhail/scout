@@ -11,7 +11,9 @@ extension IntMetricsEntry: RecordEncodable {
     static package let recordType = "IntMetric"
 
     package var record: Record {
-        metricRecord(type: Self.recordType, value: value)
+        var record = metricRecord(type: Self.recordType, value: value)
+        record["app_version"] = session?.appVersion
+        return record
     }
 }
 

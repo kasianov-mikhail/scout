@@ -25,25 +25,40 @@ private struct IncidentTileSkeleton {
 
 extension IncidentList {
     struct Placeholder: View {
-        @Binding var range: IncidentRange
+        var range: Binding<IncidentRange>?
+
+        private var isVersion: Bool {
+            range == nil
+        }
 
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
-                RangeStrip(selection: $range, ranges: IncidentRange.allCases, title: \.title)
-                    .padding(.horizontal, -.spaceGutter)
+                if let range {
+                    RangeStrip(selection: range, ranges: IncidentRange.allCases, title: \.title)
+                        .padding(.horizontal, -.spaceGutter)
+                }
 
                 SkeletonBar(width: 160, height: 9, delay: 0)
                     .matchingLineHeight(.sansRow)
-                    .padding(.top, .space4)
+                    .padding(.top, isVersion ? .space12 : .space4)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                SummaryDivider()
+                if isVersion {
+                    Separator()
+                        .padding(.top, .space12)
+                } else {
+                    SummaryDivider()
+                }
 
                 IncidentGrid(count: IncidentTileSkeleton.tiles.count) { index in
                     tile(index: index)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: "Loading"))
+
+                if isVersion {
+                    Separator()
+                }
             }
             .padding(.horizontal, .spaceGutter)
         }
@@ -57,16 +72,20 @@ extension IncidentList {
                 HStack(alignment: .bottom, spacing: .space8) {
                     SkeletonBar(width: tile.count, height: 24, delay: delay)
                         .padding(.bottom, .space4)
-                    SkeletonBar(width: tile.change, height: 10, delay: delay)
+                    if !isVersion {
+                        SkeletonBar(width: tile.change, height: 10, delay: delay)
+                    }
                 }
                 .frame(height: 34, alignment: .bottom)
+                .padding(.bottom, isVersion ? .space4 : 0)
 
                 incidentSkeletonLine(font: .monoValue, width: tile.name, height: 9, delay: delay)
                 incidentSkeletonLine(font: .monoCaption, width: 120, height: 8, delay: delay)
+                    .padding(.bottom, isVersion ? 13 : 0)
                 SkeletonBar(height: 28, delay: delay, cornerRadius: .radiusBar, fill: .surfaceGrey)
                     .padding(.top, .space4)
             }
-            .padding(.top, .space16)
+            .padding(.top, isVersion ? .space12 : .space16)
             .padding(.bottom, .space12)
             .padding(.leading, isLeading ? 0 : .space12)
             .padding(.trailing, isLeading ? .space12 : 0)

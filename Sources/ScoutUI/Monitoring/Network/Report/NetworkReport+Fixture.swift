@@ -58,6 +58,27 @@ extension NetworkReport: Fixture {
     }
 
     static func sample(hour: Date) -> NetworkReport {
-        report(starts: [hour.startOfHour], days: 0.1, bucket: .hour)
+        let versions = [("2.4.1", 248, 10, 4), ("2.4.0", 64, 2, 1), ("2.3.9", 23, 0, 0)]
+        var series: [MetricSeries] = []
+
+        for endpoint in NetworkEndpoint.samples {
+            for (version, count, errors, server) in versions {
+                let status = StatusBreakdown.sample(success: count - errors, clientError: errors - server, serverError: server)
+                var latency = LatencyHistogram()
+                latency.add(count: count / 7, at: 6)
+                latency.add(count: count / 3, at: 8)
+                latency.add(count: count / 10, at: 9)
+                latency.add(count: errors, at: 10)
+                latency.add(count: count - latency.total, at: 7)
+
+                let statuses = statusSeries(name: endpoint.name, date: hour.startOfHour, breakdown: status)
+                let latencies = latencySeries(name: endpoint.name, date: hour.startOfHour, histogram: latency)
+
+                series += (statuses + latencies).map {
+                    MetricSeries(name: $0.name, category: $0.category, version: version, points: $0.points)
+                }
+            }
+        }
+        return NetworkReport(series: series, bucket: .hour)
     }
 }

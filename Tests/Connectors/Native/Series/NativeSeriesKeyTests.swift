@@ -74,6 +74,39 @@ extension NativeSeriesTests {
         #expect(keyed.map(SeriesSnapshot.init) == full.map(SeriesSnapshot.init))
     }
 
+    @Test("An hourly metric keeps both attributed and legacy counts without duplicating totals")
+    func versionedMetrics() async throws {
+        let endpoint = "GET /a|b"
+        for (index, version) in ["2.0", "2.0", "1.0", nil].enumerated() {
+            var record = makeMetricRecord(id: "m-\(index)", name: endpoint, value: 1)
+            record["category"] = "status_2xx"
+            record["app_version"] = version
+            try await database.write(record: record)
+        }
+
+        let legacy = EntityWrite(
+            values: [
+                "date": .date(TestDate.reference.addingTimeInterval(10 * .hour)),
+                CatalogEntry.metricSeriesKey: .string(CatalogEntry.encodeSeriesKey(category: "status_2xx", name: endpoint)),
+                "value": .int(3),
+            ],
+            uuid: "legacy"
+        )
+
+        let store = try await database.resolve()
+        try await store.write([legacy], entity: IntMetricsEntry.recordType)
+
+        var query = MetricSeriesQuery(name: endpoint, values: .int, byVersion: true, bucket: .hour, range: range)
+        let split = try await database.metricSeries(matching: query)
+
+        #expect(split.map(\.version) == [nil, "1.0", "2.0"])
+        #expect(split.flatMap(\.points).map(\.value) == [4, 1, 2])
+
+        query.byVersion = false
+        let combined = try await database.metricSeries(matching: query)
+        #expect(combined.flatMap(\.points).map(\.value) == [7])
+    }
+
     private func latencyReads(besides names: [String]) async throws -> Int {
         let cloud = ScoutDBTesting.InMemoryDatabase()
         let database = probedDatabase(cloud: cloud)

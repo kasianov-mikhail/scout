@@ -84,6 +84,33 @@ struct NetworkProviderTests {
         #expect(report.percentiles(in: range) == expected.percentiles(in: range))
     }
 
+    @Test("An endpoint hour uses one versioned read and keeps unversioned points in the totals")
+    func versionBreakdown() async throws {
+        func sample(_ version: String?, _ category: String, _ count: Double) -> MetricSeries {
+            MetricSeries(name: "GET /a", category: category, version: version, points: [.init(date: base, value: count)])
+        }
+
+        let database = CategoryDatabaseStub(series: [
+            sample("1.0", "status_2xx", 2), sample("1.0", "status_5xx", 2),
+            sample("2.0", "status_2xx", 5), sample(nil, "status_4xx", 1),
+            sample("2.0", "timer_le_100", 5), sample("1.0", "timer_le_1000", 4),
+            makeSeries(name: "GET /b", category: "status_2xx", points: [(base, 9)]),
+        ])
+
+        let query = NetworkQuery(hour: base, name: "GET /a")
+        let provider = NetworkProvider(query: query)
+        let report = try await provider.fetch(in: database)
+        let versions = report.versions(name: "GET /a", range: query.range)
+
+        #expect(database.queries.count == 1)
+        #expect(database.queries.first?.byVersion == true)
+        #expect(report.endpoint(name: "GET /a", range: query.range)?.requests == 10)
+        #expect(versions.map(\.name) == ["2.0", "1.0"])
+        #expect(versions.map(\.requests) == [5, 4])
+        #expect(versions.map(\.successRate?.value) == [1, 0.5])
+        #expect(try #require(versions[0].p99) < #require(versions[1].p99))
+    }
+
     @Test("A week root query asks for daily points")
     func weekQuery() {
         let now = Date(year: 2026, month: 10, day: 25)

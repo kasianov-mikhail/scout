@@ -36,6 +36,7 @@ extension DemoDatabase: SeriesReader {
             name: query.name,
             category: query.category,
             values: query.values,
+            byVersion: query.byVersion,
             reduce: query.reduce,
             bucket: query.bucket,
             range: query.range
