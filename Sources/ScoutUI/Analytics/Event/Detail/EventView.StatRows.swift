@@ -88,7 +88,7 @@ extension EventView {
                         .frame(width: width * stats.todayBlue)
 
                     UnevenRoundedRectangle(bottomTrailingRadius: 2, topTrailingRadius: 2)
-                        .fill(Color.eventAboveUsual)
+                        .fill(Color.fillEventAboveUsual)
                         .frame(width: width * stats.todayAbove)
                         .offset(x: nowX)
                 }
@@ -129,7 +129,7 @@ extension EventView {
                         .frame(width: width * row.blue, height: 8)
 
                         UnevenRoundedRectangle(bottomTrailingRadius: 2, topTrailingRadius: 2)
-                            .fill(Color.eventAboveUsual)
+                            .fill(Color.fillEventAboveUsual)
                             .frame(width: width * row.above, height: 8)
                             .offset(x: usualX)
 

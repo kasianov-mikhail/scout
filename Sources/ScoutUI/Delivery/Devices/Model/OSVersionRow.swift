@@ -51,6 +51,6 @@ struct OSVersionRow: View {
 }
 
 func deviceOSColor(_ index: Int) -> Color {
-    let colors: [Color] = [.fillDevice, .deviceAccentSoft, .surfaceTrack]
+    let colors: [Color] = [.fillDevice, .fillDeviceSoft, .surfaceTrack]
     return colors[index % colors.count]
 }
