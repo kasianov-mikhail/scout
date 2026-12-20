@@ -66,7 +66,7 @@ struct HomeRetentionSection: View {
             }
 
             footer
-                .padding(.top, .space4)
+                .padding(.top, .space10)
         }
     }
 

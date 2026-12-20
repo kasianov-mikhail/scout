@@ -67,8 +67,9 @@ struct SettingsSegmentCell: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: hasDetail ? .rowSubtitle : .rowCompact)
-            .padding(.horizontal, .space8)
+            .frame(height: hasDetail ? .rowSubtitle : .rowRegular)
+            .padding(.leading, .space12)
+            .padding(.trailing, .space8)
             .background(isSelected ? Color.surfaceSelected : Color.clear)
 
             if showsDivider {

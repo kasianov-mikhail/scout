@@ -23,7 +23,7 @@ extension HomeActivitySection {
 
                 Separator()
             } content: {
-                HStack(alignment: .top, spacing: 0) {
+                HStack(alignment: .top, spacing: .space12) {
                     ForEach(HomeActivitySelection.allCases) { kind in
                         metric(kind: kind)
                     }
