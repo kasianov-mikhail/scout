@@ -53,7 +53,6 @@ struct HomeView: View {
         }
         .imageScale(.medium)
         .dynamicTypeSize(.large)
-        .preferredColorScheme(.light)
         .font(.sansBody)
         .environment(\.locale, Locale(identifier: "en_US"))
         .tint(tint.value)
