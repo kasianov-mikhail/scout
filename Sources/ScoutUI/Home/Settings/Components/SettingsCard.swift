@@ -40,7 +40,7 @@ struct SettingsReadoutRow: View {
         HStack(alignment: value == nil ? .center : .firstTextBaseline, spacing: .space4) {
             if let value {
                 Text(verbatim: value)
-                    .font(.scoutNumberS)
+                    .font(.roundedNumberS)
                     .lineLimit(1)
             } else {
                 SkeletonBar(width: skeletonWidth, height: 16, delay: 0)
@@ -48,7 +48,7 @@ struct SettingsReadoutRow: View {
 
             if let caption {
                 Text(verbatim: caption)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .lineLimit(1)
             } else if let captionSkeletonWidth {
@@ -73,7 +73,7 @@ struct SettingsCardAction: View {
                 Separator(axis: .vertical)
 
                 Text(verbatim: title)
-                    .font(.scoutRowStrong)
+                    .font(.sansRowStrong)
                     .foregroundStyle(color)
                     .padding(.horizontal, .gutter)
                     .frame(maxHeight: .infinity)

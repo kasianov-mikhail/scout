@@ -45,17 +45,17 @@ struct RetentionDayTabs: View {
 
         return VStack(alignment: .leading, spacing: .space2) {
             Text(verbatim: item.title)
-                .font(isActive ? .scoutCaptionStrong : .scoutCaption)
+                .font(isActive ? .sansCaptionStrong : .sansCaption)
                 .foregroundStyle(isActive ? Color.textPrimary : Color.textMuted)
 
             if let metric {
                 Text(verbatim: metric.rateLabel)
-                    .font(.scoutNumberM)
+                    .font(.roundedNumberM)
                     .monospacedDigit()
                     .frame(height: 26)
 
                 Text(verbatim: metric.pointsLabel)
-                    .font(.scoutFootnoteStrong)
+                    .font(.sansCaptionStrong)
                     .foregroundStyle(metric.isRising ? Color.trendPositive : Color.textMuted)
                     .frame(height: 14)
             } else {

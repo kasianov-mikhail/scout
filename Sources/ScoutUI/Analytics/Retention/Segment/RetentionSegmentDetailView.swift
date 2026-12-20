@@ -63,7 +63,7 @@ private struct RetentionSegmentWeekRow: View {
         VStack(spacing: 0) {
             HStack(spacing: .space8) {
                 Text(verbatim: week.dateLabel)
-                    .font(week.isCurrent ? .scoutRowStrong : .scoutRow)
+                    .font(week.isCurrent ? .sansRowStrong : .sansRow)
                     .frame(width: 64, alignment: .leading)
 
                 GeometryReader { proxy in

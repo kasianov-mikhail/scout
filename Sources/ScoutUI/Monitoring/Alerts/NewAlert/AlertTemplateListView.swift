@@ -18,11 +18,11 @@ struct AlertTemplateListView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: "What should Scout watch?")
-                        .font(.scoutHeadline)
+                        .font(.sansHeadline)
                         .padding(.top, .space20)
 
                     Text(verbatim: "Pick a starting point. You can change everything on the next step.")
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .foregroundStyle(Color.textMuted)
                         .padding(.top, .space8)
                         .bottomSpacing(.space8, separator: Separator())
@@ -83,11 +83,11 @@ struct AlertTemplateRow: View {
 
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: watch.templateTitle)
-                    .font(.scoutTitle)
+                    .font(.sansTitle)
                     .lineLimit(1)
 
                 Text(verbatim: watch.templateDetail)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .lineLimit(2)
                     .lineSpacing(3)
                     .foregroundStyle(Color.textMuted)

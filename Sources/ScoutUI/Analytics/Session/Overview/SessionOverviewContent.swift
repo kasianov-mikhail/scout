@@ -30,10 +30,10 @@ struct SessionOverviewContent: View {
 
                     if loading {
                         SkeletonBar(width: 174, height: 11, delay: 0)
-                            .matchingLineHeight(.scoutRow)
+                            .matchingLineHeight(.sansRow)
                     } else {
                         Text(verbatim: "\(counts.reduce(0, +).formatted(.count)) sessions · \(dates[0])–\(DateFormatter.monthDay.string(from: stats.today))")
-                            .font(.scoutRow)
+                            .font(.sansRow)
                     }
                 }
 
@@ -57,7 +57,7 @@ struct SessionOverviewContent: View {
                             }
 
                             Text(verbatim: "* Today is still in progress")
-                                .font(.scoutFootnote)
+                                .font(.sansMicro)
                                 .foregroundStyle(Color.textMuted)
                                 .padding(.top, .space12)
                         }
@@ -87,7 +87,7 @@ struct SessionOverviewContent: View {
                     selectedDay = max(stats.today.addingDay(1 - length), day)
                 } label: {
                     Text(verbatim: "\(length) days")
-                        .font(.scoutHeadline)
+                        .font(.sansHeadline)
                         .foregroundStyle(period == length ? Color.textPrimary : Color.textDisabled)
                         .id(period == length)
                 }
@@ -106,7 +106,7 @@ struct SessionOverviewContent: View {
                 .zoomTransition("dayStatistics", in: zoom)
         } label: {
             Text(verbatim: "View day statistics")
-                .font(.scoutRowStrong)
+                .font(.sansRowStrong)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: .rowRegular)
                 .zoomSource("dayStatistics", in: zoom)

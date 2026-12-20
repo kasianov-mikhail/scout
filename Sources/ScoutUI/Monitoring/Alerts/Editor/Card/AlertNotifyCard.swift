@@ -19,11 +19,11 @@ struct AlertNotifyCard: View {
                 HStack(spacing: .space8) {
                     VStack(alignment: .leading, spacing: .space2) {
                         Text(verbatim: "This iPhone")
-                            .font(.scoutRowStrong)
+                            .font(.sansRowStrong)
                             .foregroundStyle(notifies ? Color.fillAccent : Color.textPrimary)
 
                         Text(verbatim: notifies ? "Push notification" : "Off")
-                            .font(.scoutMicro)
+                            .font(.sansMicro)
                             .foregroundStyle(notifies ? Color.fillAccent.opacity(0.75) : Color.fillLevel)
                     }
 
@@ -31,7 +31,7 @@ struct AlertNotifyCard: View {
 
                     if notifies {
                         Image(systemName: "checkmark")
-                            .font(.scoutLabelCaps)
+                            .font(.sansLabelCaps)
                             .foregroundStyle(Color.textLink)
                     }
                 }

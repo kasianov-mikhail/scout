@@ -20,7 +20,7 @@ struct RangeStrip<Value: Hashable>: View {
                     selection = range
                 } label: {
                     Text(verbatim: title(range))
-                        .font(.scoutNumberL)
+                        .font(.roundedNumberL)
                         .foregroundStyle(range == selection ? Color.textPrimary : Color.pending)
                 }
                 .buttonStyle(.solid)

@@ -15,13 +15,13 @@ struct NetworkEndpointHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: .space6) {
             Text(verbatim: endpoint.path)
-                .font(.scoutRowMono)
+                .font(.monoRow)
                 .lineSpacing(3)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             summaryText
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundColor(Color.textMuted)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -36,7 +36,7 @@ struct NetworkEndpointHeader: View {
             return Text(verbatim: phrase)
         }
         return Text(verbatim: method)
-            .font(.scoutMonoLabel)
+            .font(.monoLabel)
             .foregroundColor(endpoint.methodColor)
             + Text(verbatim: " · " + phrase)
     }
@@ -65,14 +65,14 @@ extension NetworkEndpointHeader {
         var body: some View {
             VStack(alignment: .leading, spacing: .space6) {
                 Text(verbatim: " ")
-                    .font(.scoutRowMono)
+                    .font(.monoRow)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .overlay(alignment: .leading) {
                         SkeletonBar(width: 210, height: 9, delay: 0.08)
                     }
 
                 Text(verbatim: " ")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .overlay(alignment: .leading) {
                         HStack(spacing: .space6) {
                             SkeletonBar(width: 28, height: 9, delay: 0.08)

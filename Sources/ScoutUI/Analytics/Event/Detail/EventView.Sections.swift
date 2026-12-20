@@ -20,12 +20,12 @@ extension EventView {
                     } label: {
                         HStack(spacing: .space12) {
                             Image(systemName: "calendar.day.timeline.left")
-                                .font(.scoutBody)
+                                .font(.sansBody)
                                 .foregroundStyle(Color.textLink)
                                 .frame(width: 24)
 
                             Text(verbatim: "Show in timeline")
-                                .font(.scoutBody)
+                                .font(.sansBody)
                                 .foregroundStyle(Color.textLink)
 
                             Spacer(minLength: 0)

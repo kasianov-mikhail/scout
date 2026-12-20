@@ -84,7 +84,7 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
         VStack(alignment: .leading, spacing: .space6) {
             if let reason = element.reason {
                 Text(verbatim: reason)
-                    .font(.scoutRowMono)
+                    .font(.monoRow)
                     .foregroundStyle(Element.kind.detailColor)
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -92,7 +92,7 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
 
             if let meta = metaText(version: contextValue?.appVersion) {
                 meta
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
             }
 
@@ -111,13 +111,13 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
             parts.append(Text(verbatim: date))
         }
         if let accent = meta.accent {
-            parts.append(Text(verbatim: accent).foregroundColor(Element.kind.detailColor).font(.scoutCaptionStrong))
+            parts.append(Text(verbatim: accent).foregroundColor(Element.kind.detailColor).font(.sansCaptionStrong))
         }
         if let source = meta.source {
             parts.append(Text(verbatim: source))
         }
         if let version {
-            parts.append(Text(verbatim: version).font(.scoutValue))
+            parts.append(Text(verbatim: version).font(.monoValue))
         }
 
         guard let first = parts.first else {

@@ -48,7 +48,7 @@ extension AlertListView {
 
                 Button(action: onShowTemplates) {
                     Text(verbatim: "Start from a template")
-                        .font(.scoutBody)
+                        .font(.sansBody)
                         .foregroundStyle(Color.textLink)
                         .frame(height: .touchTarget)
                         .contentShape(Rectangle())

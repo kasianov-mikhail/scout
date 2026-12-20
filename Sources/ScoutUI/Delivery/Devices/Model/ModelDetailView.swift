@@ -107,9 +107,9 @@ struct ModelDetailView: View {
 
     private func subtitle(_ detail: ModelDetail) -> some View {
         (Text(verbatim: "\(detail.deviceCount) \(detail.deviceCount == 1 ? "device" : "devices") · \(detail.sessionCount.compact) sessions · ")
-            + Text(verbatim: "\(detail.crashCount)").foregroundColor(detail.crashCount > 0 ? .crashText : Color.fillLevel).font(.scoutRowStrong)
+            + Text(verbatim: "\(detail.crashCount)").foregroundColor(detail.crashCount > 0 ? .crashText : Color.fillLevel).font(.sansRowStrong)
             + Text(verbatim: " \(detail.crashCount == 1 ? "crash" : "crashes")"))
-            .font(.scoutRow)
+            .font(.sansRow)
             .foregroundStyle(Color.textMuted)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -67,10 +67,10 @@ struct ErrorView: View {
                 .foregroundStyle(Color.textCaution)
 
             Text(verbatim: "An error occurred")
-                .font(.scoutHeadline)
+                .font(.sansHeadline)
 
             description
-                .font(.scoutBody)
+                .font(.sansBody)
                 .multilineTextAlignment(.center)
 
             if let retry {

@@ -91,7 +91,7 @@ struct MetricDistributionDetailView<H: QuantileHistogram>: View {
             .padding(.horizontal, .gutter)
 
             Text(verbatim: "\(samples.formatted(.number.locale(Locale(identifier: "en_US")))) samples · change \(range.headlineComparison)")
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundStyle(Color.textMuted)
                 .padding(.top, .space8)
                 .padding(.horizontal, .gutter)

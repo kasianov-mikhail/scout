@@ -59,8 +59,8 @@ extension TimeInterval {
         self >= 1 ? .networkWarning : .textPrimary
     }
 
-    var networkP99Weight: Font.Weight {
-        self >= 1 ? .semibold : .regular
+    var networkP99Font: Font {
+        self >= 1 ? .monoValueStrong : .monoValue
     }
 }
 
@@ -73,8 +73,8 @@ extension Optional where Wrapped == TimeInterval {
         map(\.networkP99Color) ?? .textMuted
     }
 
-    var networkP99Weight: Font.Weight {
-        map(\.networkP99Weight) ?? .regular
+    var networkP99Font: Font {
+        map(\.networkP99Font) ?? .monoValue
     }
 }
 

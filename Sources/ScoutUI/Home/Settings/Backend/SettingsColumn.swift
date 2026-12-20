@@ -19,13 +19,13 @@ struct SettingsColumn: View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: title)
-                    .font(.scoutMicro)
+                    .font(.sansMicro)
                     .foregroundStyle(Color.textMuted)
                     .lineLimit(1)
 
                 if let value {
                     Text(verbatim: value)
-                        .font(.scoutRowStrong)
+                        .font(.sansRowStrong)
                         .lineLimit(1)
                 } else {
                     SkeletonBar(width: skeletonWidth, height: 11, delay: 0)

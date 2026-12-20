@@ -36,7 +36,7 @@ struct ErrorActionButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.scoutTitle)
+            .font(.sansTitle)
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity)
             .frame(height: 50)

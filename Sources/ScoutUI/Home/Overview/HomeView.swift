@@ -54,7 +54,7 @@ struct HomeView: View {
         .imageScale(.medium)
         .dynamicTypeSize(.large)
         .preferredColorScheme(.light)
-        .font(.scoutBody)
+        .font(.sansBody)
         .environment(\.locale, Locale(identifier: "en_US"))
         .tint(tint.value)
         .environment(\.database, backend?.database ?? DefaultDatabase())

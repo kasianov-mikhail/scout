@@ -76,7 +76,7 @@ struct NetworkView: View {
                 .padding(.horizontal, -.gutter)
 
             Text(verbatim: summary.text)
-                .font(.scoutRow)
+                .font(.sansRow)
                 .foregroundStyle(Color.textMuted)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, .space4)

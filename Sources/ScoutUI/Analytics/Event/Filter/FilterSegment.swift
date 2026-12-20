@@ -21,7 +21,7 @@ struct FilterSegment: View {
         Button(action: action) {
             HStack(spacing: 0) {
                 Text(verbatim: title)
-                    .font(isSelected ? .scoutRowStrong : .scoutRow)
+                    .font(isSelected ? .sansRowStrong : .sansRow)
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .padding(.horizontal, .space8)

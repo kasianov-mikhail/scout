@@ -13,7 +13,7 @@ struct ColumnHeader: View {
 
     var body: some View {
         Text(verbatim: title)
-            .font(.scoutLabelCaps)
+            .font(.sansLabelCaps)
             .tracking(0.3)
             .foregroundStyle(color)
     }

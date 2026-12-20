@@ -124,7 +124,7 @@ struct AxisLabelRow: View {
 
             Text(verbatim: end)
         }
-        .font(.book(size: 10, design: design))
+        .font(design == .monospaced ? .monoCaption : .sansMicro)
         .foregroundStyle(Color.textMuted)
         .padding(.top, topInset)
     }

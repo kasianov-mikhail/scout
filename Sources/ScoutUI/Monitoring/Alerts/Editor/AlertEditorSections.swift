@@ -16,7 +16,7 @@ struct AlertSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: .space8) {
             Text(verbatim: title.uppercased())
-                .font(.scoutFootnoteStrong)
+                .font(.sansLabelCaps)
                 .tracking(0.3)
                 .foregroundStyle(Color.textMuted)
 
@@ -44,7 +44,7 @@ struct AlertCard<Content: View>: View {
 struct AlertFooter: View {
     var body: some View {
         Text(footerText)
-            .font(.scoutCaption)
+            .font(.sansCaption)
             .lineSpacing(2)
             .foregroundStyle(Color.textMuted)
             .padding(.top, .space4)
@@ -66,7 +66,7 @@ struct AlertCloseButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "xmark")
-                .font(.scoutCaptionStrong)
+                .font(.sansCaptionStrong)
         }
         .foregroundStyle(Color.textPrimary)
         .accessibilityLabel(Text(verbatim: "Close"))
@@ -113,7 +113,7 @@ struct AlertSaveButton: View {
     private var button: some View {
         Button(action: action) {
             Image(systemName: "checkmark")
-                .font(.scoutRowStrong)
+                .font(.sansRowStrong)
         }
     }
 }
@@ -124,7 +124,7 @@ struct AlertChangeLabel: View {
             Separator(axis: .vertical)
 
             Text(verbatim: "Change")
-                .font(.scoutRowStrong)
+                .font(.sansRowStrong)
                 .foregroundStyle(Color.textLink)
                 .frame(maxWidth: .infinity)
         }

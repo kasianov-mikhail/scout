@@ -72,12 +72,12 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
     private var message: some View {
         VStack(alignment: .leading, spacing: .space6) {
             Text(verbatim: summary.message)
-                .font(.scoutRowMono)
+                .font(.monoRow)
                 .lineSpacing(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(verbatim: summary.meta)
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundStyle(Color.textMuted)
         }
     }
@@ -119,13 +119,13 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
                 row: { crash in
                     HStack(spacing: .space8) {
                         Text(verbatim: crash.date?.relativeString ?? "")
-                            .font(.scoutRow)
+                            .font(.sansRow)
 
                         Spacer()
 
                         if let label = IncidentBreakdown.sample.occurrenceLabel(record: crash) {
                             Text(verbatim: label)
-                                .font(.scoutCaption)
+                                .font(.sansCaption)
                                 .foregroundStyle(Color.textMuted)
                                 .lineLimit(1)
                         }
