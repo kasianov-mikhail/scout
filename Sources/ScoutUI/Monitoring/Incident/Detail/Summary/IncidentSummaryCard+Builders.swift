@@ -8,75 +8,74 @@
 import Foundation
 import Scout
 
-extension IncidentSummaryCard {
-    static func occurrences<Element: Incident>(records: [Element], previous: [Element], range: IncidentRange, value: String, now: Date = Date()) -> Self {
-        let slices = range.slices(now: now)
-        var bars = [Double](repeating: 0, count: slices.count)
+extension IncidentOccurrencesProvider {
+    func comparison(for group: IncidentGroup<Element>) -> IncidentComparison<Element> {
+        IncidentComparison(records: group.records, previous: previousRecords, range: range, now: now)
+    }
+}
 
-        for record in records {
-            guard let date = record.date, let index = slices.firstIndex(where: { $0.contains(date) }) else {
+struct IncidentComparison<Element: Incident> {
+    private let records: [Element]
+    private let previous: [Element]
+    private let buckets: [[Int]]
+
+    init(records: [Element], previous: [Element], range: IncidentRange, now: Date) {
+        self.records = records
+        self.previous = previous
+
+        let slices = range.slices(now: now)
+        var buckets = [[Int]](repeating: [], count: slices.count)
+        for (index, record) in records.enumerated() {
+            guard let date = record.date, let bucket = slices.firstIndex(where: { $0.contains(date) }) else {
                 continue
             }
-            bars[index] += 1
+            buckets[bucket].append(index)
         }
 
-        return Self(title: Element.kind.occurrencesTitle, value: value, change: percentChange(current: Double(records.count), previous: Double(previous.count)), bars: bars)
+        self.buckets = buckets
     }
 
-    static func devices<Element: Incident>(records: [Element], previous: [Element], range: IncidentRange, value: String, now: Date = Date()) -> Self {
-        let slices = range.slices(now: now)
-        var devices = [Set<UUID>](repeating: [], count: slices.count)
+    func occurrences(value: String) -> IncidentSummaryCard {
+        let bars = buckets.map { Double($0.count) }
+        let change = Self.percentChange(current: Double(records.count), previous: Double(previous.count))
+        return IncidentSummaryCard(title: Element.kind.occurrencesTitle, value: value, change: change, bars: bars)
+    }
 
-        for record in records {
-            guard let date = record.date, let deviceID = record.deviceID, let index = slices.firstIndex(where: { $0.contains(date) }) else {
-                continue
-            }
-            devices[index].insert(deviceID)
-        }
-
+    func devices(value: String) -> IncidentSummaryCard {
         let current = Set(records.compactMap(\.deviceID))
         let before = Set(previous.compactMap(\.deviceID))
+        let bars = buckets.map { indices in
+            Double(Set(indices.compactMap { records[$0].deviceID }).count)
+        }
 
-        let bars = devices.map { Double($0.count) }
-        return Self(title: "DEVICES", value: value, change: percentChange(current: Double(current.count), previous: Double(before.count)), bars: bars)
+        return IncidentSummaryCard(title: "DEVICES", value: value, change: Self.percentChange(current: Double(current.count), previous: Double(before.count)), bars: bars)
     }
 
-    static func longest(records: [Hang], previous: [Hang], range: IncidentRange, now: Date = Date()) -> Self {
-        let slices = range.slices(now: now)
-        var bars = [Double](repeating: 0, count: slices.count)
-
-        for record in records {
-            guard let date = record.date, let index = slices.firstIndex(where: { $0.contains(date) }) else {
-                continue
-            }
-            bars[index] = max(bars[index], record.duration)
+    func longest() -> IncidentSummaryCard where Element == Hang {
+        let bars = buckets.map { indices in
+            indices.reduce(0.0) { max($0, records[$1].duration) }
         }
 
         let peak = records.map(\.duration).max() ?? 0
         let before = previous.map(\.duration).max() ?? 0
-        return Self(title: "LONGEST", value: peak.duration, change: durationChange(current: peak, previous: before), bars: bars)
+        return IncidentSummaryCard(title: "LONGEST", value: peak.duration, change: Self.durationChange(current: peak, previous: before), bars: bars)
     }
 
-    static func peak(records: [ResourceException], previous: [ResourceException], range: IncidentRange, now: Date = Date()) -> Self {
-        let slices = range.slices(now: now)
-        var bars = [Double](repeating: 0, count: slices.count)
-
-        for record in records {
-            guard let amount = ResourceAmount(reason: record.reason), let date = record.date, let index = slices.firstIndex(where: { $0.contains(date) }) else {
-                continue
-            }
-            bars[index] = max(bars[index], amount.value)
+    func peak() -> IncidentSummaryCard where Element == ResourceException {
+        let amounts = records.map { ResourceAmount(reason: $0.reason) }
+        let bars = buckets.map { indices in
+            indices.reduce(0.0) { max($0, amounts[$1]?.value ?? 0) }
         }
 
-        let maximum = records.compactMap { ResourceAmount(reason: $0.reason) }.max { $0.value < $1.value }
+        let maximum = amounts.lazy.compactMap { $0 }.max { $0.value < $1.value }
         let before = previous.compactMap { ResourceAmount(reason: $0.reason) }.map(\.value).max() ?? 0
         let peak = maximum ?? ResourceAmount(value: 0, unit: "")
         let kind = records.compactMap(\.resourceKind).first
-        return Self(title: kind?.peakTitle ?? "PEAK", value: peak.text, change: amountChange(peak: peak, previous: before), bars: bars)
+        return IncidentSummaryCard(title: kind?.peakTitle ?? "PEAK", value: peak.text, change: Self.amountChange(peak: peak, previous: before), bars: bars)
     }
 }
 
-extension IncidentSummaryCard {
+extension IncidentComparison {
     private static func percentChange(current: Double, previous: Double) -> String? {
         guard previous > 0 else {
             return nil
