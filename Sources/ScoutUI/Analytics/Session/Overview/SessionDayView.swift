@@ -23,10 +23,10 @@ struct SessionDayView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Section {
                     Text(verbatim: (isToday ? "Today, " : "") + DateFormatter(format: isToday ? "MMM d" : "EEE, MMM d").string(from: day))
-                        .font(.scoutHeadline)
+                        .font(.sansHeadline)
 
                     Text(verbatim: "\(stats.totals[day, default: 0].formatted(.count)) sessions · \(stats.users[day, default: 0].formatted(.count)) active users")
-                        .font(.scoutRow)
+                        .font(.sansRow)
                 }
 
                 weeklyChange(hours: hours, isToday: isToday)
@@ -40,7 +40,7 @@ struct SessionDayView: View {
 
                     if isToday {
                         Text(verbatim: String(format: "%02d:00–%02d:00 is still in progress", stats.currentHour, stats.currentHour + 1))
-                            .font(.scoutFootnote).foregroundStyle(Color.textMuted).padding(.top, .space8)
+                            .font(.sansMicro).foregroundStyle(Color.textMuted).padding(.top, .space8)
                     }
                 }
             }
@@ -63,13 +63,14 @@ struct SessionDayView: View {
         } content: {
             VStack(alignment: .leading, spacing: .space4) {
                 if available {
-                    Text(verbatim: delta.formatted(.number.locale(Locale(identifier: "en_US")).sign(strategy: .always()))).font(.system(size: 38, weight: .bold, design: .rounded))
+                    Text(verbatim: delta.formatted(.number.locale(Locale(identifier: "en_US")).sign(strategy: .always())))
+                        .font(.roundedNumberXL)
                 } else {
                     EmptyBar(width: 88, height: 32)
                 }
 
                 SessionChangeDescription(delta: delta, previous: available ? previous : nil)
-                    .font(.scoutRow).foregroundStyle(Color.textSecondary)
+                    .font(.sansRow).foregroundStyle(Color.textSecondary)
             }
 
             VStack(spacing: 6) {
@@ -106,7 +107,7 @@ private struct SessionComparisonBar: View {
                 EmptyBar(width: 48, height: 8)
             }
         }
-        .font(.scoutCode)
+        .font(.monoValue)
     }
 }
 

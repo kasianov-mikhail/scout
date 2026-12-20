@@ -28,7 +28,7 @@ struct FilterChips: View {
                                 Image(systemName: "xmark")
                                     .imageScale(.small)
                             }
-                            .font(.scoutFootnote)
+                            .font(.sansCaption)
                             .foregroundStyle(Color.textLink)
                             .padding(.horizontal, .space10)
                             .padding(.vertical, .space6)

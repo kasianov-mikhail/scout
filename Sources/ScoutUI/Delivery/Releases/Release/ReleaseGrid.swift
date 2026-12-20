@@ -22,7 +22,7 @@ struct ReleaseGrid: View {
                 }
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
 
     @ViewBuilder

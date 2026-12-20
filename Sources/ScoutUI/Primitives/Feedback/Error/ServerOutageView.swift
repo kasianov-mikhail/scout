@@ -22,20 +22,20 @@ struct ServerOutageView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: .space8) {
                     Circle()
-                        .fill(Color.errorAccent)
+                        .fill(Color.fillDanger)
                         .frame(width: 8, height: 8)
 
                     Text(verbatim: "Down for \(downFor)")
-                        .font(.scoutRowStrong)
+                        .font(.sansRowStrong)
                         .foregroundStyle(Color.textDanger)
                 }
 
                 Text(verbatim: "Scout server is down")
-                    .font(.scoutHeadline)
+                    .font(.sansHeadline)
                     .padding(.top, .space6)
 
                 Text(verbatim: "No answer since \(since). Events wait on the devices and upload when it is back.")
-                    .font(.scoutBody)
+                    .font(.sansBody)
                     .lineSpacing(4)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space8)
@@ -48,7 +48,7 @@ struct ServerOutageView: View {
                     Spacer(minLength: 0)
                     Text(verbatim: "now")
                 }
-                .font(.scoutFootnote)
+                .font(.sansMicro)
                 .foregroundStyle(Color.textMuted)
                 .padding(.top, .space6)
 
@@ -57,7 +57,7 @@ struct ServerOutageView: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .padding(.top, 120)
         } actions: {
             Button(action: check) {
@@ -71,7 +71,7 @@ struct ServerOutageView: View {
         HStack(spacing: .space2) {
             ForEach(0..<24, id: \.self) { index in
                 RoundedRectangle(cornerRadius: .radiusBar, style: .continuous)
-                    .fill(index == 23 ? Color.errorAccent : Color.surfaceSkeleton)
+                    .fill(index == 23 ? Color.fillDanger : Color.surfaceSkeleton)
                     .frame(maxWidth: .infinity)
                     .frame(height: 36)
             }
@@ -98,7 +98,7 @@ struct ServerOutageView: View {
                 Text(verbatim: value)
                     .monospacedDigit()
             }
-            .font(.scoutBody)
+            .font(.sansBody)
             .frame(height: .rowRegular)
 
             Separator()

@@ -19,15 +19,15 @@ struct AlertListLegend: View {
                 Spacer()
                 Text(verbatim: "now")
             }
-            .font(.scoutAxis)
+            .font(.monoCaption)
             .foregroundStyle(Color.textMuted)
             .opacity(showsAxis ? 1 : 0)
 
             HStack(spacing: .space12) {
                 legendItem(color: Color.fillLevel, title: "breached")
-                legendItem(color: Color.textDanger, title: "firing now")
+                legendItem(color: Color.fillDangerStrong, title: "firing now")
             }
-            .font(.scoutFootnote)
+            .font(.sansMicro)
             .foregroundStyle(Color.textMuted)
         }
     }

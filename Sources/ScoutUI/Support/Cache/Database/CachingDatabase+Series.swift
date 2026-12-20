@@ -21,6 +21,10 @@ extension CachingDatabase: SeriesReader {
         try await series(matching: query, fetch: base.metricSeries)
     }
 
+    func metricDistribution(matching query: MetricDistributionQuery) async throws -> [MetricSeries] {
+        try await series(matching: query, fetch: base.metricDistribution)
+    }
+
     private func series<Query: CacheableQuery>(matching query: Query, fetch: (Query) async throws -> [MetricSeries]) async throws -> [MetricSeries] {
         let lower = query.bucket.start(of: query.range.lowerBound)
         let frozenUpper = query.bucket.start(of: min(query.range.upperBound, now().startOfWeek.addingWeek(-1)))
@@ -51,6 +55,12 @@ extension CachingDatabase: SeriesReader {
         }
 
         return MetricSeries.combined(cached: records, fetched: fetched)
+    }
+}
+
+extension MetricDistributionQuery: CacheableQuery {
+    var fingerprint: String {
+        "distribution|\(bucket.rawValue)|\(categories.joined(separator: ","))|\(name)"
     }
 }
 

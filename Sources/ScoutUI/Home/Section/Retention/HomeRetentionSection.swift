@@ -66,13 +66,13 @@ struct HomeRetentionSection: View {
             }
 
             footer
-                .padding(.top, .space4)
+                .padding(.top, .space10)
         }
     }
 
     private var footer: some View {
         Text(verbatim: "Gray: installs that week · green: kept")
-            .font(.scoutCaption)
+            .font(.sansCaption)
             .foregroundStyle(Color.textMuted)
     }
 }
@@ -86,7 +86,7 @@ private struct RetentionRowContent: View {
         VStack(spacing: 0) {
             HStack(spacing: .space10) {
                 Text(verbatim: DateFormatter.monthDay.string(from: week.start))
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .frame(width: 56, alignment: .leading)
 
                 RetentionBar(week: week, maxInstalls: maxInstalls)
@@ -95,7 +95,7 @@ private struct RetentionRowContent: View {
                 value
                     .frame(width: 84, alignment: .trailing)
             }
-            .frame(height: .rowTable)
+            .frame(height: .rowRegular)
 
             if showsDivider {
                 Separator.dashed
@@ -109,17 +109,17 @@ private struct RetentionRowContent: View {
         if let kept = week.kept, let rate = week.rate {
             HStack(spacing: 0) {
                 Text(verbatim: "\(kept)")
-                    .font(.scoutValueStrong)
-                    .foregroundStyle(Color.positive)
+                    .font(.monoValueStrong)
+                    .foregroundStyle(Color.textSuccess)
 
                 Text(verbatim: " · \(Int((rate * 100).rounded()))%")
                     .foregroundStyle(Color.textMuted)
             }
-            .font(.scoutValue)
+            .font(.monoValue)
         } else {
             Text(verbatim: week.pendingLabel ?? "—")
-                .font(.scoutValue)
-                .foregroundStyle(Color.pending)
+                .font(.monoValue)
+                .foregroundStyle(Color.textSecondary)
         }
     }
 }

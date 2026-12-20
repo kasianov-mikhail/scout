@@ -17,11 +17,11 @@ extension EventView {
                     HStack(alignment: .firstTextBaseline) {
                         HStack(alignment: .firstTextBaseline, spacing: .space6) {
                             Text(verbatim: "Today")
-                                .font(.scoutRowStrong)
+                                .font(.sansRowStrong)
 
                             if stats != nil {
                                 Text(verbatim: "so far")
-                                    .font(.scoutMicro)
+                                    .font(.sansMicro)
                                     .foregroundStyle(Color.textMuted)
                             }
                         }
@@ -55,12 +55,14 @@ extension EventView {
                             Text(verbatim: label)
                         }
                     }
-                    .font(.scoutAxis)
+                    .font(.monoCaption)
                     .foregroundStyle(Color.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, .space6)
+                    .frame(height: 18, alignment: .top)
                 }
                 .padding(.top, .space12)
-                .frame(height: 72, alignment: .top)
+                .padding(.bottom, .space8)
 
                 Separator()
             }
@@ -79,14 +81,14 @@ extension EventView {
 
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: .radiusBar)
-                        .fill(Color.metricTrack)
+                        .fill(Color.surfaceTrack)
 
                     RoundedRectangle(cornerRadius: .radiusBar)
                         .fill(Color.fillAccent)
                         .frame(width: width * stats.todayBlue)
 
                     UnevenRoundedRectangle(bottomTrailingRadius: 2, topTrailingRadius: 2)
-                        .fill(Color.eventAboveUsual)
+                        .fill(Color.fillEventAboveUsual)
                         .frame(width: width * stats.todayAbove)
                         .offset(x: nowX)
                 }
@@ -114,7 +116,7 @@ extension EventView {
 
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: .radiusBar)
-                            .fill(Color.metricTrack)
+                            .fill(Color.surfaceTrack)
                             .frame(height: 8)
 
                         UnevenRoundedRectangle(
@@ -127,7 +129,7 @@ extension EventView {
                         .frame(width: width * row.blue, height: 8)
 
                         UnevenRoundedRectangle(bottomTrailingRadius: 2, topTrailingRadius: 2)
-                            .fill(Color.eventAboveUsual)
+                            .fill(Color.fillEventAboveUsual)
                             .frame(width: width * row.above, height: 8)
                             .offset(x: usualX)
 
@@ -165,7 +167,7 @@ extension EventView {
             VStack(spacing: 0) {
                 HStack(spacing: .space8) {
                     Text(verbatim: title)
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .lineLimit(1)
                         .frame(width: 76, alignment: .leading)
 
@@ -175,7 +177,7 @@ extension EventView {
                     value()
                         .frame(width: 44, alignment: .trailing)
                 }
-                .frame(height: .rowTable)
+                .frame(height: .rowCompact)
 
                 Separator.dashed
             }
@@ -187,7 +189,7 @@ extension EventView {
 
         var body: some View {
             Text(verbatim: EventStats.countLabel(count))
-                .font(.scoutValue)
+                .font(.monoValue)
                 .monospacedDigit()
                 .lineLimit(1)
                 .foregroundStyle(count == 0 ? Color.lineSeparator : Color.textPrimary)

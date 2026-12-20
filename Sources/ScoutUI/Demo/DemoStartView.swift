@@ -24,25 +24,25 @@ struct DemoStartView: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: "DEMO")
-                    .font(.scoutFootnoteStrong)
+                    .font(.sansLabelCaps)
                     .tracking(0.72)
                     .foregroundStyle(Color.textCaution)
                     .frame(height: 16)
                     .badgeStyle(fill: Color.tintCaution)
                     .overlay {
                         RoundedRectangle(cornerRadius: .radiusBadge)
-                            .strokeBorder(Color.lineTintCaution, lineWidth: .hairline)
+                            .strokeBorder(Color.lineTintCaution, lineWidth: .strokeHairline)
                     }
 
                 Text(verbatim: "Pick a day to explore")
-                    .font(.scoutHeadline)
+                    .font(.sansHeadline)
                     .frame(height: 34, alignment: .leading)
                     .padding(.top, .space12)
 
                 (Text(verbatim: "Each one is sample data from ")
                     + Text(verbatim: "northwind-shop").foregroundColor(Color.textPrimary)
                     + Text(verbatim: ", a made-up store. Same app, different trouble."))
-                    .font(.scoutBody)
+                    .font(.sansBody)
                     .lineSpacing(4)
                     .foregroundStyle(Color.textSecondary)
                     .frame(minHeight: 46, alignment: .top)
@@ -63,12 +63,12 @@ struct DemoStartView: View {
                 .hapticFeedback(.selection, trigger: selection)
 
                 Text(verbatim: "Switch the day any time in Settings.")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, 14)
             }
             .padding(.top, 98)
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
 
             Spacer(minLength: 0)
 
@@ -80,15 +80,15 @@ struct DemoStartView: View {
 
                 Button(action: addToApp) {
                     Text(verbatim: "Add Scout to your app")
-                        .font(.scoutBody)
+                        .font(.sansBody)
                         .foregroundStyle(Color.textLink)
                         .frame(maxWidth: .infinity)
-                        .frame(height: .touchTarget)
+                        .frame(height: .sizeTouchTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.solid)
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .padding(.bottom, 30)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

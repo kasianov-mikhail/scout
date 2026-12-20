@@ -27,9 +27,9 @@ struct TimelineRow: View {
             }
 
             if entry.showsSeparator {
-                Separator(color: .timelineSeparator)
+                Separator(color: .lineSubtle)
                     .padding(.leading, 72)
-                    .padding(.trailing, .gutter)
+                    .padding(.trailing, .spaceGutter)
             }
         }
         .background(alignment: .topLeading) {
@@ -45,18 +45,18 @@ struct TimelineRow: View {
 
     private var content: some View {
         HStack(spacing: .space8) {
-            text(entry.title)
+            entry.title
 
             if let subtitle = entry.subtitle {
-                text(subtitle)
+                subtitle
                     .layoutPriority(-1)
             }
 
             if let chip = entry.chip {
                 Text(verbatim: chip)
-                    .font(.scoutBadge)
-                    .foregroundStyle(Color.textOnFill)
-                    .lineLimit(1)
+                    .font(.sansBadge)
+                    .foregroundStyle(entry.kind == .crash || entry.kind == .hang ? Color.textOnStatus : Color.textOnFill)
+                    .fixedSize()
                     .badgeStyle(fill: chipColor)
             }
 
@@ -64,26 +64,21 @@ struct TimelineRow: View {
 
             if let time = entry.time {
                 Text(verbatim: time)
-                    .font(.scoutCode)
-                    .foregroundStyle(Color.timelineMuted)
-                    .layoutPriority(1)
+                    .font(.monoValue)
+                    .foregroundStyle(Color.textSecondary)
+                    .fixedSize()
             }
         }
         .padding(.leading, 72)
-        .padding(.trailing, .gutter)
+        .padding(.trailing, .spaceGutter)
         .frame(height: entry.height)
     }
 
-    private func text(_ label: TimelineEntry.Label) -> some View {
-        Text(verbatim: label.text)
-            .font(.weighted(size: label.size, weight: label.weight, design: label.monospaced ? .monospaced : .default))
-            .italic(label.italic)
-            .foregroundStyle(label.color)
-            .lineLimit(1)
-    }
-
     private var chipColor: Color {
-        entry.kind.incident?.timelineColor ?? Color.fillAccent
+        if entry.kind.incident == .crash {
+            return .fillDangerStrong
+        }
+        return entry.kind.incident?.color ?? .fillAccent
     }
 }
 

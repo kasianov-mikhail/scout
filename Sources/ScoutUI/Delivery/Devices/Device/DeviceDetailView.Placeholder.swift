@@ -17,14 +17,14 @@ extension DeviceDetailView {
                 RangeStrip(selection: $range, ranges: IncidentRange.allCases, title: \.title)
 
                 SkeletonBar(width: 194, height: 9, delay: 0)
-                    .matchingLineHeight(.scoutRow)
+                    .matchingLineHeight(.sansRow)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, .space4)
                     .bottomSpacing(.space12, separator: Separator())
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 stats
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 SessionsSection.Placeholder()
 
@@ -86,10 +86,10 @@ extension DeviceDetailView {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: .space2) {
                     SkeletonBar(width: 28, height: 18, delay: 0.08)
-                        .matchingLineHeight(.scoutNumberL)
+                        .matchingLineHeight(.roundedNumberL)
 
                     SkeletonBar(width: 40, height: 7, delay: 0.08)
-                        .matchingLineHeight(.scoutCaption)
+                        .matchingLineHeight(.sansCaption)
                 }
                 .padding(.vertical, .space12)
                 .padding(.leading, leading)

@@ -15,13 +15,13 @@ struct ActivityDayRow: View {
         VStack(spacing: 0) {
             HStack(spacing: .space8) {
                 Text(verbatim: row.dayLabel)
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .frame(width: 64, alignment: .leading)
 
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: .radiusBar)
-                            .fill(Color.trendTrack)
+                            .fill(Color.tintSuccess)
                         RoundedRectangle(cornerRadius: .radiusBar)
                             .fill(Color.fillSuccess)
                             .frame(width: proxy.size.width * row.fraction)
@@ -31,15 +31,15 @@ struct ActivityDayRow: View {
                 .frame(height: 8)
 
                 Text(verbatim: row.valueLabel)
-                    .font(.scoutRowMono)
+                    .font(.monoRow)
                     .frame(width: 52, alignment: .trailing)
 
                 Text(verbatim: row.deltaLabel)
-                    .font(.scoutCaption)
-                    .foregroundStyle(row.isRising ? Color.trendPositive : Color.fillLevel)
+                    .font(.sansCaption)
+                    .foregroundStyle(row.isRising ? Color.textSuccess : Color.textMuted)
                     .frame(width: 52, alignment: .trailing)
             }
-            .frame(height: .rowTable)
+            .frame(height: .rowCompact)
 
             if !row.isOldest {
                 Separator.dashed
@@ -61,7 +61,7 @@ struct ActivityDayRow: View {
                 ActivityDayRow(row: row)
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

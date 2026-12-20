@@ -103,14 +103,14 @@ struct CrashGroupDetailView: View {
             HStack(spacing: .space8) {
                 if let date = crash.date {
                     Text(verbatim: date.relativeString)
-                        .font(.scoutRow)
+                        .font(.sansRow)
                 }
 
                 Spacer()
 
                 if let label = breakdown.value?.occurrenceLabel(record: crash) {
                     Text(verbatim: label)
-                        .font(.scoutCaption)
+                        .font(.sansCaption)
                         .foregroundStyle(Color.textMuted)
                         .lineLimit(1)
                 }

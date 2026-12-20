@@ -10,7 +10,7 @@ import SwiftUI
 struct NetworkEndpointListHeader: View {
     var body: some View {
         HStack(spacing: .space8) {
-            ColumnHeader(title: "REQUESTS ↓", color: .networkAccent)
+            ColumnHeader(title: "REQUESTS ↓", color: .textLink)
                 .frame(maxWidth: .infinity, alignment: .leading)
             ColumnHeader(title: "OK")
                 .frame(width: 56, alignment: .trailing)
@@ -26,7 +26,7 @@ struct NetworkLedgerHeader: View {
 
     var body: some View {
         HStack(spacing: .space8) {
-            ColumnHeader(title: primary + " ↓", color: .networkAccent)
+            ColumnHeader(title: primary + " ↓", color: .textLink)
                 .frame(width: 58, alignment: .leading)
             ColumnHeader(title: "REQUESTS")
                 .frame(maxWidth: .infinity, alignment: .leading)

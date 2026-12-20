@@ -16,17 +16,17 @@ struct RetentionValueLabel: View {
         if let kept, let rate {
             HStack(spacing: 0) {
                 Text(verbatim: kept)
-                    .font(.scoutValueStrong)
-                    .foregroundStyle(Color.trendPositive)
+                    .font(.monoValueStrong)
+                    .foregroundStyle(Color.textSuccess)
 
                 Text(verbatim: " · \(rate)")
                     .foregroundStyle(Color.textMuted)
             }
-            .font(.scoutValue)
+            .font(.monoValue)
         } else {
             Text(verbatim: pending ?? "—")
-                .font(.scoutValue)
-                .foregroundStyle(Color.pending)
+                .font(.monoValue)
+                .foregroundStyle(Color.textSecondary)
         }
     }
 }

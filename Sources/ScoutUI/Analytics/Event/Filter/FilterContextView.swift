@@ -41,8 +41,8 @@ private struct FilterIDField: View {
             FilterBox {
                 HStack(spacing: 0) {
                     Text(verbatim: text.isEmpty ? placeholder : text)
-                        .font(text.isEmpty ? .scoutBody : .scoutRowMono)
-                        .foregroundStyle(!isValid ? Color.fillDanger : text.isEmpty ? Color.textDisabled : Color.textPrimary)
+                        .font(text.isEmpty ? .sansBody : .monoRow)
+                        .foregroundStyle(!isValid ? Color.textDanger : text.isEmpty ? Color.textMuted : Color.textPrimary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .padding(.horizontal, .space8)
@@ -53,9 +53,9 @@ private struct FilterIDField: View {
                             Separator(axis: .vertical)
 
                             Text(verbatim: text.isEmpty ? "Paste" : "Clear")
-                                .font(.scoutRowStrong)
-                                .foregroundStyle(Color.filterAccent)
-                                .padding(.horizontal, .gutter)
+                                .font(.sansRowStrong)
+                                .foregroundStyle(Color.textLink)
+                                .padding(.horizontal, .spaceGutter)
                                 .frame(maxHeight: .infinity)
                         }
                         .contentShape(Rectangle())
@@ -67,7 +67,7 @@ private struct FilterIDField: View {
 
             if !isValid {
                 Text(verbatim: "Not a valid ID")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textDanger)
             }
         }

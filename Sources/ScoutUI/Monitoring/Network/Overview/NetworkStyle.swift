@@ -8,21 +8,6 @@
 import Foundation
 import SwiftUI
 
-extension Color {
-    static let networkAccent = fillAccent
-    static let networkTrack = surfaceBarIdle
-    static let networkWarning = textWarning
-    static let networkCritical = textDanger
-    static let networkSlow = Color(red: 0xFF / 255, green: 0xB3 / 255, blue: 0x40 / 255)
-    static let networkClient = fillWarning
-    static let networkServer = fillDanger
-    static let networkRedirect = fillAccent
-    static let networkGet = textSuccess
-    static let networkPost = Color(red: 0x00 / 255, green: 0x62 / 255, blue: 0xCC / 255)
-    static let networkPut = textWarning
-    static let networkDelete = textDanger
-}
-
 extension Stability {
     var networkValue: String {
         String(format: "%.1f", value * 100)
@@ -37,9 +22,9 @@ extension Stability {
         case 0.985...:
             .textPrimary
         case 0.95..<0.985:
-            .networkWarning
+            .textWarning
         default:
-            .networkCritical
+            .textDanger
         }
     }
 }
@@ -56,11 +41,11 @@ extension Optional where Wrapped == Stability {
 
 extension TimeInterval {
     var networkP99Color: Color {
-        self >= 1 ? .networkWarning : .textPrimary
+        self >= 1 ? .textWarning : .textPrimary
     }
 
-    var networkP99Weight: Font.Weight {
-        self >= 1 ? .semibold : .regular
+    var networkP99Font: Font {
+        self >= 1 ? .monoValueStrong : .monoValue
     }
 }
 
@@ -73,8 +58,8 @@ extension Optional where Wrapped == TimeInterval {
         map(\.networkP99Color) ?? .textMuted
     }
 
-    var networkP99Weight: Font.Weight {
-        map(\.networkP99Weight) ?? .regular
+    var networkP99Font: Font {
+        map(\.networkP99Font) ?? .monoValue
     }
 }
 

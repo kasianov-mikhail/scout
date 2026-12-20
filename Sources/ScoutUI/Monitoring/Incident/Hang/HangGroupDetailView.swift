@@ -103,14 +103,14 @@ struct HangGroupDetailView: View {
             HStack(spacing: .space8) {
                 if let date = hang.date {
                     Text(verbatim: date.relativeString)
-                        .font(.scoutRow)
+                        .font(.sansRow)
                 }
 
                 Spacer()
 
                 if let label = breakdown.value?.occurrenceLabel(record: hang) {
                     Text(verbatim: label)
-                        .font(.scoutCaption)
+                        .font(.sansCaption)
                         .foregroundStyle(Color.textMuted)
                         .lineLimit(1)
                 }

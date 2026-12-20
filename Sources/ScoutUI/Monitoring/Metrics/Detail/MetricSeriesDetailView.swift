@@ -72,17 +72,17 @@ struct MetricSeriesDetailView<T: ChartNumeric>: View {
             RangeStrip(selection: $range, ranges: MetricRange.allCases, title: \.title)
 
             MetricSummaryView(summary: summary(timeline: seriesTimeline, now: now, format: format))
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             MetricChart(buckets: buckets, style: chartStyle, format: format, resets: resetDates)
                 .padding(.top, .space16)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             MetricAxisLabels(labels: range.axisLabels(now: now))
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             MetricLegend(title: range.previousTitle, note: legendNote(resetDates: resetDates))
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             Section(rowEdges: .vertical) {
                 Header(title: range.sectionTitle, note: telemetry == .meter ? "peak \(range.comparisonTitle)" : range.comparisonTitle)

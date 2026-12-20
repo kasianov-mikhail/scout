@@ -30,17 +30,17 @@ struct MetricDetailPlaceholder: View {
             case .series(let telemetry):
                 headline(telemetry)
                     .padding(.top, .space12)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 chartSkeleton(height: 150, delay: 0.16)
                     .padding(.top, .space16)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 MetricAxisLabels(labels: range.axisLabels(now: now))
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 MetricLegend(title: range.previousTitle, note: nil)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 Section(rowEdges: .vertical) {
                     Header(title: range.sectionTitle, note: trailingTitle(telemetry))
@@ -51,23 +51,23 @@ struct MetricDetailPlaceholder: View {
             case .distribution(let telemetry):
                 percentileSelector
                     .padding(.top, .space4)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 SkeletonBar(width: 120, height: 9, delay: 0.08)
-                    .matchingLineHeight(.scoutCaption)
+                    .matchingLineHeight(.sansCaption)
                     .padding(.top, .space8)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 chartSkeleton(height: 150, delay: 0.16)
                     .padding(.top, .space16)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 MetricAxisLabels(labels: range.axisLabels(now: now))
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 MetricLegend(title: range.previousTitle, note: nil)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 Section {
                     Header(title: "Distribution", note: distributionCaption(telemetry))
@@ -98,16 +98,16 @@ struct MetricDetailPlaceholder: View {
         VStack(alignment: .leading, spacing: .space2) {
             HStack(alignment: .firstTextBaseline, spacing: .space8) {
                 SkeletonBar(width: 74, height: 24, delay: 0.08)
-                    .matchingLineHeight(.scoutNumberXL)
+                    .matchingLineHeight(.roundedNumberXL)
 
                 if telemetry == .meter {
                     SkeletonBar(width: 74, height: 11, delay: 0.08)
-                        .matchingLineHeight(.scoutRow)
+                        .matchingLineHeight(.sansRow)
                 }
             }
 
             SkeletonBar(width: 120, height: 9, delay: 0.08)
-                .matchingLineHeight(.scoutCaption)
+                .matchingLineHeight(.sansCaption)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

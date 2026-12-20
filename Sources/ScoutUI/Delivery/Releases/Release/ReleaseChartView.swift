@@ -62,7 +62,7 @@ struct ReleaseChartView: View {
                     .fill(Color.surfaceSkeleton)
 
                 RoundedRectangle(cornerRadius: .radiusBlock)
-                    .fill(Color.textMuted)
+                    .fill(Color.fillLevel)
                     .frame(width: proxy.size.width * min(max(value, 0), 1))
                     .animation(.barResize, value: value)
             }
@@ -118,8 +118,7 @@ struct ReleaseChartView: View {
 
     private func shade(_ index: Int) -> Color {
         switch index {
-        case 0: Color.fillLevel
-        case 1: Color.textMuted
+        case 0, 1: Color.fillLevel
         case 2: Color.lineSeparator
         default: Color.surfaceBarIdle
         }

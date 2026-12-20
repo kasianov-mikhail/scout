@@ -12,7 +12,7 @@ struct ListTitle: View {
 
     var body: some View {
         Text(verbatim: title)
-            .font(.scoutNumberL)
+            .font(.roundedNumberL)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, .space12)
     }
@@ -23,7 +23,7 @@ struct ListTitle: View {
         LazyVStack(alignment: .leading, spacing: 0) {
             ListTitle(title: "Today")
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

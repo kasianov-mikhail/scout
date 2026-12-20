@@ -26,7 +26,7 @@ extension NetworkLedgerRowView {
                     SkeletonBar(width: 28, height: 9, delay: delay)
                         .frame(width: 64, alignment: .trailing)
                 }
-                .frame(height: .rowTable)
+                .frame(height: .rowRegular)
 
                 if showsDivider {
                     Separator.dashed

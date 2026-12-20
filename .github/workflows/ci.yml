@@ -189,7 +189,9 @@ jobs:
     # Choose the fallback here so re-running failed jobs can reuse the scope job's matrix.
     runs-on: >-
       ${{ github.event_name == 'pull_request' && github.run_attempt > 1
-          && matrix.ios == 26 && matrix.os == 'macos-26' && 'macos-26-intel' || matrix.os }}
+          && (matrix.ios == 16 && matrix.os == 'macos-15' && 'macos-15-intel'
+              || matrix.ios == 26 && matrix.os == 'macos-26' && 'macos-26-intel')
+          || matrix.os }}
     timeout-minutes: 40
     # A leg on a public-preview image shows red when it fails but leaves needs.tests.result at success
     continue-on-error: ${{ matrix.preview == true }}
@@ -345,7 +347,7 @@ jobs:
       github.event_name == 'pull_request'
       && needs.scope.outputs.api == 'true'
       && github.event.pull_request.draft != true
-    runs-on: macos-26
+    runs-on: ${{ github.run_attempt > 1 && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 30
 
     permissions:

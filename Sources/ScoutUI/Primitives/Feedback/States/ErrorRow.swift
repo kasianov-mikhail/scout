@@ -19,7 +19,7 @@ struct ErrorRow: View {
                 .foregroundStyle(Color.textCaution)
 
             Text(verbatim: description)
-                .font(.scoutRow)
+                .font(.sansRow)
                 .lineLimit(1)
 
             Spacer()
@@ -57,7 +57,7 @@ struct ErrorRow: View {
             ErrorRow(description: "The request timed out.") {}
             ErrorRow(description: "A much longer error description that explains what exactly went wrong while loading.") {}
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

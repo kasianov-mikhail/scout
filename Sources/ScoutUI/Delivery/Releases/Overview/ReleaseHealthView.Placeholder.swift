@@ -19,7 +19,7 @@ extension ReleaseHealthView {
                     row(index: index)
                 }
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "Loading"))
         }
@@ -28,10 +28,10 @@ extension ReleaseHealthView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: .space8) {
                     SkeletonBar(width: 171, height: 18, delay: 0.08)
-                        .matchingLineHeight(.scoutNumberL)
+                        .matchingLineHeight(.roundedNumberL)
 
                     Text(verbatim: "of sessions")
-                        .font(.scoutCaption)
+                        .font(.sansCaption)
                         .foregroundStyle(Color.textMuted)
                 }
 

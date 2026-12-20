@@ -22,7 +22,7 @@ struct AdoptionLegend: View {
                 }
             }
         }
-        .font(.scoutFootnote)
+        .font(.sansMicro)
         .foregroundStyle(Color.textMuted)
     }
 

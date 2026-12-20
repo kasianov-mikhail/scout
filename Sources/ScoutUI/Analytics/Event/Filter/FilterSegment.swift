@@ -14,14 +14,14 @@ struct FilterSegment: View {
     let fill: Color
     let showsDivider: Bool
     let alignment: Alignment
-    var height: CGFloat = 35
+    let height: CGFloat
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 0) {
                 Text(verbatim: title)
-                    .font(isSelected ? .scoutRowStrong : .scoutRow)
+                    .font(isSelected ? .sansRowStrong : .sansRow)
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .padding(.horizontal, .space8)
@@ -37,8 +37,4 @@ struct FilterSegment: View {
         .buttonStyle(.solid)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
-}
-
-extension Color {
-    static let filterAccent = fillAccent
 }

@@ -18,9 +18,9 @@ struct FilterHeader: View {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Color.textPrimary)
-                    .frame(width: .touchTarget, height: .touchTarget)
+                    .frame(width: .sizeTouchTarget, height: .sizeTouchTarget)
                     .background(Circle().fill(Color.surface.opacity(0.72)))
-                    .overlay(Circle().strokeBorder(Color.textPrimary.opacity(0.08), lineWidth: .hairline))
+                    .overlay(Circle().strokeBorder(Color.textPrimary.opacity(0.08), lineWidth: .strokeHairline))
                     .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
             }
             .buttonStyle(.solid)
@@ -28,7 +28,7 @@ struct FilterHeader: View {
             .accessibilityLabel(Text(verbatim: "Close"))
 
             Text(verbatim: "Filter")
-                .font(.scoutTitle)
+                .font(.sansTitle)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
 
@@ -36,9 +36,9 @@ struct FilterHeader: View {
                 Image(systemName: "checkmark")
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Color.textOnFill)
-                    .frame(width: .touchTarget, height: .touchTarget)
-                    .background(Circle().fill(Color.filterAccent.opacity(isApplyEnabled ? 1 : 0.35)))
-                    .shadow(color: Color.filterAccent.opacity(isApplyEnabled ? 0.3 : 0), radius: 4, y: 1)
+                    .frame(width: .sizeTouchTarget, height: .sizeTouchTarget)
+                    .background(Circle().fill(Color.fillAccent.opacity(isApplyEnabled ? 1 : 0.35)))
+                    .shadow(color: Color.fillAccent.opacity(isApplyEnabled ? 0.3 : 0), radius: 4, y: 1)
             }
             .buttonStyle(.solid)
             .frame(width: 60)
@@ -56,7 +56,7 @@ struct FilterSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: .space8) {
             Text(verbatim: title.uppercased())
-                .font(.scoutFootnoteStrong)
+                .font(.sansLabelCaps)
                 .tracking(0.3)
                 .foregroundStyle(Color.textMuted)
 
@@ -73,7 +73,7 @@ struct FilterBox<Content: View>: View {
             .clipShape(RoundedRectangle(cornerRadius: .radiusBlock))
             .overlay {
                 RoundedRectangle(cornerRadius: .radiusBlock)
-                    .strokeBorder(Color.lineSeparator, lineWidth: .hairline)
+                    .strokeBorder(Color.lineSeparator, lineWidth: .strokeHairline)
             }
     }
 }

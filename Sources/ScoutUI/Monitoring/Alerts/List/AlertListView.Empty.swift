@@ -18,7 +18,7 @@ extension AlertListView {
                     message
                         .padding(.top, .space20)
                 }
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
             }
             .scrollIndicators(.hidden)
         }
@@ -48,9 +48,9 @@ extension AlertListView {
 
                 Button(action: onShowTemplates) {
                     Text(verbatim: "Start from a template")
-                        .font(.scoutBody)
+                        .font(.sansBody)
                         .foregroundStyle(Color.textLink)
-                        .frame(height: .touchTarget)
+                        .frame(height: .sizeTouchTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

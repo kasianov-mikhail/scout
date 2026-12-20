@@ -30,7 +30,7 @@ extension EventView {
                     }
                     sessionRow {
                         Text(verbatim: value.sessionSummary)
-                            .font(.scoutBody)
+                            .font(.sansBody)
                             .lineLimit(1)
                     }
                 case .failure(let error):
@@ -42,7 +42,7 @@ extension EventView {
                         ForEach(0..<3) { index in
                             SkeletonBar(
                                 width: index == 0 ? 120 : 74,
-                                height: .outlineChipHeight,
+                                height: .heightOutlineChip,
                                 delay: 0.08,
                                 cornerRadius: .radiusRound
                             )
@@ -63,13 +63,13 @@ extension EventView {
             } label: {
                 HStack(spacing: .space12) {
                     Image(systemName: "clock")
-                        .font(.scoutBody)
+                        .font(.sansBody)
                         .foregroundStyle(Color.textLink)
                         .frame(width: 24)
 
                     Text(verbatim: "Session")
-                        .font(.scoutRow)
-                        .foregroundStyle(Color.eventContextLabel)
+                        .font(.sansRow)
+                        .foregroundStyle(Color.textSecondary)
 
                     Spacer(minLength: 0)
 
@@ -113,5 +113,5 @@ extension EventView {
             }
         }
     }
-    .padding(.horizontal, .gutter)
+    .padding(.horizontal, .spaceGutter)
 }

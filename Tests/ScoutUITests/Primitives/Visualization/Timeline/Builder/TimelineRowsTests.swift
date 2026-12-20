@@ -67,7 +67,7 @@ struct TimelineRowsTests {
             Issue.record("The session end row has no merge connector")
             return
         }
-        #expect(color == .timelineSession)
+        #expect(color == .fillSession)
         #expect(!dashed)
     }
 
@@ -93,7 +93,7 @@ struct TimelineRowsTests {
         let crashRow = rows.first { $0.kind == .crash }
         let mergeRow = rows.first { $0.kind == .merge }
 
-        #expect(crashRow?.session?.split?.color == .timelineCrash)
+        #expect(crashRow?.session?.split?.color == .fillDanger)
         #expect(crashRow?.session?.split?.y == 22)
         #expect(mergeRow?.title.text == "App crashed")
         #expect(mergeRow?.session == nil)

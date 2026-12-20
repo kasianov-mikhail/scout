@@ -17,7 +17,7 @@ extension AlertWeekCard {
             ForEach(days.indices, id: \.self) { day in
                 HStack(spacing: .space2) {
                     Text(verbatim: alertWeekdayFormatter.string(from: days[day]))
-                        .font(.scoutAxis)
+                        .font(.monoCaption)
                         .foregroundStyle(Color.textMuted)
                         .frame(width: 34, alignment: .leading)
 
@@ -45,7 +45,7 @@ extension AlertWeekCard {
                         Text(verbatim: String(format: "%02d", index * 6))
                     }
                 }
-                .font(.scoutAxis)
+                .font(.monoCaption)
                 .foregroundStyle(Color.textMuted)
                 .frame(height: 12)
             }

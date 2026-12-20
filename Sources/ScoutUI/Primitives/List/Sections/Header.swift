@@ -26,7 +26,7 @@ struct Header<Trailing: View>: View {
         HStack(spacing: 0) {
             ForEach(titles.indices, id: \.self) { index in
                 Text(verbatim: titles[index].uppercased())
-                    .font(.scoutSection)
+                    .font(.sansSection)
                     .lineLimit(1)
                     .padding(.leading, index == 0 ? 0 : .space12)
                     .frame(maxWidth: titles.count > 1 ? .infinity : nil, alignment: .leading)
@@ -39,14 +39,14 @@ struct Header<Trailing: View>: View {
 
             if let note {
                 Text(verbatim: note)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .lineLimit(1)
             }
 
             trailing
         }
-        .frame(height: .sectionHeaderHeight)
+        .frame(height: .heightSectionHeader)
     }
 }
 
@@ -59,7 +59,7 @@ struct Header<Trailing: View>: View {
 
             Header(title: "SESSIONS") {
                 Text(verbatim: "TIMELINE")
-                    .font(.scoutSectionAction)
+                    .font(.sansSubheadline)
                     .foregroundStyle(Color.textLink)
             }
 
