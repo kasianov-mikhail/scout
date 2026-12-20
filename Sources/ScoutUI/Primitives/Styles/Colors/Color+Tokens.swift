@@ -31,7 +31,6 @@ extension Color {
 
     static let fillAccent = Color(light: 0x007AFF, dark: 0x0A84FF)
     static let fillDanger = Color(light: 0xFF3B30, dark: 0xFF453A)
-    static let fillDangerStrong = Color(light: 0xC4001A, dark: 0xB3261E)
     static let fillWarning = Color(light: 0xFF9500, dark: 0xFF9F0A)
     static let fillCaution = Color(light: 0xFFCC00, dark: 0xFFD60A)
     static let fillSuccess = Color(light: 0x34C759, dark: 0x30D158)
