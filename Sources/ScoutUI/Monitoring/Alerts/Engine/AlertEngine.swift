@@ -54,15 +54,7 @@ final class AlertEngine {
                 group.addTask {
                     let query = EventSeriesBatchQuery(names: names, bucket: .hour, range: range)
                     let series = try await database.eventSeries(matching: query)
-                    let byName = Dictionary(grouping: series, by: \.name)
-
-                    var readings: MetricReadings = [:]
-                    for name in names {
-                        let points: [ChartPoint<Int>] = byName[name, default: []].flatMap { $0.chartPoints() }
-                        readings[.eventCount(name: name)] = MetricReading(points: points, period: period)
-                    }
-
-                    return readings
+                    return await series.eventReadings(for: names, period: period)
                 }
             }
 
@@ -103,5 +95,34 @@ final class AlertEngine {
         }
 
         return statuses
+    }
+}
+
+extension [MetricSeries] {
+    fileprivate func eventReadings(for names: Set<String>, period: AlertScale) async -> MetricReadings {
+        let byName = Dictionary(grouping: self, by: \.name)
+
+        @Sendable func reading(for name: String) -> MetricReading {
+            let points: [ChartPoint<Int>] = byName[name, default: []].flatMap { $0.chartPoints() }
+            return MetricReading(points: points, period: period)
+        }
+
+        if names.count == 1, let name = names.first {
+            return [.eventCount(name: name): reading(for: name)]
+        }
+
+        return await withTaskGroup(of: (AlertMetric, MetricReading).self) { group in
+            for name in names {
+                group.addTask {
+                    (.eventCount(name: name), reading(for: name))
+                }
+            }
+
+            var readings: MetricReadings = [:]
+            for await (metric, reading) in group {
+                readings[metric] = reading
+            }
+            return readings
+        }
     }
 }

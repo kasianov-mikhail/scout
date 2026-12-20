@@ -79,6 +79,21 @@ struct AlertEventReadTests {
         #expect(cloud.requests.records == 2)
     }
 
+    @Test func repeatedMissingName() async throws {
+        let engine = AlertEngine(registry: alerts, notifier: nil)
+        let rules = [AlertCondition.Comparison.below, .above].map {
+            AlertRule(metric: .eventCount(name: "Missing"), condition: AlertCondition(comparison: $0, reference: .constant(1)))
+        }
+        try alerts.save(rules)
+
+        let statuses = try await engine.statuses(in: native, now: now)
+        let empty = MetricReading(baseline: 0, recent: Array(repeating: 0, count: 24))
+        #expect(statuses.map(\.reading) == [empty, empty])
+        #expect(statuses.map(\.outcome.shouldNotify) == [true, false])
+        #expect(cloud.requests.total == 2)
+        #expect(cloud.requests.records == 1)
+    }
+
     @Test func vectorBatches() async throws {
         let names = Set((1...400).map { "Missing-\($0)" } + ["B"])
         let query = EventSeriesBatchQuery(names: names, bucket: .hour, range: now.addingHour(-48)..<now)
