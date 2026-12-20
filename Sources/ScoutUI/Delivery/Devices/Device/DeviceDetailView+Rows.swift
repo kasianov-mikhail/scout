@@ -75,6 +75,7 @@ struct SessionLine: View {
                     .frame(width: 76, alignment: .leading)
 
                 BarValue(text: session.durationText ?? "—", fraction: share, color: .surfaceTrack, barHeight: 25.5)
+                    .baselineOffset(-0.75)
                     .frame(height: 18)
 
                 Text(verbatim: session.appVersion ?? "—")
