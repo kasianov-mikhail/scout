@@ -24,6 +24,8 @@ extension LogEvent {
             object.params = try JSONEncoder().encode(params)
             object.paramCount = Int64(params.count)
         }
+
+        object.session?.registerEvent()
     }
 }
 

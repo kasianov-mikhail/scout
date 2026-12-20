@@ -14,11 +14,23 @@ package final class SessionEntry: LaunchScopeEntry {
     @NSManaged var appVersion: String?
     @NSManaged var buildNumber: String?
     @NSManaged var endDate: Date?
+    @NSManaged var eventCount: NSNumber?
     @NSManaged var osVersion: String?
     @NSManaged var locale: String?
     @NSManaged var channel: String?
     @NSManaged var sessionID: UUID
     @NSManaged var scopedEntries: Set<SessionScopeEntry>
+
+    func registerEvent() {
+        guard let eventCount else {
+            return
+        }
+        self.eventCount = NSNumber(value: eventCount.int64Value + 1)
+
+        if endDate != nil {
+            requeue()
+        }
+    }
 
     override var references: Set<DateEntry> {
         scopedEntries
@@ -42,6 +54,10 @@ extension SessionEntry: RecordEncodable {
 
         record["start_date"] = date
         record["end_date"] = endDate
+        if endDate != nil {
+            record["event_count"] = eventCount?.int64Value
+        }
+
         record["session_id"] = sessionID.uuidString
         record["launch_id"] = launchID?.uuidString
         record["install_id"] = installID?.uuidString

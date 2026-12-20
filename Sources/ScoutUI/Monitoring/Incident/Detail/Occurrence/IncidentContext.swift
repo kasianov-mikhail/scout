@@ -65,20 +65,28 @@ extension IncidentContext {
 @MainActor
 final class IncidentContextProvider: ObservableObject, RecordProvider {
     @Published var result: ProviderResult<IncidentContext>?
+    @Published private(set) var partial: IncidentContext?
 
     private let sessionID: UUID?
     private let deviceID: UUID?
+    private let eventCount: Int?
 
-    init(_ result: ProviderResult<IncidentContext>? = nil, sessionID: UUID?, deviceID: UUID?) {
+    convenience init(_ incident: some Incident, eventCount: Int?) {
+        self.init(sessionID: incident.sessionID, deviceID: incident.deviceID, eventCount: eventCount)
+    }
+
+    init(_ result: ProviderResult<IncidentContext>? = nil, sessionID: UUID?, deviceID: UUID?, eventCount: Int? = nil) {
         self.result = result
         self.sessionID = sessionID
         self.deviceID = deviceID
+        self.eventCount = eventCount
     }
 
     func fetch(in database: RecordReader) async throws -> IncidentContext {
         async let sessionTask = lookup(sessionID, fields: Self.sessionFields, in: database)
         async let deviceTask = lookup(deviceID, fields: Self.deviceFields, in: database)
         let (session, device) = try await (sessionTask, deviceTask)
+        try Task.checkCancellation()
 
         var context = IncidentContext()
         context.model = device?["model"]
@@ -87,12 +95,21 @@ final class IncidentContextProvider: ObservableObject, RecordProvider {
         context.sessionStart = session?["start_date"]
         context.sessionEnd = session?["end_date"]
 
-        if let sessionID, session != nil {
-            do {
-                context.eventCount = try await eventCount(sessionID, in: database)
-            } catch {
-                print("Failed to count session events: \(error)")
-            }
+        guard let sessionID, let session else {
+            return context
+        }
+        if context.sessionEnd != nil, let count = session["event_count"] ?? eventCount {
+            context.eventCount = count
+            return context
+        }
+
+        partial = context
+        do {
+            context.eventCount = try await database.sessionEventCount(sessionID)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            print("Failed to count session events: \(error)")
         }
         return context
     }
@@ -108,12 +125,6 @@ final class IncidentContextProvider: ObservableObject, RecordProvider {
         }
     }
 
-    private func eventCount(_ sessionID: UUID, in database: RecordReader) async throws -> Int {
-        let filter = RecordQuery.Filter(field: "session_id", op: .equals, value: .string(sessionID.uuidString))
-        let query = RecordQuery(recordType: Event.self, filters: [filter])
-        return try await database.readAll(matching: query, fields: ["name"]).count
-    }
-
-    private static let sessionFields = ["app_version", "os_version", "start_date", "end_date"]
+    private static let sessionFields = ["app_version", "os_version", "start_date", "end_date", "event_count"]
     private static let deviceFields = ["model"]
 }

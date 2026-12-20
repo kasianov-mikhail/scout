@@ -50,6 +50,7 @@ extension NSManagedObjectContext {
         }
         return try fetchOrCreate(SessionEntry.self, key: "sessionID", id: identity.session) {
             $0.sessionID = identity.session
+            $0.eventCount = 0
             $0.date = date
             $0.launch = launch
         }

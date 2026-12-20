@@ -48,16 +48,22 @@ struct IncidentRetryTests {
     func recoveryClosesLaunchAfterRetry() throws {
         let crash = makeCrash()
         let (launch, session) = try deliveredLaunch()
+        session.eventCount = 17
+        try context.save()
 
         try recover(openLaunchIDs: [UUID(), crash.launchID])
         #expect(launch.endDate == nil)
         #expect(session.endDate == nil)
+        #expect(session.record.fields["event_count"] == nil)
+        #expect(session.delivery(for: "cloud")?.isPending == false)
 
         try crash.log(deviceID: UUID(), context: context)
         try recover(openLaunchIDs: [UUID()])
 
         #expect(launch.endDate != nil)
         #expect(session.endDate != nil)
+        #expect(session.record["event_count"] == 17)
+        #expect(session.delivery(for: "cloud")?.isPending == true)
     }
 
     private func deliveredLaunch() throws -> (LaunchEntry, SessionEntry) {
