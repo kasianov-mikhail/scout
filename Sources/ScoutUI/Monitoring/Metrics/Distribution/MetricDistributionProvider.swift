@@ -12,23 +12,52 @@ import Scout
 @MainActor
 final class MetricDistributionProvider<H: QuantileHistogram>: ObservableObject, SeriesProvider {
     @Published var result: ProviderResult<MetricDistribution<H>>?
+    private(set) var range: MetricRange
 
     private let name: String
     private let categories: [String]
+    private let now: () -> Date
 
-    init(_ result: ProviderResult<Output>? = nil, name: String, categories: [String]) {
+    init(_ result: ProviderResult<Output>? = nil, name: String, categories: [String], range: MetricRange = .today, now: @escaping () -> Date = Date.init) {
         self.name = name
         self.categories = categories
         self.result = result
+        self.range = range
+        self.now = now
+    }
+
+    func load(_ selection: MetricRange, in database: DatabaseReader) async {
+        guard !Task.isCancelled else {
+            return
+        }
+
+        if selection != range {
+            range = selection
+            result = nil
+        }
+
+        await fetchLatest(in: database)
     }
 
     func fetch(in database: SeriesReader) async throws -> MetricDistribution<H> {
-        let series = try await database.metricSeries(
-            Int.self,
+        let timestamp = now()
+        let selection = range
+        let current = selection.range(now: timestamp)
+        let previous = selection.shifted(current)
+
+        let query = MetricDistributionQuery(
             name: name,
             categories: categories,
-            in: Date().trailingYear
+            bucket: selection.bucket,
+            range: previous.lowerBound..<min(current.upperBound, timestamp.startOfDay.addingDay())
         )
+
+        let series = try await database.metricDistribution(matching: query)
+        try Task.checkCancellation()
+        guard selection == range else {
+            throw CancellationError()
+        }
+
         return MetricDistribution(series: series)
     }
 }
