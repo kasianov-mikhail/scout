@@ -16,6 +16,14 @@ struct NetworkReport {
     let combined: TimerDistribution
     let bucket: SeriesBucket
 
+    init(_ report: NetworkReport, endpoint name: String) {
+        let latency = report.distributions[name]
+        distributions = latency.map { [name: $0] } ?? [:]
+        statuses = report.statuses[name].map { [name: $0] } ?? [:]
+        combined = latency ?? TimerDistribution(histograms: [:])
+        bucket = report.bucket
+    }
+
     init(distributions: [String: TimerDistribution], statuses: [String: StatusDistribution], bucket: SeriesBucket) {
         self.distributions = distributions
         self.statuses = statuses
