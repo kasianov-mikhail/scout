@@ -90,7 +90,7 @@ struct ScreensView: View {
                 Label {
                     Text(verbatim: screen.name)
                         .font(.sansRowStrong)
-                        .lineLimit(1)
+                        .fadingLine()
                 } icon: {
                     Image(systemName: "iphone")
                         .font(.system(size: 9, weight: .semibold))

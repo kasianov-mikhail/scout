@@ -17,11 +17,12 @@ struct IncidentSummaryFrameRow: View {
                 .frame(width: 18, alignment: .leading)
 
             Text(verbatim: frame.image ?? "")
+                .fadingLine()
                 .frame(width: 128, alignment: .leading)
 
             Text(verbatim: frame.symbol)
+                .fadingLine()
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .fadingEdge(width: 28)
         }
         .font(frame.isApp ? .monoValueStrong : .monoValue)
         .foregroundStyle(frame.isApp ? Color.textPrimary : Color.textMuted)

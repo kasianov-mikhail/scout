@@ -57,7 +57,7 @@ struct TimelineEntry: Identifiable {
             Text(verbatim: text)
                 .font(font)
                 .foregroundStyle(color)
-                .lineLimit(1)
+                .fadingLine()
         }
     }
 

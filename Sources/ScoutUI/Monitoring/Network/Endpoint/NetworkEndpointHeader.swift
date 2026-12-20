@@ -23,9 +23,8 @@ struct NetworkEndpointHeader: View {
             summaryText
                 .font(.sansCaption)
                 .foregroundColor(Color.textMuted)
-                .lineLimit(1)
+                .fadingLine()
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .fadingEdge(width: 28)
         }
         .padding(.top, .space4)
         .padding(.bottom, .space12)

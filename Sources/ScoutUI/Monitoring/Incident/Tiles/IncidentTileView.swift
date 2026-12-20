@@ -24,12 +24,12 @@ struct IncidentTileView<Element: Incident>: View {
             Text(verbatim: tile.name)
                 .font(.monoValue)
                 .foregroundStyle(Color.textPrimary)
-                .lineLimit(1)
+                .fadingLine(width: .space12)
 
             Text(verbatim: tile.subtitle)
                 .font(.monoCaption)
                 .foregroundStyle(Color.textMuted)
-                .lineLimit(1)
+                .fadingLine(width: .space12)
 
             bars
                 .padding(.top, .space4)
