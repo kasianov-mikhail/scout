@@ -12,14 +12,6 @@ import Scout
 @testable import ScoutUI
 @testable import Support
 
-/// In-memory `DatabaseReader` for timeline tests.
-///
-/// Answers every query with the canned records of the query's record type
-/// that match its filters, truncated to the requested limit (without a
-/// continuation cursor). Reads can be suspended behind a `Gate` to freeze a
-/// fetch mid-flight, and are counted per record type so tests can assert how
-/// many queries a flow issued and what they asked for.
-///
 final class DatabaseStub: DatabaseReader, @unchecked Sendable {
     private let lock = NSLock()
     private var storage: [String: [Record]] = [:]
@@ -30,7 +22,6 @@ final class DatabaseStub: DatabaseReader, @unchecked Sendable {
     private var seriesCalls = 0
     private var deviceCalls = 0
 
-    /// When set, every read suspends until the gate opens.
     var gate: Gate?
 
     /// When set, every record read throws it.
