@@ -18,8 +18,7 @@ extension EventView {
 
         var body: some View {
             VStack(spacing: 0) {
-                switch context.result {
-                case .success(let value):
+                if let value = (try? context.result?.get()) ?? context.partial {
                     let chips = value.chips
                     if !chips.isEmpty {
                         ChipRow {
@@ -33,11 +32,7 @@ extension EventView {
                             .font(.scoutBody)
                             .lineLimit(1)
                     }
-                case .failure(let error):
-                    ErrorRow(description: error.localizedDescription) {
-                        await context.fetchAgain(in: database)
-                    }
-                case nil:
+                } else if context.isLoading {
                     ChipRow {
                         ForEach(0..<3) { index in
                             SkeletonBar(
@@ -50,6 +45,12 @@ extension EventView {
                     }
                     sessionRow {
                         SkeletonBar(width: 120, height: 11, delay: 0.24)
+                    }
+                }
+
+                if let error = context.error {
+                    ErrorRow(description: error.localizedDescription) {
+                        await context.fetchAgain(in: database)
                     }
                 }
             }

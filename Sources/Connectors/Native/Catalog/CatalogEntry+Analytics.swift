@@ -65,6 +65,7 @@ extension CatalogEntry {
             .init(name: "channel", type: .string),
             .init(name: lifecycleKey, type: .string),
             .init(name: deviceSystem, type: .string),
+            .init(name: "event_count", type: .int),
         ],
         aggregates: [
             .count(by: lifecycleKey, at: "start_date"),

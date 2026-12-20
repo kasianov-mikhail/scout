@@ -61,7 +61,7 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
                 Header(title: "Context")
                 Separator()
             } content: {
-                IncidentContextRows(element: element, group: group, context: contextValue, isLoading: context.result == nil)
+                IncidentContextRows(element: element, group: group, context: contextValue, isLoading: context.result == nil && contextValue == nil)
             }
 
             Section {
@@ -74,10 +74,7 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
     }
 
     private var contextValue: IncidentContext? {
-        guard case .success(let value) = context.result else {
-            return nil
-        }
-        return value
+        (try? context.result?.get()) ?? context.partial
     }
 
     private func summary(stack: IncidentStack) -> some View {

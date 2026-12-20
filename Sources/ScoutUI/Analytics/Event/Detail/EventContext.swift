@@ -10,7 +10,7 @@ import Scout
 
 struct EventContext: Equatable {
     let info: SessionInfo
-    let eventCount: Int
+    let eventCount: Int?
 
     var chips: [Chip] {
         var chips: [Chip] = []
@@ -27,11 +27,9 @@ struct EventContext: Equatable {
     }
 
     var sessionSummary: String {
-        let count = eventCount == 1 ? "1 event" : "\(eventCount) events"
-        guard let startDate = info.startDate else {
-            return count
-        }
-        return "\(eventContextTimeFormatter.string(from: startDate)) · \(count)"
+        let time = info.startDate.map { eventContextTimeFormatter.string(from: $0) }
+        let count = eventCount.map { $0 == 1 ? "1 event" : "\($0) events" }
+        return [time, count].compactMap { $0 }.joined(separator: " · ")
     }
 
     struct Chip: Hashable {
@@ -51,30 +49,30 @@ private let eventContextTimeFormatter = DateFormatter(format: "HH:mm")
 @MainActor
 final class EventContextProvider: ObservableObject, RecordProvider {
     @Published var result: ProviderResult<EventContext>?
+    @Published private(set) var partial: EventContext?
 
     private let sessionID: UUID
     private let deviceID: UUID?
+    private let eventCount: Int?
 
-    init(_ result: ProviderResult<EventContext>? = nil, sessionID: UUID, deviceID: UUID?) {
+    init(_ result: ProviderResult<EventContext>? = nil, sessionID: UUID, deviceID: UUID?, eventCount: Int? = nil) {
         self.sessionID = sessionID
         self.deviceID = deviceID
         self.result = result
+        self.eventCount = eventCount
+    }
+
+    var isLoading: Bool {
+        result == nil && partial == nil
     }
 
     func fetch(in database: RecordReader) async throws -> EventContext {
         let sessionID = self.sessionID
         let deviceID = self.deviceID
 
-        let query = RecordQuery(
-            recordType: Event.self,
-            filters: [RecordQuery.Filter(field: "session_id", op: .equals, value: .string(sessionID.uuidString))]
-        )
-
-        async let session = database.lookup(recordName: sessionID.uuidString, fields: sessionFields)
-        async let events = database.readAll(matching: query, fields: ["date"])
         async let model = Self.model(deviceID, in: database)
+        let record = try await database.lookup(recordName: sessionID.uuidString, fields: sessionFields)
 
-        let record = try await session
         let info = SessionInfo(
             model: try await model,
             osVersion: record["os_version"],
@@ -84,7 +82,13 @@ final class EventContextProvider: ObservableObject, RecordProvider {
             endDate: record["end_date"]
         )
 
-        return EventContext(info: info, eventCount: try await events.count)
+        try Task.checkCancellation()
+        if info.endDate != nil, let count = record["event_count"] ?? eventCount {
+            return EventContext(info: info, eventCount: count)
+        }
+
+        partial = EventContext(info: info, eventCount: nil)
+        return EventContext(info: info, eventCount: try await database.sessionEventCount(sessionID))
     }
 
     nonisolated private static func model(_ deviceID: UUID?, in database: RecordReader) async throws -> String? {
@@ -104,4 +108,5 @@ private let sessionFields = [
     "os_version",
     "start_date",
     "end_date",
+    "event_count",
 ]
