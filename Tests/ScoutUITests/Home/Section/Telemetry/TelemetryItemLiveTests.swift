@@ -6,6 +6,7 @@
 // https://opensource.org/licenses/MIT.
 
 import Foundation
+import Scout
 import Testing
 
 @testable import ScoutUI
@@ -13,7 +14,7 @@ import Testing
 struct TelemetryItemLiveTests {
     @Test("The log report maps to six rows")
     func report() {
-        let report = LogSeries(snapshot: .sample(for: .today), period: .today, now: Date()).report
+        let report = LogSeries(series: MetricSeries.samples(for: .today), period: .today, now: Date()).report
         let items = [TelemetryItem](report: report, resources: [ReleaseHealth].samples)
 
         #expect(items.map(\.kind.title) == ["Events", "Crashes", "Metrics", "Hangs", "Network", "Resources"])
@@ -24,7 +25,7 @@ struct TelemetryItemLiveTests {
 
     @Test("The resource row counts kinds in the trailing year")
     func resources() {
-        let report = LogSeries(snapshot: .sample(for: .today), period: .today, now: Date()).report
+        let report = LogSeries(series: MetricSeries.samples(for: .today), period: .today, now: Date()).report
         let items = [TelemetryItem](report: report, resources: [ReleaseHealth].samples)
         let empty = [TelemetryItem](report: report, resources: [ReleaseHealth]())
 
