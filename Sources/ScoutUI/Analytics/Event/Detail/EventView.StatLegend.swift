@@ -21,7 +21,7 @@ extension EventView {
 
                 HStack(spacing: .space6) {
                     RoundedRectangle(cornerRadius: .radiusBar)
-                        .fill(Color.eventAboveUsual)
+                        .fill(Color.fillEventAboveUsual)
                         .frame(width: 10, height: 8)
                     Text(verbatim: "above usual")
                 }

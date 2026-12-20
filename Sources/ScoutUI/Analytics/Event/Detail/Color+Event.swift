@@ -8,10 +8,6 @@
 import Scout
 import SwiftUI
 
-extension Color {
-    static let eventAboveUsual = Color(red: 0xE5 / 255, green: 0xB8 / 255, blue: 0)
-}
-
 extension EventLevel {
     var badgeInk: Color {
         switch self {

@@ -62,12 +62,8 @@ struct UsageGrid: View {
             return .fillDevice
         }
         if share > 0.33 {
-            return .deviceAccentSoft
+            return .fillDeviceSoft
         }
         return .surfaceTrack
     }
-}
-
-extension Color {
-    static let deviceAccentSoft = Color(red: 0x9E / 255, green: 0xD8 / 255, blue: 0xF3 / 255)
 }

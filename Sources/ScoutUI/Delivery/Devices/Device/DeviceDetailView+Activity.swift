@@ -73,6 +73,6 @@ struct DeviceActivityChart: View {
         guard point.count > 0 else {
             return Color.surfaceSkeleton
         }
-        return point.isCurrent ? .fillDevice : .deviceAccentSoft
+        return point.isCurrent ? .fillDevice : .fillDeviceSoft
     }
 }

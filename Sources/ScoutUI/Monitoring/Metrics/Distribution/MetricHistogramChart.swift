@@ -40,7 +40,7 @@ struct MetricHistogramChart: View {
                 HStack(alignment: .bottom, spacing: .space2) {
                     ForEach(counts.indices, id: \.self) { index in
                         RoundedRectangle(cornerRadius: .radiusBar)
-                            .fill(counts[index] > 0 ? Color.metricBar : Color.surfaceGrey)
+                            .fill(counts[index] > 0 ? Color.fillMetricBar : Color.surfaceGrey)
                             .frame(maxWidth: .infinity)
                             .frame(height: 96 * CGFloat(layout.fraction(counts[index])))
                     }
@@ -49,7 +49,7 @@ struct MetricHistogramChart: View {
 
                 if let percentiles {
                     marker(value: percentiles.p50, color: .fillAccent, title: "p50", layout: layout, width: proxy.size.width)
-                    marker(value: percentiles.p90, color: .metricTeal, title: "p90", layout: layout, width: proxy.size.width)
+                    marker(value: percentiles.p90, color: .markerP90, title: "p90", layout: layout, width: proxy.size.width)
                     marker(value: percentiles.p99, color: .textWarning, title: "p99", layout: layout, width: proxy.size.width)
                 }
             }
