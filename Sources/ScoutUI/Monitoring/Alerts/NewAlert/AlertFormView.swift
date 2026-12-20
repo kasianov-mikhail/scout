@@ -46,18 +46,7 @@ struct AlertFormView: View {
             }
             .message($message)
             .task(id: draft.metric) {
-                guard draft.isValid else {
-                    backtest.result = nil
-                    return
-                }
-                if !ProcessInfo.processInfo.isPreview {
-                    backtest.result = nil
-                }
-                guard (try? await Task.sleep(for: .milliseconds(300))) != nil else {
-                    return
-                }
-                backtest.metric = draft.metric
-                await backtest.fetchAgain(in: database)
+                await backtest.refresh(for: draft, in: database)
             }
             .sheet(isPresented: $isEditingEvent) {
                 AlertEventNameView(name: draft.eventName) {
