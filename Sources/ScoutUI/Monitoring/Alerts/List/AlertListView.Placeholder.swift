@@ -15,7 +15,7 @@ extension AlertListView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if showsNotificationsBanner {
                     banner
-                        .padding(.horizontal, .gutter)
+                        .padding(.horizontal, .spaceGutter)
                 }
 
                 Section {

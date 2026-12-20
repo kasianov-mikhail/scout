@@ -110,7 +110,7 @@ struct SessionSkeletonRowView: View {
                 }
             }
             .padding(.leading, 56)
-            .padding(.trailing, .gutter)
+            .padding(.trailing, .spaceGutter)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(height: row.height)

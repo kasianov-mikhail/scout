@@ -16,7 +16,7 @@ extension ReleaseView {
                 hero
                 grid
                 footer
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "Loading"))
@@ -74,7 +74,7 @@ extension ReleaseView {
                     }
                 }
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
 
         private func cell(kind: ReleaseTileValue.Kind, delay: Double, isLeading: Bool) -> some View {

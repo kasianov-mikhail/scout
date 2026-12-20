@@ -52,10 +52,10 @@ struct DeviceDetailView: View {
             subtitle(detail.summary)
                 .padding(.top, .space4)
                 .bottomSpacing(.space12, separator: Separator())
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             stats(detail)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             SessionsSection(detail: detail, deviceID: provider.device.id)
 

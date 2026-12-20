@@ -16,10 +16,10 @@ extension NetworkHourView {
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ListTitle(title: DateFormatter.networkHourLabel.string(from: date))
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 NetworkEndpointHeader.Placeholder()
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 Section(rowEdges: .bottom) {
                     Header(title: "Status")

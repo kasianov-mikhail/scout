@@ -60,7 +60,7 @@ extension MetricTone {
                 )
             )
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

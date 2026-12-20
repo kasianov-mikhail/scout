@@ -16,7 +16,7 @@ extension DevicesView {
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 RangeStrip(selection: $range, ranges: IncidentRange.allCases, title: \.title)
-                    .padding(.horizontal, -.gutter)
+                    .padding(.horizontal, -.spaceGutter)
 
                 SkeletonBar(width: 200, height: 9, delay: 0)
                     .matchingLineHeight(.sansRow)
@@ -24,7 +24,7 @@ extension DevicesView {
                     .padding(.bottom, .space12)
 
                 SectionGap()
-                    .padding(.horizontal, -.gutter)
+                    .padding(.horizontal, -.spaceGutter)
 
                 columns
                     .columnHeaderStyle(topPadding: 12)
@@ -33,7 +33,7 @@ extension DevicesView {
                     row(index: index, isLast: index == 7)
                 }
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(verbatim: "Loading"))
         }

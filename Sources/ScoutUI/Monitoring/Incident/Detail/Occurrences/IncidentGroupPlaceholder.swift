@@ -19,7 +19,7 @@ struct IncidentGroupPlaceholder: View {
             }
 
             Separator()
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             Section {
                 cards

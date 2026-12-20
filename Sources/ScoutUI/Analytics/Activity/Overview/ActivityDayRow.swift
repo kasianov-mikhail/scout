@@ -61,7 +61,7 @@ struct ActivityDayRow: View {
                 ActivityDayRow(row: row)
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

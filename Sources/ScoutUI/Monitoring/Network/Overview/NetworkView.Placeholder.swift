@@ -14,11 +14,11 @@ extension NetworkView {
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 RangeStrip(selection: $range, ranges: NetworkRange.allCases, title: \.title)
-                    .padding(.horizontal, -.gutter)
+                    .padding(.horizontal, -.spaceGutter)
 
                 loadingContent
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
 
         private var loadingContent: some View {
@@ -30,7 +30,7 @@ extension NetworkView {
                     .padding(.bottom, .space12)
 
                 SectionGap()
-                    .padding(.horizontal, -.gutter)
+                    .padding(.horizontal, -.spaceGutter)
 
                 NetworkEndpointListHeader()
 

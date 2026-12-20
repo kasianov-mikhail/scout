@@ -89,5 +89,5 @@ extension View {
             ReleaseTile(value: detail.tiles[3], isLeading: false, action: {})
         }
     }
-    .padding(.horizontal, .gutter)
+    .padding(.horizontal, .spaceGutter)
 }

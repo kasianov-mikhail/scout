@@ -16,15 +16,15 @@ extension MetricsListView {
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 RangeStrip(selection: $range, ranges: MetricRange.allCases, title: \.title)
-                    .padding(.horizontal, -.gutter)
+                    .padding(.horizontal, -.spaceGutter)
 
                 SectionGap()
                     .padding(.top, .space12)
-                    .padding(.horizontal, -.gutter)
+                    .padding(.horizontal, -.spaceGutter)
 
                 grid
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "Loading"))
         }

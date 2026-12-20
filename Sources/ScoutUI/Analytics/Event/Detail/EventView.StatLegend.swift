@@ -70,5 +70,5 @@ extension EventView {
         EventView.StatLegend(usual: "5.4")
         EventView.StatLegendPlaceholder()
     }
-    .padding(.horizontal, .gutter)
+    .padding(.horizontal, .spaceGutter)
 }

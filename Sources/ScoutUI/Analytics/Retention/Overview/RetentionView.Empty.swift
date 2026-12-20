@@ -12,7 +12,7 @@ extension RetentionView {
         var body: some View {
             VStack(spacing: 0) {
                 preview
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 Message()
                     .padding(.top, .space24)

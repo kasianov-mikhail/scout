@@ -83,7 +83,7 @@ struct ChartExportSheet<ChartContent: View>: View {
                 }
                 .frame(height: .rowRegular)
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
         .scrollIndicators(.hidden)
         .disabledBounce()

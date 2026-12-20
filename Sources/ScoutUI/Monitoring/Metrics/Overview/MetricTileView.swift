@@ -103,5 +103,5 @@ private struct MetricSparkline: View {
             }
         }
     }
-    .padding(.horizontal, .gutter)
+    .padding(.horizontal, .spaceGutter)
 }

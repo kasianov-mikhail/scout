@@ -60,15 +60,15 @@ struct RetentionView: View {
 
         return LazyVStack(alignment: .leading, spacing: 0) {
             RetentionHero(value: isPending ? "—" : overview.keptLabel(day: day), subtitle: subtitle(overview: overview))
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             RetentionDayTabs(overview: overview, day: $day)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
                 .zIndex(1)
 
             if isPending {
                 Empty.Message(day: day, availableDate: overview.firstPendingDate(day: day, now: .now))
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                     .padding(.vertical, .space24)
             }
 

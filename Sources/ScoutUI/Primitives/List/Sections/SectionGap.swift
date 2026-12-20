@@ -22,10 +22,10 @@ struct SectionGap: View {
 #Preview {
     VStack(alignment: .leading, spacing: 0) {
         Text(verbatim: "Content above")
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         SectionGap()
         Text(verbatim: "Content below")
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
 }

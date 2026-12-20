@@ -39,8 +39,8 @@ struct ConnectionMenu: View {
 
                     if connection.id != connections.last?.id {
                         Separator()
-                            .padding(.leading, .gutter + .space16 + .space8)
-                            .padding(.trailing, .gutter)
+                            .padding(.leading, .spaceGutter + .space16 + .space8)
+                            .padding(.trailing, .spaceGutter)
                     }
                 }
 
@@ -62,7 +62,7 @@ struct ConnectionMenu: View {
                         .font(.sansRow)
                         .lineLimit(1)
 
-                        .padding(.horizontal, .gutter)
+                        .padding(.horizontal, .spaceGutter)
                         .frame(height: .rowRegular)
                         .contentShape(Rectangle())
                     }

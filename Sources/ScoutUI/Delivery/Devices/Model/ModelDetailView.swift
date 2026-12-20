@@ -64,7 +64,7 @@ struct ModelDetailView: View {
             subtitle(detail)
                 .padding(.top, .space4)
                 .padding(.bottom, .space12)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             if !detail.osVersions.isEmpty {
                 Section(rowEdges: .bottom) {

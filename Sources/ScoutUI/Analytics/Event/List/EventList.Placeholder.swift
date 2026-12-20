@@ -22,7 +22,7 @@ extension EventList {
                     EventLoadingRow(index: index, showsSlowNotice: showsSlowNotice)
                 }
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .opacity(dimmed ? 0.6 : 1)
             .animation(pulse, value: dimmed)
             .task(id: showsSlowNotice && !reduceMotion) {
@@ -80,7 +80,7 @@ private struct EventLoadingRow: View {
                 bar(width: 46, height: 8)
                     .frame(width: 68, alignment: .trailing)
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .frame(height: .rowRegular)
 
             if !isPage || index < 2 {
@@ -88,7 +88,7 @@ private struct EventLoadingRow: View {
                     .padding(.leading, 42)
             }
         }
-        .padding(.horizontal, -.gutter)
+        .padding(.horizontal, -.spaceGutter)
     }
 
     @ViewBuilder

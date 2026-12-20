@@ -24,7 +24,7 @@ struct SkeletonRowView: View {
             if showsSeparator {
                 Separator(color: .surfaceSkeleton)
                     .padding(.leading, 72)
-                    .padding(.trailing, .gutter)
+                    .padding(.trailing, .spaceGutter)
             }
         }
         .background(alignment: .topLeading) {
@@ -93,7 +93,7 @@ struct SkeletonRowView: View {
             }
         }
         .padding(.leading, 72)
-        .padding(.trailing, .gutter)
+        .padding(.trailing, .spaceGutter)
         .frame(height: height)
     }
 }

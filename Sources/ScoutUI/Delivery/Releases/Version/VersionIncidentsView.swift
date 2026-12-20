@@ -35,13 +35,13 @@ struct VersionIncidentsView<Element: RecordDecodable & Incident, Destination: Vi
                         PaginationFooter {
                             await provider.fetchMore(cursor: cursor, in: database)
                         }
-                        .padding(.horizontal, .gutter)
+                        .padding(.horizontal, .spaceGutter)
                     }
                 } else if let error = provider.error {
                     ErrorRow(description: error.localizedDescription) {
                         await provider.fetchAgain(in: database)
                     }
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                 } else {
                     RingIndicator()
                         .frame(maxWidth: .infinity)

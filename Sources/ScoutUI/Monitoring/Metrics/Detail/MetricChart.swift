@@ -86,5 +86,5 @@ struct MetricChart: View {
         style: .bars,
         format: .counter
     )
-    .padding(.horizontal, .gutter)
+    .padding(.horizontal, .spaceGutter)
 }

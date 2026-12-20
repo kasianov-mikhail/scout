@@ -30,7 +30,7 @@ extension IncidentList {
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 RangeStrip(selection: $range, ranges: IncidentRange.allCases, title: \.title)
-                    .padding(.horizontal, -.gutter)
+                    .padding(.horizontal, -.spaceGutter)
 
                 SkeletonBar(width: 160, height: 9, delay: 0)
                     .matchingLineHeight(.sansRow)
@@ -46,7 +46,7 @@ extension IncidentList {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: "Loading"))
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
 
         private func tile(index: Int) -> some View {

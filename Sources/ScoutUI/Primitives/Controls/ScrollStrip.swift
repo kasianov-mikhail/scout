@@ -28,7 +28,7 @@ struct ScrollStrip<Content: View>: View {
             HStack(spacing: spacing) {
                 content
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .background {
                 GeometryReader { proxy in
                     Color.clear.preference(

@@ -21,8 +21,7 @@ extension CGFloat {
     static let space22: CGFloat = 22
     static let space24: CGFloat = 24
     static let spaceSection: CGFloat = 12
-
-    static let gutter: CGFloat = 16
+    static let spaceGutter: CGFloat = 16
 
     static let radiusBar: CGFloat = 2
     static let radiusBlock: CGFloat = 3
@@ -33,15 +32,11 @@ extension CGFloat {
     static let heightOutlineChip: CGFloat = 26
     static let heightButton: CGFloat = 50
     static let heightCardColumn: CGFloat = 50
+    static let heightCodeLine: CGFloat = 20
 
     static let sizeTouchTarget: CGFloat = 44
-
-    static let captionStep: CGFloat = 18
-    static let codeStep: CGFloat = 20
 
     static let strokeHairline: CGFloat = 0.5
     static let strokeThick: CGFloat = 2
     static let strokeIcon: CGFloat = 1.6
-    static let strokeIconBold: CGFloat = 2
-    static let strokeChevron: CGFloat = 2.4
 }

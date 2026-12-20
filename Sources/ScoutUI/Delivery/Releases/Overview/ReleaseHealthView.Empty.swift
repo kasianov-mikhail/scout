@@ -12,7 +12,7 @@ extension ReleaseHealthView {
         var body: some View {
             VStack(spacing: 0) {
                 preview
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 message
                     .padding(.top, .space18)
