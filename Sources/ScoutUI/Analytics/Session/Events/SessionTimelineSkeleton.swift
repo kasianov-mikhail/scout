@@ -89,7 +89,7 @@ struct SessionSkeletonRowView: View {
                 path.move(to: CGPoint(x: 24, y: row.kind == .start ? size.height / 2 : 0))
                 path.addLine(to: CGPoint(x: 24, y: row.kind == .end ? size.height / 2 : size.height))
 
-                context.stroke(path, with: .color(Color.timelineTrack), style: StrokeStyle(lineWidth: 2, dash: row.kind == .gap ? [2, 2] : []))
+                context.stroke(path, with: .color(Color.surfaceSkeleton), style: StrokeStyle(lineWidth: 2, dash: row.kind == .gap ? [2, 2] : []))
             }
 
             marker
@@ -123,23 +123,23 @@ struct SessionSkeletonRowView: View {
         switch row.kind {
         case .start, .end:
             Circle()
-                .fill(Color.timelineTrack)
+                .fill(Color.surfaceSkeleton)
                 .frame(width: 6, height: 6)
                 .offset(x: 21, y: row.height / 2 - 3)
         case .screen:
             ZStack {
                 RoundedRectangle(cornerRadius: .radiusBadge)
-                    .fill(Color.timelineBackground)
+                    .fill(Color.surface)
                     .frame(width: 26, height: 26)
                 RoundedRectangle(cornerRadius: .radiusBadge)
-                    .fill(Color.timelineTrack)
+                    .fill(Color.surfaceSkeleton)
                     .frame(width: 20, height: 20)
             }
             .offset(x: 11, y: row.height / 2 - 13)
         case .event:
             Circle()
-                .strokeBorder(Color.timelineTrack, lineWidth: 2)
-                .background(Circle().fill(Color.timelineBackground))
+                .strokeBorder(Color.surfaceSkeleton, lineWidth: 2)
+                .background(Circle().fill(Color.surface))
                 .frame(width: 12, height: 12)
                 .offset(x: 18, y: row.height / 2 - 6)
         case .gap:

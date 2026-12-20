@@ -110,7 +110,7 @@ private struct RetentionRowContent: View {
             HStack(spacing: 0) {
                 Text(verbatim: "\(kept)")
                     .font(.monoValueStrong)
-                    .foregroundStyle(Color.positive)
+                    .foregroundStyle(Color.textSuccess)
 
                 Text(verbatim: " · \(Int((rate * 100).rounded()))%")
                     .foregroundStyle(Color.textMuted)
@@ -119,7 +119,7 @@ private struct RetentionRowContent: View {
         } else {
             Text(verbatim: week.pendingLabel ?? "—")
                 .font(.monoValue)
-                .foregroundStyle(Color.pending)
+                .foregroundStyle(Color.textDisabled)
         }
     }
 }

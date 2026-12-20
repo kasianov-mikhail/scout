@@ -28,7 +28,7 @@ struct IncidentCulpritCard<Element: Incident & IncidentDetailInfo>: View {
             if let location = culprit.location {
                 Text(verbatim: location.text)
                     .font(.monoValue)
-                    .foregroundStyle(Element.kind.detailColor)
+                    .foregroundStyle(Element.kind.textColor)
             }
 
             if let caller, let callerSymbol = caller.bareSymbol, let callerLocation = caller.location {

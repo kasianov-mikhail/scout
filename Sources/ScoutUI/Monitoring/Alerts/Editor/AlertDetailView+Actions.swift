@@ -22,7 +22,7 @@ struct AlertActionButton: View {
                 .frame(height: .heightButton)
                 .background {
                     RoundedRectangle(cornerRadius: .radiusBlock)
-                        .stroke(Color.separator, lineWidth: 0.5)
+                        .stroke(Color.lineSeparator, lineWidth: 0.5)
                 }
                 .contentShape(Rectangle())
         }

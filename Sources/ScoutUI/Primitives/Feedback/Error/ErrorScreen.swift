@@ -63,7 +63,3 @@ struct ErrorActionButtonStyle: ButtonStyle {
         }
     }
 }
-
-extension Color {
-    static let errorAccent = fillDanger
-}

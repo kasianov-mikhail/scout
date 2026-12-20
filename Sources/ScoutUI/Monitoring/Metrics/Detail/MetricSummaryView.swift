@@ -39,11 +39,11 @@ extension MetricTone {
     var color: Color {
         switch self {
         case .positive:
-            .trendPositive
+            .textSuccess
         case .neutral:
             Color.fillLevel
         case .warning:
-            .hangText
+            .textWarning
         }
     }
 }

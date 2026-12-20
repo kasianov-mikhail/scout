@@ -9,8 +9,6 @@ import Scout
 import SwiftUI
 
 extension Color {
-    static let eventTimestamp = textSecondary
-    static let eventContextLabel = textSecondary
     static let eventAboveUsual = Color(red: 0xE5 / 255, green: 0xB8 / 255, blue: 0)
 }
 

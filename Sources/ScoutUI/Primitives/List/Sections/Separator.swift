@@ -11,7 +11,7 @@ struct Separator: View {
     @Environment(\.pixelLength) private var pixelLength
 
     var axis = Axis.horizontal
-    var color = Color.separator
+    var color = Color.lineSeparator
     var isDashed = false
 
     static var dashed: Separator {

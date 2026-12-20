@@ -21,12 +21,12 @@ struct ActiveUserMetricView: View {
 
             Text(verbatim: metric.valueLabel)
                 .font(.roundedNumberL)
-                .foregroundStyle(isActive ? Color.textPrimary : Color.inactiveValue)
+                .foregroundStyle(isActive ? Color.textPrimary : Color.textSecondary)
                 .frame(height: 34, alignment: .leading)
 
             Text(verbatim: metric.deltaLabel)
                 .font(.sansCaption)
-                .foregroundStyle(metric.delta >= 0 ? Color.positive : Color.fillDanger)
+                .foregroundStyle(metric.delta >= 0 ? Color.textSuccess : Color.fillDanger)
         }
         .padding(.bottom, .space10)
     }

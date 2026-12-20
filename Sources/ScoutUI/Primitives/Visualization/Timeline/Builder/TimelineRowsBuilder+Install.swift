@@ -42,16 +42,16 @@ extension TimelineRowsBuilder {
                 kind: .install,
                 height: Self.rowHeight,
                 launch: TimelineEntry.Lane(
-                    color: .timelinePending,
+                    color: .surfaceBarIdle,
                     dashed: true,
                     top: startsRail ? Self.rowHeight / 2 : 0,
                     bottom: startsRail ? 0 : Self.rowHeight / 2
                 ),
                 session: nil,
                 connector: nil,
-                marker: .milestone(symbol: "arrow.down.to.line", color: .timelineInstall),
+                marker: .milestone(symbol: "arrow.down.to.line", color: .fillLevel),
                 title: .init(text: isFirst ? "App installed" : "App reinstalled", font: .sansRowStrong, color: .primary),
-                subtitle: .init(text: isFirst ? date.timelineDay : "\(date.timelineDay) · new install", font: .sansCaption, color: .timelineMuted),
+                subtitle: .init(text: isFirst ? date.timelineDay : "\(date.timelineDay) · new install", font: .sansCaption, color: .textSecondary),
                 time: date.timelineTime,
                 chip: nil,
                 tint: nil

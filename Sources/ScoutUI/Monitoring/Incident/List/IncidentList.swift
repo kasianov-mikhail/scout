@@ -90,7 +90,7 @@ struct IncidentList<Element: RecordDecodable & Incident, Destination: View, Empt
 
         return
             (Text(verbatim: "\(count) \(Element.kind.noun(for: count)) in \(groups) \(groups == 1 ? "group" : "groups") · ")
-            + Text(verbatim: Element.kind.captionName).foregroundColor(Element.kind.detailColor)
+            + Text(verbatim: Element.kind.captionName).foregroundColor(Element.kind.textColor)
             + Text(verbatim: " is today"))
             .font(.sansRow)
             .foregroundStyle(Color.textMuted)

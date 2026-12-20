@@ -33,7 +33,7 @@ struct DeviceModelRow: View {
                 }
 
                 HStack(spacing: .space8) {
-                    BarValue(text: model.sessions.compact, fraction: share, color: .deviceTrack, barHeight: 25.5)
+                    BarValue(text: model.sessions.compact, fraction: share, color: .surfaceTrack, barHeight: 25.5)
                         .frame(height: 18)
 
                     Text(verbatim: model.osLabel ?? "—")
@@ -45,7 +45,7 @@ struct DeviceModelRow: View {
                     Text(verbatim: model.crashes > 0 ? "\(model.crashes)" : "—")
                         .font(model.crashes > 0 ? .monoValueStrong : .monoValue)
                         .monospacedDigit()
-                        .foregroundStyle(model.crashes > 0 ? Color.crashText : Color.pending)
+                        .foregroundStyle(model.crashes > 0 ? Color.textDanger : Color.textDisabled)
                         .frame(width: 56, alignment: .trailing)
                 }
             }

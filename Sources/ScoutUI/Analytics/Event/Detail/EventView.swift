@@ -79,7 +79,7 @@ extension EventView {
                     Text(verbatim: eventDateFormatter.string(from: date) + " UTC")
                         .font(.sansRow)
                         .monospacedDigit()
-                        .foregroundStyle(Color.eventTimestamp)
+                        .foregroundStyle(Color.textSecondary)
                 }
             }
             .padding(.top, .space12)

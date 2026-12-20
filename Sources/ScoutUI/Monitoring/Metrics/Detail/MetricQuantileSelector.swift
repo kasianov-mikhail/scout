@@ -45,7 +45,7 @@ struct MetricQuantileSelector: View {
             Text(verbatim: current.map { format.label($0) } ?? "—")
                 .font(.roundedNumberL)
                 .monospacedDigit()
-                .foregroundStyle(isActive ? Color.textPrimary : Color.inactiveValue)
+                .foregroundStyle(isActive ? Color.textPrimary : Color.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 

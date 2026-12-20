@@ -22,7 +22,7 @@ struct EventRow: View {
 
                     Text(verbatim: event.name)
                         .font(.monoEventName)
-                        .foregroundStyle(event.level == .critical ? criticalNameColor : Color.textPrimary)
+                        .foregroundStyle(event.level == .critical ? Color.textDanger : Color.textPrimary)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fadingEdge(width: 28)
@@ -50,8 +50,6 @@ struct EventRow: View {
 }
 
 private let eventTimeFormatter = DateFormatter(format: "HH:mm:ss")
-
-private let criticalNameColor = Color.textDanger
 
 #Preview {
     NavigationStack {

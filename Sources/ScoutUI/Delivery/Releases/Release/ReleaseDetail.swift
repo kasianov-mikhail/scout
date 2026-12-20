@@ -52,21 +52,21 @@ struct ReleaseDetail {
             ReleaseTileValue(
                 kind: .crashes,
                 value: "\(release.crashes)",
-                color: .crashText,
+                color: .textDanger,
                 chart: .bars(trend.crashes.map(\.count), .fillDanger),
                 footer: "\(trend.crashes.today) today"
             ),
             ReleaseTileValue(
                 kind: .hangs,
                 value: "\(release.hangs)",
-                color: .hangText,
+                color: .textWarning,
                 chart: .bars(trend.hangs.map(\.count), .fillWarning),
                 footer: "\(trend.hangs.today) today"
             ),
             ReleaseTileValue(
                 kind: .resources,
                 value: "\(release.resources.total)",
-                color: .resourceText,
+                color: .textResource,
                 chart: .bars(trend.resources.map(\.count), .fillResource),
                 footer: resourceFooter
             ),

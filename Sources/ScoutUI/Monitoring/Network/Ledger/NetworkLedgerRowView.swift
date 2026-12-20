@@ -50,7 +50,7 @@ struct NetworkLedgerRowView: View {
                 }
                 .frame(width: 58, alignment: .leading)
 
-                BarValue(text: row.requests.compact, fraction: fraction, color: .networkTrack, barHeight: 24, minimumWidth: 4)
+                BarValue(text: row.requests.compact, fraction: fraction, color: .surfaceBarIdle, barHeight: 24, minimumWidth: 4)
                     .frame(maxWidth: .infinity)
 
                 Text(verbatim: row.successRate.networkValue)

@@ -90,7 +90,7 @@ struct HomeReleaseSection: View {
                 .foregroundColor(Color.textMuted)
                 + Text(verbatim: top.stability.level.title)
                 .font(.sansCaptionStrong)
-                .foregroundColor(top.stability.level == .healthy ? Color.positive : top.stability.level.labelColor)
+                .foregroundColor(top.stability.level == .healthy ? Color.textSuccess : top.stability.level.labelColor)
                 + Text(verbatim: " at \(top.stability.formatted) crash-free\(top.shippedLabel)")
                 .foregroundColor(Color.textMuted))
                 .font(.sansCaption)

@@ -54,7 +54,7 @@ struct SessionTimelineRowView: View {
                 if let subtitle = row.subtitle {
                     Text(verbatim: subtitle)
                         .font(subtitleFont)
-                        .foregroundStyle(Color.timelineMuted)
+                        .foregroundStyle(Color.textSecondary)
                         .lineLimit(1)
                         .layoutPriority(-1)
                 }
@@ -68,7 +68,7 @@ struct SessionTimelineRowView: View {
                 if let time = row.time {
                     Text(verbatim: time)
                         .font(.monoValue)
-                        .foregroundStyle(Color.timelineMuted)
+                        .foregroundStyle(Color.textSecondary)
                         .layoutPriority(1)
                 }
             }
