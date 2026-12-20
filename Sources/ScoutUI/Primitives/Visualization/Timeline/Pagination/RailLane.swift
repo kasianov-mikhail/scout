@@ -90,6 +90,6 @@ final class RailLane: ObservableObject {
             return try await Session.fetchChunk(
                 installIDs: pendingInstalls, anchor: anchorDate, ascending: ascending, limit: 25, in: database)
         }
-        return try await cursor.next(Session.desiredKeys)
+        return try await cursor.next()
     }
 }

@@ -13,7 +13,7 @@ extension RecordReader {
         var chunk = try await read(matching: query, fields: fields)
         var records = chunk.records
         while let cursor = chunk.cursor {
-            chunk = try await cursor.next(fields)
+            chunk = try await cursor.next()
             records += chunk.records
         }
         return records
