@@ -92,6 +92,14 @@ struct SessionTimelineTests {
         #expect(rows.map(\.title) == ["Session started", "a", "3 min 10 s", "b", "Session end not recorded"])
     }
 
+    @Test("Exactly two minutes adds a gap between events and before the end")
+    func gapThreshold() {
+        let events = [Event.stub(name: "a", date: at(10)), Event.stub(name: "b", date: at(130))]
+        let rows = timeline(events: events, endDate: at(250)).rows
+
+        #expect(rows.filter { $0.kind == .gap }.map(\.id) == ["gap-1", "gap-end"])
+    }
+
     @Test("short pauses stay without a gap row")
     func noGap() {
         let rows = timeline(events: [Event.stub(name: "a", date: at(10)), Event.stub(name: "b", date: at(100))]).rows
