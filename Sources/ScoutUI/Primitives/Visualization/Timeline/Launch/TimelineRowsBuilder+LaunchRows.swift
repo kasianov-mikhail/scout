@@ -61,7 +61,7 @@ extension TimelineRowsBuilder {
                 launch: TimelineEntry.Lane(color: .fillAccent, dashed: false, top: 0, bottom: Self.rowHeight / 2),
                 session: nil,
                 connector: nil,
-                marker: .milestone(symbol: "questionmark", color: .textMuted),
+                marker: .milestone(symbol: "questionmark", color: .fillLevel),
                 title: .init(text: "App end not recorded", font: .sansRow, color: .textSecondary),
                 subtitle: .init(text: "last seen \(lastSeen.timelineTime)", font: .sansCaption, color: .textSecondary),
                 time: nil,

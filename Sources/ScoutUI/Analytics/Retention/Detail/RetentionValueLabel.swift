@@ -26,7 +26,7 @@ struct RetentionValueLabel: View {
         } else {
             Text(verbatim: pending ?? "—")
                 .font(.monoValue)
-                .foregroundStyle(Color.textDisabled)
+                .foregroundStyle(Color.textSecondary)
         }
     }
 }

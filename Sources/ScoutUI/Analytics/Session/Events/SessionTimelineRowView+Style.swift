@@ -88,7 +88,7 @@ extension EventLevel {
         case .error:
             .fillDanger
         case .critical:
-            .textDanger
+            .fillDangerStrong
         default:
             .clear
         }
@@ -101,7 +101,7 @@ extension EventLevel {
         case .error:
             .textDanger
         case .critical:
-            .white
+            .textOnCritical
         default:
             .clear
         }
@@ -114,7 +114,7 @@ extension EventLevel {
         case .error:
             Color.fillDanger.opacity(0.12)
         case .critical:
-            .textDanger
+            .fillDangerStrong
         default:
             .clear
         }

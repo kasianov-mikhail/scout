@@ -36,7 +36,7 @@ struct ActivityDayRow: View {
 
                 Text(verbatim: row.deltaLabel)
                     .font(.sansCaption)
-                    .foregroundStyle(row.isRising ? Color.textSuccess : Color.fillLevel)
+                    .foregroundStyle(row.isRising ? Color.textSuccess : Color.textMuted)
                     .frame(width: 52, alignment: .trailing)
             }
             .frame(height: .rowCompact)

@@ -72,7 +72,7 @@ private struct RetentionSegmentWeekRow: View {
                             .fill(Color.surfaceSkeleton)
 
                         LeftRoundedRectangle(cornerRadius: .radiusBlock)
-                            .fill(week.isCurrent ? Color.fillSuccess : Color.textMuted)
+                            .fill(week.isCurrent ? Color.fillSuccess : Color.fillLevel)
                             .frame(width: proxy.size.width * week.fraction)
                             .animation(.barResize, value: week.fraction)
                     }

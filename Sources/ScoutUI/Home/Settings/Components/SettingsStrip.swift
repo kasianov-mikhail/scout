@@ -36,24 +36,14 @@ struct SettingsSegmentCell: View {
         detail != nil || state == .loading
     }
 
-    private var foreground: Color {
+    private func foreground(default color: Color) -> Color {
         if isSelected {
-            return .fillAccent
+            return .textLink
         }
         if state == .error {
             return .textDanger
         }
-        return .textPrimary
-    }
-
-    private var detailForeground: Color {
-        if isSelected {
-            return Color.fillAccent.opacity(0.75)
-        }
-        if state == .error {
-            return .textDanger
-        }
-        return Color.fillLevel
+        return color
     }
 
     var body: some View {
@@ -61,14 +51,14 @@ struct SettingsSegmentCell: View {
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: title)
                     .font(isSelected ? .sansRowStrong : .sansRow)
-                    .foregroundStyle(foreground)
+                    .foregroundStyle(foreground(default: .textPrimary))
                     .lineLimit(1)
 
                 if hasDetail {
                     if let detail, state != .loading {
                         Text(verbatim: detail)
                             .font(.sansMicro)
-                            .foregroundStyle(detailForeground)
+                            .foregroundStyle(foreground(default: .textMuted))
                             .lineLimit(1)
                     } else {
                         SkeletonBar(width: 46, height: 7, delay: 0)

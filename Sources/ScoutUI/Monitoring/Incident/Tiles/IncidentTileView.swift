@@ -55,7 +55,7 @@ struct IncidentTileView<Element: Incident>: View {
             if let change = tile.changeLabel {
                 Text(verbatim: change)
                     .font(.sansCaptionStrong)
-                    .foregroundStyle(tile.isAccented ? Element.kind.textColor : Color.fillLevel)
+                    .foregroundStyle(tile.isAccented ? Element.kind.textColor : Color.textMuted)
                     .lineLimit(1)
             }
         }

@@ -88,7 +88,7 @@ struct SessionOverviewContent: View {
                 } label: {
                     Text(verbatim: "\(length) days")
                         .font(.sansHeadline)
-                        .foregroundStyle(period == length ? Color.textPrimary : Color.textDisabled)
+                        .foregroundStyle(period == length ? Color.textPrimary : Color.textMuted)
                         .id(period == length)
                 }
             }

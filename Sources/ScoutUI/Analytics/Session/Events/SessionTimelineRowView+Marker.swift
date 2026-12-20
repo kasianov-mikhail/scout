@@ -32,7 +32,7 @@ extension SessionTimelineRowView {
         case .gap:
             Color.surfaceBarIdle
         case .end(.unknown):
-            Color.textMuted
+            Color.fillLevel
         case .end(.crash):
             Color.fillDanger
         default:
@@ -78,7 +78,7 @@ extension SessionTimelineRowView {
             }
             .offset(x: 14, y: row.height / 2 - 10)
         case .end(.unknown):
-            ringCircle(12, color: .textMuted)
+            ringCircle(12, color: .fillLevel)
                 .offset(x: 18, y: row.height / 2 - 6)
         case .end(.background):
             circle(6, color: .fillSession)

@@ -45,7 +45,7 @@ struct DeviceModelRow: View {
                     Text(verbatim: model.crashes > 0 ? "\(model.crashes)" : "—")
                         .font(model.crashes > 0 ? .monoValueStrong : .monoValue)
                         .monospacedDigit()
-                        .foregroundStyle(model.crashes > 0 ? Color.textDanger : Color.textDisabled)
+                        .foregroundStyle(model.crashes > 0 ? Color.textDanger : Color.textSecondary)
                         .frame(width: 56, alignment: .trailing)
                 }
             }

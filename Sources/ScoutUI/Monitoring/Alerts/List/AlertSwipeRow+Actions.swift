@@ -11,14 +11,14 @@ extension AlertSwipeRow {
     var actions: some View {
         ZStack {
             if displayOffset > 0, let onMute {
-                actionButton(color: Color.textWarning, icon: "bell.slash", side: .trailing) {
+                actionButton(color: Color.fillWarningStrong, icon: "bell.slash", side: .trailing) {
                     perform(direction: 1, action: onMute)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             if displayOffset < 0 {
-                actionButton(color: Color.textDanger, icon: "trash", side: .leading) {
+                actionButton(color: Color.fillDangerStrong, icon: "trash", side: .leading) {
                     perform(direction: -1, action: onDelete)
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)

@@ -20,18 +20,17 @@ struct AdoptionBar: View {
             HStack(spacing: .space2) {
                 ForEach(Array(versions.enumerated()), id: \.element.id) { index, version in
                     Rectangle()
-                        .fill(version.stability.level.color)
+                        .fill(version.stability.level.color.opacity(index == 0 ? 1 : 0.55))
                         .frame(width: width * CGFloat(version.share))
                         .overlay(alignment: .leading) {
                             if version.showsLabel {
                                 Text(verbatim: version.id)
                                     .font(.monoCaptionStrong)
-                                    .foregroundStyle(Color.textOnFill)
+                                    .foregroundStyle(index == 0 || version.stability.level == .watch ? Color.black : Color.textPrimary)
                                     .lineLimit(1)
                                     .padding(.leading, labelInset)
                             }
                         }
-                        .opacity(index == 0 ? 1 : 0.55)
                 }
             }
             .animation(.barResize, value: versions.map(\.share))

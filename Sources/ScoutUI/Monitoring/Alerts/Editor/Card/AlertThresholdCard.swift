@@ -47,11 +47,11 @@ private struct AlertSensitivityCell: View {
         VStack(alignment: .leading, spacing: .space2) {
             Text(verbatim: title)
                 .font(isSelected ? .sansRowStrong : .sansRow)
-                .foregroundStyle(isSelected ? Color.fillAccent : Color.textPrimary)
+                .foregroundStyle(isSelected ? Color.textLink : Color.textPrimary)
 
             Text(verbatim: detail)
                 .font(.sansMicro)
-                .foregroundStyle(isSelected ? Color.textLink.opacity(0.75) : Color.textMuted)
+                .foregroundStyle(isSelected ? Color.textLink : Color.textMuted)
                 .lineLimit(1)
         }
         .frame(height: .rowSubtitle)
