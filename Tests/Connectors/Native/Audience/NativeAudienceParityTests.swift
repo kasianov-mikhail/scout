@@ -21,21 +21,25 @@ struct NativeAudienceParityTests {
     func activity(legacy: Bool) async throws {
         let audience = try await AudienceStore(legacy: legacy)
 
-        for range in [day(0)..<day(75), day(20)..<day(60)] {
+        for range in [day(0)..<day(75), day(20)..<day(60), day(38)..<day(75)] {
             let raw = try await audience.rawActivity(in: range)
 
+            audience.cloud.resetRequests()
             #expect(!raw.isEmpty)
             #expect(try await audience.database.activity(in: range).map(\.values) == raw.map(\.values))
+            #expect((audience.cloud.requests[.query] > 0) == legacy)
+            #expect((audience.cloud.requests[.continuation] > 0) == legacy)
         }
     }
 }
 
 private struct AudienceStore {
+    let cloud = ScoutDBTesting.InMemoryDatabase()
     let store: EntityStore
     let database: NativeDatabase
 
     init(legacy: Bool) async throws {
-        let cloud = ScoutDBTesting.InMemoryDatabase()
+        cloud.pageLimit = 100
         let registry = SchemaRegistry(database: cloud)
         let writer = EntityStore(database: cloud, registry: registry)
 
