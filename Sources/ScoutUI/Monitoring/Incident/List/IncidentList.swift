@@ -58,7 +58,7 @@ struct IncidentList<Element: RecordDecodable & Incident, Destination: View, Empt
     private func list(_ tiles: [IncidentTile<Element>]) -> some View {
         LazyVStack(alignment: .leading, spacing: 0) {
             RangeStrip(selection: $provider.range, ranges: IncidentRange.allCases, title: \.title)
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             summary(tiles)
                 .padding(.top, .space4)
@@ -81,7 +81,7 @@ struct IncidentList<Element: RecordDecodable & Incident, Destination: View, Empt
                 .buttonStyle(.solid)
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
 
     private func summary(_ tiles: [IncidentTile<Element>]) -> some View {
@@ -90,9 +90,9 @@ struct IncidentList<Element: RecordDecodable & Incident, Destination: View, Empt
 
         return
             (Text(verbatim: "\(count) \(Element.kind.noun(for: count)) in \(groups) \(groups == 1 ? "group" : "groups") · ")
-            + Text(verbatim: Element.kind.captionName).foregroundColor(Element.kind.detailColor)
+            + Text(verbatim: Element.kind.captionName).foregroundColor(Element.kind.textColor)
             + Text(verbatim: " is today"))
-            .font(.scoutRow)
+            .font(.sansRow)
             .foregroundStyle(Color.textMuted)
     }
 }

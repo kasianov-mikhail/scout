@@ -12,6 +12,8 @@ struct EventRow: View {
     let event: Event
 
     var body: some View {
+        let tint = event.level?.color
+
         VStack(spacing: 0) {
             NavigationLink {
                 EventView(event: event)
@@ -21,21 +23,20 @@ struct EventRow: View {
                         .frame(width: 16, height: 16)
 
                     Text(verbatim: event.name)
-                        .font(.scoutEventName)
-                        .foregroundStyle(event.level == .critical ? criticalNameColor : Color.textPrimary)
-                        .lineLimit(1)
+                        .font(.monoEventName)
+                        .foregroundStyle(event.level == .critical ? Color.textDanger : Color.textPrimary)
+                        .fadingLine()
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .fadingEdge(width: 28)
 
                     if let date = event.date {
                         Text(verbatim: eventTimeFormatter.string(from: date))
-                            .font(.scoutValue)
-                            .foregroundStyle(Color.textMuted)
+                            .font(.monoValue)
+                            .foregroundStyle(tint == nil ? Color.textMuted : Color.textSecondary)
                             .lineLimit(1)
                             .frame(width: 68, alignment: .trailing)
                     }
                 }
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
                 .frame(height: .rowRegular)
                 .contentShape(.rect)
             }
@@ -44,14 +45,12 @@ struct EventRow: View {
             Separator()
                 .padding(.leading, 42)
         }
-        .background(event.level?.color?.opacity(0.12) ?? Color.clear)
+        .background(tint?.opacity(0.12) ?? Color.clear)
         .padding(.horizontal, -16)
     }
 }
 
 private let eventTimeFormatter = DateFormatter(format: "HH:mm:ss")
-
-private let criticalNameColor = Color.textDanger
 
 #Preview {
     NavigationStack {
@@ -61,7 +60,7 @@ private let criticalNameColor = Color.textDanger
                     EventRow(event: event)
                 }
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
         .scrollIndicators(.hidden)
         .navigationTitle(en: "Events")

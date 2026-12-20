@@ -72,13 +72,14 @@ extension IncidentKind {
     var textColor: Color {
         switch self {
         case .crash:
-            .crashText
+            .textDanger
         case .hang:
-            .hangText
+            .textWarning
         case .resource:
-            .resourceText
+            .textResource
         }
     }
+
     var background: Color {
         switch self {
         case .crash:

@@ -26,7 +26,7 @@ struct MetricQuantileSelector: View {
             indicator: { _ in
                 Rectangle()
                     .fill(Color.fillAccent)
-                    .frame(height: .ruleThick)
+                    .frame(height: .strokeThick)
             }
         ) { quantile, isActive in
             cell(quantile, isActive: isActive)
@@ -39,18 +39,18 @@ struct MetricQuantileSelector: View {
 
         return VStack(alignment: .leading, spacing: .space2) {
             Text(verbatim: quantile.title)
-                .font(.scoutCaptionStrong)
+                .font(.sansCaptionStrong)
                 .foregroundStyle(isActive ? Color.textPrimary : Color.textMuted)
 
             Text(verbatim: current.map { format.label($0) } ?? "—")
-                .font(.scoutNumberL)
+                .font(.roundedNumberL)
                 .monospacedDigit()
-                .foregroundStyle(isActive ? Color.textPrimary : Color.inactiveValue)
+                .foregroundStyle(isActive ? Color.textPrimary : Color.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
             Text(verbatim: delta?.formatted ?? "—")
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundStyle(tone(delta, quantile).color)
         }
         .padding(.top, .space10)

@@ -17,10 +17,10 @@ struct SettingsButton: View {
     var body: some View {
         Button(action: action) {
             Text(verbatim: title)
-                .font(.scoutRowStrong)
-                .foregroundStyle(isEnabled ? Color.fillAccent : Color.textMuted)
+                .font(.sansRowStrong)
+                .foregroundStyle(isEnabled ? Color.textLink : Color.textMuted)
                 .frame(maxWidth: .infinity)
-                .frame(height: 46)
+                .frame(height: .heightButton)
                 .settingsCardStyle()
                 .contentShape(Rectangle())
         }

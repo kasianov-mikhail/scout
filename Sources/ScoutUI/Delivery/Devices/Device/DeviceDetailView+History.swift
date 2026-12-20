@@ -30,15 +30,15 @@ struct HistoryRow: View {
             .frame(width: 8, height: 44)
 
             Text(verbatim: event.dateText)
-                .font(.scoutValue)
+                .font(.monoValue)
                 .monospacedDigit()
                 .foregroundStyle(Color.textMuted)
                 .frame(width: 56, alignment: .leading)
 
             (Text(verbatim: event.title)
                 + Text(verbatim: event.version.map { " " + $0 } ?? "")
-                .font(.scoutValueStrong))
-                .font(.scoutRow)
+                .font(.monoValueStrong))
+                .font(.sansRow)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .lineLimit(1)
@@ -48,7 +48,7 @@ struct HistoryRow: View {
     private var color: Color {
         switch event.kind {
         case .installed, .reinstalled:
-            .deviceAccent
+            .fillDevice
         case .updated:
             .fillAccent
         case .os:

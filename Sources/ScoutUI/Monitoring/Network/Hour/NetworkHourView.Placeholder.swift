@@ -16,10 +16,10 @@ extension NetworkHourView {
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ListTitle(title: DateFormatter.networkHourLabel.string(from: date))
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 NetworkEndpointHeader.Placeholder()
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 Section(rowEdges: .bottom) {
                     Header(title: "Status")
@@ -59,14 +59,14 @@ private struct NetworkStatusRowPlaceholder: View {
                     .frame(width: 14, alignment: .leading)
 
                 Text(verbatim: label)
-                    .font(.weighted(size: 13, weight: .regular, design: .monospaced))
+                    .font(.monoValue)
                     .frame(width: 44, alignment: .leading)
                 SkeletonBar(width: 28, height: 9, delay: 0.24)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 SkeletonBar(width: 28, height: 9, delay: 0.24)
                     .frame(width: 56, alignment: .trailing)
             }
-            .frame(height: .rowTable)
+            .frame(height: .rowCompact)
 
             if showsDivider {
                 Separator.dashed

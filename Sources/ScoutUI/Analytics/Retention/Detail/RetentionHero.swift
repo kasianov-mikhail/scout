@@ -31,7 +31,7 @@ struct RetentionHero: View {
         HStack(alignment: .firstTextBaseline, spacing: .space8) {
             if let value {
                 Text(verbatim: value)
-                    .font(.scoutNumberXL)
+                    .font(.roundedNumberXL)
                     .monospacedDigit()
                     .frame(height: 40, alignment: .leading)
             } else {
@@ -41,7 +41,7 @@ struct RetentionHero: View {
             }
 
             Text(verbatim: subtitle)
-                .font(.scoutBody)
+                .font(.sansBody)
                 .foregroundStyle(Color.textMuted)
         }
         .padding(.top, .space12)

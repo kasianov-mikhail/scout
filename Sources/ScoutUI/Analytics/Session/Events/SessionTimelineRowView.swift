@@ -49,14 +49,13 @@ struct SessionTimelineRowView: View {
                     .font(titleFont)
                     .italic(isGap)
                     .foregroundStyle(titleColor)
-                    .lineLimit(1)
-                    .layoutPriority(isGap ? 0 : 1)
+                    .fadingLine()
 
                 if let subtitle = row.subtitle {
                     Text(verbatim: subtitle)
                         .font(subtitleFont)
-                        .foregroundStyle(Color.timelineMuted)
-                        .lineLimit(1)
+                        .foregroundStyle(Color.textSecondary)
+                        .fadingLine()
                         .layoutPriority(-1)
                 }
 
@@ -68,16 +67,17 @@ struct SessionTimelineRowView: View {
 
                 if let time = row.time {
                     Text(verbatim: time)
-                        .font(.scoutCode)
-                        .foregroundStyle(Color.timelineMuted)
-                        .layoutPriority(1)
+                        .font(.monoValue)
+                        .foregroundStyle(Color.textSecondary)
+                        .fixedSize()
                 }
             }
             .padding(.leading, 56)
-            .padding(.trailing, .gutter)
+            .padding(.trailing, .spaceGutter)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(height: row.height)
+        .padding(.top, row.kind == .start ? .space8 : 0)
         .background(tint ?? Color.clear)
     }
 

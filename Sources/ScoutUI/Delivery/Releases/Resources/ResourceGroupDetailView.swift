@@ -103,14 +103,14 @@ struct ResourceGroupDetailView: View {
             HStack(spacing: .space8) {
                 if let date = resource.date {
                     Text(verbatim: date.relativeString)
-                        .font(.scoutRow)
+                        .font(.sansRow)
                 }
 
                 Spacer()
 
                 if let label = breakdown.value?.occurrenceLabel(record: resource) {
                     Text(verbatim: label)
-                        .font(.scoutCaption)
+                        .font(.sansCaption)
                         .foregroundStyle(Color.textMuted)
                         .lineLimit(1)
                 }

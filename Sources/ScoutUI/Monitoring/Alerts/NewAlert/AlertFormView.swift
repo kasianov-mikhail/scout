@@ -97,7 +97,7 @@ struct AlertFormView: View {
                 }
 
                 Text(verbatim: draft.hint)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space4)
 
@@ -125,7 +125,7 @@ struct AlertFormView: View {
 
                 Color.clear.frame(height: 24)
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
         .scrollIndicators(.hidden)
         .background(Color.surface)

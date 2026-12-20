@@ -18,7 +18,7 @@ struct RetentionCohortDetailView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 RetentionHero(value: detail.installsLabel, subtitle: detail.subtitle, showsSeparator: false)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 Section(rowEdges: .vertical) {
                     Header(title: "Come back on", note: "│ \(detail.averageNote)")
@@ -62,7 +62,7 @@ private struct RetentionSegmentRow: View {
             HStack(spacing: .space8) {
                 VStack(alignment: .leading, spacing: .space2) {
                     Text(verbatim: value.name)
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .lineLimit(1)
 
                     HStack(spacing: 0) {
@@ -70,12 +70,12 @@ private struct RetentionSegmentRow: View {
                             .foregroundStyle(Color.textMuted)
 
                         Text(verbatim: value.crashRateLabel)
-                            .foregroundStyle(Color.crashText)
+                            .foregroundStyle(Color.textDanger)
 
                         Text(verbatim: " crashed")
                             .foregroundStyle(Color.textMuted)
                     }
-                    .font(.scoutFootnote)
+                    .font(.sansCaption)
                 }
 
                 Spacer(minLength: 0)

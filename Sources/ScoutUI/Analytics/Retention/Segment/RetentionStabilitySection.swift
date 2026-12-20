@@ -26,17 +26,17 @@ struct RetentionStabilitySection: View {
         VStack(alignment: .leading, spacing: .space2) {
             HStack(alignment: .firstTextBaseline, spacing: .space6) {
                 Text(verbatim: value.rateLabel)
-                    .font(.scoutNumberL)
+                    .font(.roundedNumberL)
                     .foregroundStyle(value.color)
 
                 Text(verbatim: value.countLabel)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
             }
             .frame(height: 31)
 
             Text(verbatim: value.subtitle)
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundStyle(Color.textMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -52,7 +52,7 @@ struct RetentionStabilitySection: View {
         LazyVStack(alignment: .leading, spacing: 0) {
             RetentionStabilitySection(crash: detail.crash, hang: detail.hang)
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

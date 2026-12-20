@@ -16,14 +16,14 @@ struct ParamRawView: View {
             Header(title: "RAW")
         } content: {
             Text(raw.attributed)
-                .font(.scoutValue)
-                .foregroundStyle(Color.jsonPunctuation)
+                .font(.monoValue)
+                .foregroundStyle(Color.codeText)
                 .lineSpacing(3.7)
                 .textSelection(.enabled)
                 .padding(.vertical, .space12)
                 .padding(.horizontal, .space12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.jsonBackground, in: RoundedRectangle(cornerRadius: .radiusBlock))
+                .background(Color.codeSurface, in: RoundedRectangle(cornerRadius: .radiusBlock))
         }
     }
 }

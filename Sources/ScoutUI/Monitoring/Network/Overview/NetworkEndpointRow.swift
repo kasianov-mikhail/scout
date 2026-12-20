@@ -17,19 +17,18 @@ struct NetworkEndpointRow: View {
                 HStack(spacing: .space4) {
                     if let method = endpoint.method {
                         Text(verbatim: method)
-                            .font(.scoutMonoLabel)
+                            .font(.monoLabel)
                             .foregroundStyle(endpoint.methodColor)
                     }
 
                     Text(verbatim: endpoint.path)
-                        .font(.scoutValue)
-                        .lineLimit(1)
+                        .font(.monoValue)
+                        .fadingLine()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .fadingEdge(width: 28)
 
                 HStack(spacing: .space8) {
-                    BarValue(text: endpoint.requests.compact, fraction: fraction, color: .networkTrack, barHeight: 25.5, minimumWidth: 4)
+                    BarValue(text: endpoint.requests.compact, fraction: fraction, color: .surfaceBarIdle, barHeight: 25.5, minimumWidth: 4)
                         .frame(maxWidth: .infinity)
                         .frame(height: 18)
 
@@ -38,11 +37,11 @@ struct NetworkEndpointRow: View {
                         .frame(width: 56, alignment: .trailing)
 
                     Text(verbatim: endpoint.p99.networkP99Value)
-                        .font(.weighted(size: 13, weight: endpoint.p99.networkP99Weight, design: .monospaced))
+                        .font(endpoint.p99.networkP99Font)
                         .foregroundStyle(endpoint.p99.networkP99Color)
                         .frame(width: 64, alignment: .trailing)
                 }
-                .font(.scoutValue)
+                .font(.monoValue)
             }
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)

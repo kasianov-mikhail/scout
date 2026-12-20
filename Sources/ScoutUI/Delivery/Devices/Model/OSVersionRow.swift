@@ -21,27 +21,27 @@ struct OSVersionRow: View {
                     .frame(width: 8, height: 8)
                     .frame(width: 14, alignment: .leading)
 
-                (Text(verbatim: osVersion.version).font(.scoutValueStrong)
+                (Text(verbatim: osVersion.version).font(.monoValueStrong)
                     + Text(verbatim: " · \(osVersion.devices) \(osVersion.devices == 1 ? "device" : "devices")")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundColor(Color.textMuted))
-                    .font(.scoutValue)
+                    .font(.monoValue)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(verbatim: osVersion.sessions.compact)
-                    .font(.scoutValue)
+                    .font(.monoValue)
                     .monospacedDigit()
                     .frame(width: 72, alignment: .trailing)
 
                 Text(verbatim: osVersion.percentageText)
-                    .font(.scoutValue)
+                    .font(.monoValue)
                     .monospacedDigit()
                     .foregroundStyle(Color.textMuted)
                     .frame(width: 56, alignment: .trailing)
             }
             .lineLimit(1)
-            .frame(height: .rowTable)
+            .frame(height: .rowCompact)
 
             if showsDivider {
                 Separator.dashed
@@ -51,6 +51,6 @@ struct OSVersionRow: View {
 }
 
 func deviceOSColor(_ index: Int) -> Color {
-    let colors: [Color] = [.deviceAccent, .deviceAccentSoft, .deviceTrack]
+    let colors: [Color] = [.fillDevice, .fillDeviceSoft, .surfaceTrack]
     return colors[index % colors.count]
 }

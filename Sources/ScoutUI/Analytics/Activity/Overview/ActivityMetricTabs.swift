@@ -34,18 +34,18 @@ struct ActivityMetricTabs: View {
 
         return VStack(alignment: .leading, spacing: .space2) {
             Text(verbatim: period.rawValue)
-                .font(.scoutCaptionStrong)
+                .font(.sansCaptionStrong)
                 .foregroundStyle(isActive ? Color.textPrimary : Color.textMuted)
 
             Text(verbatim: metric.valueLabel)
-                .font(.scoutNumberL)
+                .font(.roundedNumberL)
                 .monospacedDigit()
-                .foregroundStyle(isActive ? Color.textPrimary : Color.inactiveValue)
+                .foregroundStyle(isActive ? Color.textPrimary : Color.textSecondary)
                 .frame(height: 33)
 
             Text(verbatim: metric.deltaLabel(precision: 1))
-                .font(.scoutCaption)
-                .foregroundStyle(metric.isRising ? Color.trendPositive : Color.textMuted)
+                .font(.sansCaption)
+                .foregroundStyle(metric.isRising ? Color.textSuccess : Color.textMuted)
         }
         .padding(.bottom, .space12)
     }
@@ -64,7 +64,7 @@ struct ActivityMetricTabs: View {
                     selection: .constant(.daily)
                 )
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
         .scrollIndicators(.hidden)
     }

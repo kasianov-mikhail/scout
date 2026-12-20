@@ -14,11 +14,11 @@ extension RetentionView {
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 RetentionHero(subtitle: "people kept", placeholderWidth: 99)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                     .accessibilityHidden(true)
 
                 RetentionDayTabs(overview: nil, day: $day)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                     .zIndex(1)
 
                 Section(rowEdges: .vertical) {
@@ -50,7 +50,7 @@ private func retentionLoadingRow(index: Int) -> some View {
             SkeletonBar(width: 74, height: 9, delay: delay)
                 .frame(width: 76, alignment: .trailing)
         }
-        .frame(height: .rowTable)
+        .frame(height: .rowRegular)
 
         if index < 7 {
             Separator.dashed

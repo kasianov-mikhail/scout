@@ -27,11 +27,20 @@ extension RecordCache {
                     guard range.contains(date) else {
                         continue
                     }
-                    _ = CachedRecord(fingerprint: fingerprint, date: date, payload: try encoder.encode(record), context: context)
+                    _ = CachedRecord(
+                        fingerprint: fingerprint,
+                        date: date,
+                        payload: try encoder.encode(record),
+                        context: context
+                    )
                 }
 
-                if let span = try context.fetch(CachedSpan.request(fingerprint: fingerprint)).first, span.lowerDate <= range.lowerBound, range.lowerBound <= span.upperDate {
+                let span = try context.fetch(CachedSpan.request(fingerprint: fingerprint)).first
+                if let span, range.upperBound == span.lowerDate {
+                    span.lowerDate = range.lowerBound
+                } else if let span, span.lowerDate <= range.lowerBound, range.lowerBound <= span.upperDate {
                     let stale = CachedRecord.request(fingerprint: fingerprint, in: range)
+
                     stale.includesPendingChanges = false
                     stale.includesPropertyValues = false
 
@@ -42,7 +51,13 @@ extension RecordCache {
                 } else {
                     try context.deleteAll(entity: "CachedSpan", predicate: CachedSpan.predicate(fingerprint: fingerprint))
                     try context.deleteAll(entity: "CachedRecord", predicate: CachedRecord.predicate(fingerprint: fingerprint))
-                    _ = CachedSpan(fingerprint: fingerprint, lowerDate: range.lowerBound, upperDate: range.upperBound, context: context)
+
+                    _ = CachedSpan(
+                        fingerprint: fingerprint,
+                        lowerDate: range.lowerBound,
+                        upperDate: range.upperBound,
+                        context: context
+                    )
                 }
                 try context.save()
             }
@@ -71,9 +86,19 @@ extension RecordCache {
                     guard range.contains(date) else {
                         throw CocoaError(.validationInvalidDate)
                     }
-                    _ = CachedRecord(fingerprint: fingerprint, date: date, payload: try encoder.encode(record), context: context)
+                    _ = CachedRecord(
+                        fingerprint: fingerprint,
+                        date: date,
+                        payload: try encoder.encode(record),
+                        context: context
+                    )
                 }
-                _ = CachedSpan(fingerprint: fingerprint, lowerDate: range.lowerBound, upperDate: range.upperBound, context: context)
+                _ = CachedSpan(
+                    fingerprint: fingerprint,
+                    lowerDate: range.lowerBound,
+                    upperDate: range.upperBound,
+                    context: context
+                )
                 try context.save()
             }
         } catch {

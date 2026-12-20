@@ -18,16 +18,16 @@ extension ModelDetailView {
                 RangeStrip(selection: $range, ranges: IncidentRange.allCases, title: \.title)
 
                 SkeletonBar(width: 194, height: 9, delay: 0.08)
-                    .matchingLineHeight(.scoutRow)
+                    .matchingLineHeight(.sansRow)
                     .padding(.top, .space4)
                     .padding(.bottom, .space12)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 Section(rowEdges: .bottom) {
                     Header(title: "OS Versions")
                     Separator()
                 } content: {
-                    SkeletonBar(height: 10, delay: 0.24, cornerRadius: .radiusBadge, fill: Color.deviceShade)
+                    SkeletonBar(height: 10, delay: 0.24, cornerRadius: .radiusBadge, fill: Color.surfaceGrey)
                         .padding(.bottom, .space6)
 
                     ForEach(0..<2, id: \.self) { index in
@@ -69,7 +69,7 @@ extension ModelDetailView {
                     SkeletonBar(width: 28, height: 9, delay: delay)
                         .frame(width: 56, alignment: .trailing)
                 }
-                .frame(height: .rowTable)
+                .frame(height: .rowCompact)
 
                 if showsDivider {
                     Separator.dashed
@@ -91,7 +91,7 @@ extension ModelDetailView {
                 } crashes: {
                     SkeletonBar(width: 28, height: 9, delay: delay)
                 }
-                .frame(height: .rowTable)
+                .frame(height: .rowRegular)
 
                 if !isLast {
                     Separator.dashed

@@ -73,12 +73,12 @@ private struct ActivityStickiness: View {
             Text(verbatim: "Stickiness ")
 
             Text(verbatim: series.stickinessLabel)
-                .font(.scoutCaptionStrong)
+                .font(.sansCaptionStrong)
                 .foregroundStyle(Color.textPrimary)
 
             Text(verbatim: " · a monthly user comes \(series.daysPerMonthLabel) days a month")
         }
-        .font(.scoutCaption)
+        .font(.sansCaption)
         .foregroundStyle(Color.textMuted)
         .lineLimit(1)
         .minimumScaleFactor(0.8)

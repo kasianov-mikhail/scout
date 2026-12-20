@@ -11,7 +11,6 @@ enum LogCategory: String, CaseIterable, Identifiable {
     case events
     case metrics
     case network
-    case devices
     case crashes
     case hangs
 
@@ -25,8 +24,6 @@ enum LogCategory: String, CaseIterable, Identifiable {
             "Metrics"
         case .network:
             "Network"
-        case .devices:
-            "Devices"
         case .crashes:
             IncidentKind.crash.title
         case .hangs:
@@ -40,8 +37,6 @@ enum LogCategory: String, CaseIterable, Identifiable {
             .fillAccent
         case .network:
             .fillSession
-        case .devices:
-            .fillDevice
         case .crashes:
             IncidentKind.crash.color
         case .hangs:
@@ -51,7 +46,7 @@ enum LogCategory: String, CaseIterable, Identifiable {
 
     var risesAreBad: Bool {
         switch self {
-        case .events, .metrics, .network, .devices:
+        case .events, .metrics, .network:
             false
         case .crashes, .hangs:
             true
@@ -70,8 +65,6 @@ struct LogDestination: View {
             MetricsListView()
         case .network:
             NetworkView()
-        case .devices:
-            DevicesView()
         case .crashes:
             CrashListView()
         case .hangs:

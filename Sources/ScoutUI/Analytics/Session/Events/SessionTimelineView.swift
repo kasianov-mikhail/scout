@@ -21,7 +21,7 @@ struct SessionTimelineView: View {
                 } content: {
                     ForEach(timeline.rows) { row in
                         SessionTimelineRowView(row: row, eventCount: timeline.closedSessionEventCount)
-                            .padding(.horizontal, -.gutter)
+                            .padding(.horizontal, -.spaceGutter)
                     }
                 }
             }

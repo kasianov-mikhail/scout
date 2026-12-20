@@ -21,22 +21,6 @@ extension HTTPDatabase: DeviceReader {
         .map(DeviceActivity.init(device:))
     }
 
-    func deviceCounts(in ranges: [Range<Date>]) async throws -> [Int] {
-        guard !ranges.isEmpty else {
-            return []
-        }
-
-        let list = ranges.map { "\($0.lowerBound.millisecondsSince1970)-\($0.upperBound.millisecondsSince1970)" }
-        let endpoint = URL(string: "api/v1/metrics/device-counts?ranges=" + list.joined(separator: ","), relativeTo: url)
-
-        return try await get(
-            from: endpoint,
-            reason: "Malformed metrics URL",
-            as: DeviceCountsResponse.self
-        )
-        .counts
-    }
-
     fileprivate struct DevicesResponse: Decodable {
         let devices: [Device]
 
@@ -48,10 +32,6 @@ extension HTTPDatabase: DeviceReader {
             let sessions: Int
             let crashes: Int
         }
-    }
-
-    private struct DeviceCountsResponse: Decodable {
-        let counts: [Int]
     }
 }
 

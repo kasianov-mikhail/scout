@@ -15,6 +15,7 @@ struct SettingsCard<Content: View>: View {
         VStack(spacing: 0) {
             content()
         }
+        .padding(.vertical, .strokeHairline)
         .settingsCardStyle()
     }
 }
@@ -24,7 +25,7 @@ extension View {
         clipShape(RoundedRectangle(cornerRadius: .radiusBlock, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: .radiusBlock, style: .continuous)
-                    .stroke(Color.separator, lineWidth: 0.5)
+                    .stroke(Color.lineSeparator, lineWidth: 0.5)
             }
     }
 }
@@ -34,12 +35,13 @@ struct SettingsReadoutRow: View {
     var caption: String? = nil
     var captionSkeletonWidth: CGFloat? = nil
     var skeletonWidth: CGFloat = 74
+    var horizontalPadding: CGFloat = .space8
 
     var body: some View {
         HStack(alignment: value == nil ? .center : .firstTextBaseline, spacing: .space4) {
             if let value {
                 Text(verbatim: value)
-                    .font(.scoutNumberS)
+                    .font(.roundedNumberS)
                     .lineLimit(1)
             } else {
                 SkeletonBar(width: skeletonWidth, height: 16, delay: 0)
@@ -47,7 +49,7 @@ struct SettingsReadoutRow: View {
 
             if let caption {
                 Text(verbatim: caption)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .lineLimit(1)
             } else if let captionSkeletonWidth {
@@ -56,14 +58,14 @@ struct SettingsReadoutRow: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, .space8)
+        .padding(.horizontal, horizontalPadding)
         .frame(height: .rowRegular)
     }
 }
 
 struct SettingsCardAction: View {
     let title: String
-    var color = Color.fillAccent
+    var color = Color.textLink
     let action: () -> Void
 
     var body: some View {
@@ -72,9 +74,9 @@ struct SettingsCardAction: View {
                 Separator(axis: .vertical)
 
                 Text(verbatim: title)
-                    .font(.scoutRowStrong)
+                    .font(.sansRowStrong)
                     .foregroundStyle(color)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                     .frame(maxHeight: .infinity)
             }
             .contentShape(Rectangle())

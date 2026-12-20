@@ -21,7 +21,7 @@ extension EventView {
 
                 HStack(spacing: .space6) {
                     RoundedRectangle(cornerRadius: .radiusBar)
-                        .fill(Color.eventAboveUsual)
+                        .fill(Color.fillEventAboveUsual)
                         .frame(width: 10, height: 8)
                     Text(verbatim: "above usual")
                 }
@@ -33,10 +33,11 @@ extension EventView {
                     Text(verbatim: "now")
                 }
             }
-            .font(.scoutFootnote)
+            .font(.sansMicro)
             .foregroundStyle(Color.textMuted)
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: 14)
             .padding(.top, .space8)
         }
     }
@@ -44,8 +45,8 @@ extension EventView {
     struct StatLegendPlaceholder: View {
         var body: some View {
             SkeletonBar(width: 150, height: 9, delay: 1.12)
-                .matchingLineHeight(.scoutFootnote)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: 14)
                 .padding(.top, .space8)
         }
     }
@@ -69,5 +70,5 @@ extension EventView {
         EventView.StatLegend(usual: "5.4")
         EventView.StatLegendPlaceholder()
     }
-    .padding(.horizontal, .gutter)
+    .padding(.horizontal, .spaceGutter)
 }

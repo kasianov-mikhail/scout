@@ -12,7 +12,7 @@ extension NetworkView {
         var body: some View {
             VStack(spacing: 0) {
                 Text(verbatim: "0")
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .padding(.top, .space4)
                     .padding(.bottom, .space12)
                     .hidden()
@@ -20,11 +20,11 @@ extension NetworkView {
                 SectionGap()
 
                 previewRows
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 message
                     .padding(.top, .space24)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
             }
         }
 

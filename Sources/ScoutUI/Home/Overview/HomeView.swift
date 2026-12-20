@@ -53,8 +53,7 @@ struct HomeView: View {
         }
         .imageScale(.medium)
         .dynamicTypeSize(.large)
-        .preferredColorScheme(.light)
-        .font(.scoutBody)
+        .font(.sansBody)
         .environment(\.locale, Locale(identifier: "en_US"))
         .tint(tint.value)
         .environment(\.database, backend?.database ?? DefaultDatabase())
@@ -89,10 +88,4 @@ extension View {
 
 #Preview("No CloudKit Backend") {
     HomeView(backends: [])
-}
-
-extension Color {
-    static let positive = textSuccess
-    static let inactiveValue = textSecondary
-    static let pending = textDisabled
 }

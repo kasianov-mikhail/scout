@@ -26,7 +26,7 @@ struct FilterView: View {
                     FilterPeriodView(draft: draft)
                     FilterContextView(draft: draft)
                 }
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
                 .padding(.top, .space22)
                 .padding(.bottom, .space16)
             }
@@ -45,7 +45,7 @@ struct FilterView: View {
         FilterBox {
             Button(action: draft.reset) {
                 Text(verbatim: "Reset Filter")
-                    .font(.scoutRowStrong)
+                    .font(.sansRowStrong)
                     .foregroundStyle(Color.textDanger)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
@@ -53,7 +53,7 @@ struct FilterView: View {
             }
             .buttonStyle(.solid)
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
         .background(Color.surface)
     }
 

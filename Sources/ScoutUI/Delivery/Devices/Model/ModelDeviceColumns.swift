@@ -35,7 +35,7 @@ struct ModelDeviceHeader: View {
 
     var body: some View {
         ModelDeviceColumns {
-            ColumnHeader(title: "LAST SEEN ↓", color: isLoading ? .fillLevel : .textLink)
+            ColumnHeader(title: "LAST SEEN ↓", color: isLoading ? .textMuted : .textLink)
         } sessions: {
             ColumnHeader(title: "SESSIONS")
         } os: {

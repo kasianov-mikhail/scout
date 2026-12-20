@@ -25,14 +25,14 @@ extension MetricDetailPlaceholder {
     private func skeletonQuantile(_ quantile: MetricQuantile) -> some View {
         VStack(alignment: .leading, spacing: .space2) {
             Text(verbatim: quantile.title)
-                .font(.scoutCaptionStrong)
+                .font(.sansCaptionStrong)
                 .foregroundStyle(Color.textMuted)
 
             SkeletonBar(width: 74, height: 20, delay: 0.08)
-                .matchingLineHeight(.scoutNumberL)
+                .matchingLineHeight(.roundedNumberL)
 
             SkeletonBar(width: 28, height: 9, delay: 0.08)
-                .matchingLineHeight(.scoutCaption)
+                .matchingLineHeight(.sansCaption)
         }
         .padding(.top, .space10)
         .padding(.bottom, .space12)

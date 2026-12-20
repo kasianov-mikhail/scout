@@ -23,7 +23,7 @@ struct NetworkStatusRow: View {
                     .frame(width: 14, alignment: .leading)
 
                 Text(verbatim: item.label)
-                    .font(.weighted(size: 13, weight: item.isFailure ? .semibold : .regular, design: .monospaced))
+                    .font(item.isFailure ? .monoValueStrong : .monoValue)
                     .foregroundStyle(item.labelColor)
                     .frame(width: 44, alignment: .leading)
 
@@ -34,9 +34,9 @@ struct NetworkStatusRow: View {
                     .foregroundStyle(Color.textMuted)
                     .frame(width: 56, alignment: .trailing)
             }
-            .font(.scoutValue)
+            .font(.monoValue)
             .lineLimit(1)
-            .frame(height: .rowTable)
+            .frame(height: .rowCompact)
 
             if showsDivider {
                 Separator.dashed
@@ -69,10 +69,10 @@ struct NetworkStatusClass: Identifiable {
 extension StatusBreakdown {
     var networkClasses: [NetworkStatusClass] {
         let colors: [(Color, Color)] = [
-            (.networkTrack, .primary),
-            (.networkRedirect, .primary),
-            (.networkClient, .networkWarning),
-            (.networkServer, .networkCritical),
+            (.surfaceBarIdle, .primary),
+            (.fillAccent, .primary),
+            (.fillWarning, .textWarning),
+            (.fillDanger, .textDanger),
         ]
 
         return zip(StatusBuckets.classes, counts).enumerated().compactMap { index, pair in

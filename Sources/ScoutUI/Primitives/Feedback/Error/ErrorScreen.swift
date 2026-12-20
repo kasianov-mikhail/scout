@@ -17,7 +17,7 @@ struct ErrorScreen<Content: View, Actions: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 actions()
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                     .padding(.top, .space10)
                     .background(Color.surface)
             }
@@ -36,7 +36,7 @@ struct ErrorActionButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.scoutTitle)
+            .font(.sansTitle)
             .foregroundStyle(foreground)
             .frame(maxWidth: .infinity)
             .frame(height: 50)
@@ -48,7 +48,7 @@ struct ErrorActionButtonStyle: ButtonStyle {
     private var foreground: Color {
         switch role {
         case .primary:
-            .white
+            .textOnFill
         case .secondary:
             .primary
         }
@@ -57,13 +57,9 @@ struct ErrorActionButtonStyle: ButtonStyle {
     private var background: Color {
         switch role {
         case .primary:
-            .fillAccent
+            .fillAction
         case .secondary:
             .surfaceGrey
         }
     }
-}
-
-extension Color {
-    static let errorAccent = fillDanger
 }

@@ -18,10 +18,10 @@ extension SettingsOverviewView {
         if health.backends.isEmpty {
             SettingsCard {
                 Text(verbatim: "No backends configured.")
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .foregroundStyle(Color.textMuted)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, .space8)
+                    .padding(.horizontal, .space12)
                     .padding(.vertical, .space10)
             }
         } else {
@@ -74,7 +74,8 @@ extension SettingsOverviewView {
             HStack(spacing: 0) {
                 SettingsReadoutRow(
                     value: cacheStatus.bytes == nil ? nil : cacheStatus.sizeLabel,
-                    caption: "on this iPhone"
+                    caption: "on this iPhone",
+                    horizontalPadding: .space12
                 )
 
                 SettingsCardAction(title: "Clear", color: .textDanger) {
@@ -86,9 +87,9 @@ extension SettingsOverviewView {
 
     var versionLabel: some View {
         Text(verbatim: version)
-            .font(.scoutCaption)
+            .font(.sansCaption)
             .foregroundStyle(Color.textMuted)
-            .padding(.top, .space22)
+            .padding(.top, .space24)
     }
 
     var version: String {

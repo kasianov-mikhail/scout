@@ -19,8 +19,8 @@ struct ReleaseAdoption {
             "\(Int((share * 100).rounded()))%"
         }
 
-        var showsLabel: Bool {
-            share >= 0.15
+        func showsLabel(at index: Int) -> Bool {
+            index == 0 && share >= 0.15
         }
 
         var shippedLabel: String {

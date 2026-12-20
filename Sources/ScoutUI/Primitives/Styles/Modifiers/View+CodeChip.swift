@@ -9,7 +9,7 @@ import SwiftUI
 
 extension View {
     func codeChipStyle() -> some View {
-        font(.codeChip)
+        font(.monoValue)
             .foregroundStyle(Color.textPrimary)
             .padding(.horizontal, .space12)
             .padding(.vertical, .space10)

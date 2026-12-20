@@ -36,10 +36,6 @@ final class ServerStub: DatabaseReader, @unchecked Sendable {
         []
     }
 
-    func deviceCounts(in ranges: [Range<Date>]) async throws -> [Int] {
-        ranges.map { _ in 0 }
-    }
-
     func incidentIndex(recordType: String, in range: Range<Date>) async throws -> IncidentIndex? {
         nil
     }

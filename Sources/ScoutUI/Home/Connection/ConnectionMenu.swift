@@ -32,13 +32,15 @@ struct ConnectionMenu: View {
         .popover(isPresented: $isPresented) {
             VStack(spacing: 0) {
                 ForEach(connections) { connection in
-                    ConnectionRow(
-                        connection: connection,
-                        isActive: connection.id == activeID,
-                        showsSeparator: connection.id != connections.last?.id
-                    ) {
+                    ConnectionRow(connection: connection, isActive: connection.id == activeID) {
                         activeID = connection.id
                         isPresented = false
+                    }
+
+                    if connection.id != connections.last?.id {
+                        Separator()
+                            .padding(.leading, .spaceGutter + .space16 + .space8)
+                            .padding(.trailing, .spaceGutter)
                     }
                 }
 
@@ -57,10 +59,11 @@ struct ConnectionMenu: View {
                             Text(verbatim: "Settings")
                             Spacer(minLength: 0)
                         }
-                        .font(.scoutRow)
-                        .padding(.leading, .gutter)
-                        .padding(.trailing, .gutter)
-                        .padding(.vertical, .space12)
+                        .font(.sansRow)
+                        .lineLimit(1)
+
+                        .padding(.horizontal, .spaceGutter)
+                        .frame(height: .rowRegular)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.solid)

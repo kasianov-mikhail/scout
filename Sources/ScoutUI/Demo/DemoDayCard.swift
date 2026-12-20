@@ -15,12 +15,12 @@ struct DemoDayCard: View {
         HStack(spacing: .space12) {
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: day.title)
-                    .font(.scoutTitle)
+                    .font(.sansTitle)
                     .lineLimit(1)
                     .frame(height: 22)
 
                 Text(verbatim: day.detail)
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .foregroundStyle(Color.textSecondary)
                     .lineLimit(1)
                     .frame(height: 20)
@@ -34,7 +34,7 @@ struct DemoDayCard: View {
         .background(isSelected ? Color.surfaceSelected : Color.surface, in: RoundedRectangle(cornerRadius: .radiusBlock))
         .overlay {
             RoundedRectangle(cornerRadius: .radiusBlock)
-                .strokeBorder(isSelected ? Color.fillAccent : Color.lineSeparator, lineWidth: isSelected ? .ruleThick : .hairline)
+                .strokeBorder(isSelected ? Color.fillAccent : Color.lineSeparator, lineWidth: isSelected ? .strokeThick : .strokeHairline)
         }
         .contentShape(RoundedRectangle(cornerRadius: .radiusBlock))
     }

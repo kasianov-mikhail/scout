@@ -21,11 +21,11 @@ struct SessionsPlaceholder: View {
                 .frame(height: 128, alignment: .bottom)
 
                 SkeletonBar(width: 128, height: 8, delay: 0.1)
-                    .matchingLineHeight(.scoutAxis)
+                    .matchingLineHeight(.monoCaption)
                     .padding(.top, .space4)
 
                 SkeletonBar(width: 128, height: 8, delay: 0.1)
-                    .matchingLineHeight(.scoutFootnote)
+                    .matchingLineHeight(.sansMicro)
                     .padding(.top, .space12)
             }
 
@@ -35,11 +35,11 @@ struct SessionsPlaceholder: View {
                 }
             } content: {
                 SkeletonBar(width: 76, height: 8, delay: 0.1)
-                    .matchingLineHeight(.scoutMicro)
+                    .matchingLineHeight(.sansMicro)
 
                 ForEach(["Sessions", "Users", "Sessions / user"], id: \.self) { title in
                     VStack(alignment: .leading, spacing: .space6) {
-                        Text(verbatim: title).font(.scoutCaptionStrong)
+                        Text(verbatim: title).font(.sansCaptionStrong)
 
                         SkeletonBar(width: 172, height: 8, delay: 0.15)
                         SkeletonBar(width: 150, height: 8, delay: 0.2)
@@ -50,12 +50,12 @@ struct SessionsPlaceholder: View {
             }
 
             Separator()
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             SkeletonBar(width: 128, height: 8, delay: 0.2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: .rowRegular)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "Loading sessions"))

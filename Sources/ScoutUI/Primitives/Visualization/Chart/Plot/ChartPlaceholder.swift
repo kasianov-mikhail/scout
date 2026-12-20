@@ -11,8 +11,8 @@ import SwiftUI
 struct ChartPlaceholder: View {
     var body: some View {
         Text(verbatim: "No results")
-            .font(.placeholderTitle)
-            .foregroundStyle(Color.textMuted.opacity(0.7))
+            .font(.sansTitle)
+            .foregroundStyle(Color.textMuted)
     }
 }
 

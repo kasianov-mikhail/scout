@@ -60,10 +60,10 @@ struct HomeReleaseSection: View {
         } content: {
             HStack(alignment: .firstTextBaseline, spacing: .space8) {
                 Text(verbatim: adoption.headline)
-                    .font(.scoutNumberM)
+                    .font(.roundedNumberM)
 
                 Text(verbatim: "of sessions")
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .foregroundStyle(Color.textMuted)
             }
             .frame(height: 28)
@@ -71,8 +71,6 @@ struct HomeReleaseSection: View {
             AdoptionBar(
                 versions: adoption.versions,
                 height: 24,
-                labelSize: 10,
-                labelWeight: .semibold,
                 labelInset: 6
             )
             .padding(.top, .space10)
@@ -91,11 +89,11 @@ struct HomeReleaseSection: View {
             (Text(verbatim: "\(top.id) is ")
                 .foregroundColor(Color.textMuted)
                 + Text(verbatim: top.stability.level.title)
-                .font(.scoutCaptionStrong)
-                .foregroundColor(top.stability.level == .healthy ? Color.positive : top.stability.level.labelColor)
+                .font(.sansCaptionStrong)
+                .foregroundColor(top.stability.level == .healthy ? Color.textSuccess : top.stability.level.labelColor)
                 + Text(verbatim: " at \(top.stability.formatted) crash-free\(top.shippedLabel)")
                 .foregroundColor(Color.textMuted))
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .lineLimit(1)
         }
     }

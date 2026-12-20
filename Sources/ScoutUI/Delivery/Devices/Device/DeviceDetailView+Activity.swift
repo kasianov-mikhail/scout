@@ -21,7 +21,7 @@ struct DeviceActivityChart: View {
                     if showsCounts {
                         if isLoading {
                             Text(verbatim: "0")
-                                .font(.scoutAxis)
+                                .font(.monoCaption)
                                 .hidden()
                                 .frame(maxWidth: .infinity)
                                 .overlay {
@@ -30,15 +30,15 @@ struct DeviceActivityChart: View {
                                 }
                         } else {
                             Text(verbatim: point.count > 0 ? "\(point.count)" : "—")
-                                .font(.scoutAxis)
+                                .font(.monoCaption)
                                 .monospacedDigit()
-                                .foregroundStyle(point.count > 0 ? Color.fillLevel : Color.pending)
+                                .foregroundStyle(point.count > 0 ? Color.textMuted : Color.textSecondary)
                                 .lineLimit(1)
                         }
                     }
 
                     if isLoading {
-                        SkeletonBar(height: 56, delay: 1.28, cornerRadius: .radiusBlock, fill: .deviceShade)
+                        SkeletonBar(height: 56, delay: 1.28, cornerRadius: .radiusBlock, fill: .surfaceGrey)
                     } else {
                         VStack {
                             Spacer(minLength: 0)
@@ -50,8 +50,8 @@ struct DeviceActivityChart: View {
                     }
 
                     Text(verbatim: point.showsLabel ? point.label : "")
-                        .font(point.isCurrent ? .system(size: 10, weight: .semibold) : .book(size: 10))
-                        .foregroundStyle(point.isCurrent ? Color.textPrimary : Color.fillLevel)
+                        .font(point.isCurrent ? .sansLabelCaps : .sansMicro)
+                        .foregroundStyle(point.isCurrent ? Color.textPrimary : Color.textMuted)
                         .fixedSize(horizontal: true, vertical: false)
                         .frame(width: 0)
                 }
@@ -73,6 +73,6 @@ struct DeviceActivityChart: View {
         guard point.count > 0 else {
             return Color.surfaceSkeleton
         }
-        return point.isCurrent ? .deviceAccent : .deviceAccentSoft
+        return point.isCurrent ? .fillDevice : .fillDeviceSoft
     }
 }

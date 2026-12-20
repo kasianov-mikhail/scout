@@ -18,10 +18,6 @@ extension DemoDatabase: DeviceReader {
         )
     }
 
-    func deviceCounts(in ranges: [Range<Date>]) async throws -> [Int] {
-        records(of: SessionEntry.recordType).deviceCounts(in: ranges)
-    }
-
     private func records(of type: String) -> [Record] {
         records.filter { $0.recordType == type }
     }

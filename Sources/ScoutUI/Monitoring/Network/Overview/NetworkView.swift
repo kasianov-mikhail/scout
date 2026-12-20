@@ -25,12 +25,8 @@ struct NetworkView: View {
             .loadingInk(isLoading: provider.isLoading)
             .navigationTitle(en: "Network")
             .inlineNavigationTitle(divider: nil)
-            .task(id: provider.query) {
-                await provider.fetchIfNeeded(in: database)
-            }
-            .onChange(of: range) { newValue in
-                provider.result = nil
-                provider.query = NetworkQuery(range: newValue)
+            .task(id: range) {
+                await provider.follow(range, in: database)
             }
     }
 
@@ -77,30 +73,30 @@ struct NetworkView: View {
 
         return LazyVStack(alignment: .leading, spacing: 0) {
             RangeStrip(selection: $range, ranges: NetworkRange.allCases, title: \.title)
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             Text(verbatim: summary.text)
-                .font(.scoutRow)
+                .font(.sansRow)
                 .foregroundStyle(Color.textMuted)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, .space4)
                 .padding(.bottom, .space12)
 
             SectionGap()
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             NetworkEndpointListHeader()
 
             ForEach(endpoints) { endpoint in
                 NavigationLink {
-                    NetworkEndpointView(name: endpoint.name, initialRange: range)
+                    NetworkEndpointView(name: endpoint.name, initialRange: range, overview: provider)
                 } label: {
                     NetworkEndpointRow(endpoint: endpoint, maxRequests: maxRequests)
                 }
                 .buttonStyle(.solid)
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
         .exportToolbar(text: NetworkReportExport(report: report, range: provider.query.range).text)
     }
 }

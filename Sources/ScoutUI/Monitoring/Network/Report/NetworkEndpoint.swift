@@ -34,22 +34,25 @@ struct NetworkEndpoint: Identifiable {
     }
 
     var path: String {
-        guard let method else { return name }
+        guard let method else {
+            return name
+        }
+
         return String(name.dropFirst(method.count)).trimmingCharacters(in: .whitespaces)
     }
 
     var methodColor: Color {
         switch method {
         case "GET":
-            .networkGet
+            .textSuccess
         case "POST":
-            .networkPost
+            .textNetworkPost
         case "PUT", "PATCH":
-            .networkPut
+            .textWarning
         case "DELETE":
-            .networkDelete
+            .textDanger
         default:
-            Color.fillLevel
+            Color.textMuted
         }
     }
 }

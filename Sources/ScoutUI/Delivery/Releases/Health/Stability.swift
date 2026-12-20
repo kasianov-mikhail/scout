@@ -81,10 +81,14 @@ extension Stability {
 
         var border: Color {
             switch self {
-            case .healthy: Color(red: 0xC5 / 255, green: 0xE8 / 255, blue: 0xCF / 255)
-            case .watch: .lineTintCaution
-            case .atRisk: .lineTintWarning
-            case .critical: .lineTintDanger
+            case .healthy:
+                .lineTintSuccess
+            case .watch:
+                .lineTintCaution
+            case .atRisk:
+                .lineTintWarning
+            case .critical:
+                .lineTintDanger
             }
         }
     }

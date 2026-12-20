@@ -16,8 +16,7 @@ struct MetricTileLayout<Content: View>: View {
             HStack(alignment: .top, spacing: 0) {
                 VStack(alignment: .leading, spacing: .space4, content: content)
                     .padding(.top, .space12)
-                    .padding(.leading, isLeading ? 0 : .space12)
-                    .padding(.trailing, isLeading ? .space24 : .space12)
+                    .padding(isLeading ? .trailing : .leading, .space12)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if isLeading {
