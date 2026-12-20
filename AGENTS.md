@@ -33,6 +33,11 @@ When a task involves `scout-db`, `scout-demo`, `scout-ip`, or `scout-server`, re
 - Use 11 pt for axes, legends, field labels and secondary version metadata. Use 13 pt for timeline timestamps, metric names, stack frames, measured values and release row statuses. Large rounded readouts go up to 34 pt. Keep 10, 12 and 40 pt out of text styles. Icon sizes and spacing are independent.
 - Check the first and last axis labels and narrow columns at the rendered font size. Keep fixed list row heights and match the loading and loaded layouts.
 
+## Colour tokens
+
+- Use shared `Color` tokens from `Primitives/Styles/Colors/Color+Tokens.swift` directly. Avoid local aliases that only give an existing token another name.
+- Choose the token by its role, even when values match. For example, use `textLink` for link text and `fillAccent` for an accent fill.
+
 ## Text colour and weight
 
 - Mockups are drawn for print, and glyph strokes thin enough to fade at antialiasing render lighter on device than in the design file, while solid fills do not shift at all. The code compensates for that; the mockups keep their original values on purpose.
