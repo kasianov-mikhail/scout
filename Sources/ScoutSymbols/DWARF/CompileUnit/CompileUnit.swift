@@ -11,7 +11,7 @@ import Foundation
 struct CompileUnit {
     let header: UnitHeader
     let abbreviations: [UInt64: Abbreviation]
-    let root: DebugEntry
+    let childrenStart: Int?
 
     private(set) var baseAddress: UInt64 = 0
     private(set) var lines: LineHeader?
@@ -31,8 +31,9 @@ struct CompileUnit {
 
         self.header = header
         self.abbreviations = abbreviations
-        self.root = root
+        self.childrenStart = root.hasChildren ? cursor.offset : nil
         self.sections = sections
+
         self.stringOffsetsBase = root[.stringOffsetsBase]?.number ?? (header.is64 ? 16 : 8)
         self.addressBase = root[.addressBase]?.number ?? 8
         self.rangeListsBase = root[.rangeListsBase]?.number ?? 0

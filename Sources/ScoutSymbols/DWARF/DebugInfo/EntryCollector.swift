@@ -13,25 +13,22 @@ private let maximumReferenceHops = 8
 
 struct EntryCollector {
     let units: [CompileUnit]
-    let sections: DebugSections
     let base: UInt64
     private(set) var functions: [SymbolTable.Function] = []
     private(set) var inlines: [SymbolTable.Inline] = []
 
-    init(units: [CompileUnit], sections: DebugSections, base: UInt64) {
+    init(units: [CompileUnit], base: UInt64) {
         self.units = units
-        self.sections = sections
         self.base = base
     }
 
     mutating func collect(unit: CompileUnit) throws {
-        guard unit.root.hasChildren else {
+        guard let childrenStart = unit.childrenStart else {
             return
         }
 
-        var cursor = DataCursor(bytes: sections.info)
-        try cursor.seek(position: unit.header.entriesStart)
-        _ = try DebugEntry(cursor: &cursor, header: unit.header, abbreviations: unit.abbreviations)
+        var cursor = DataCursor(bytes: unit.sections.info)
+        try cursor.seek(position: childrenStart)
         var depths = [0]
 
         while let parentDepth = depths.last, cursor.offset < unit.header.end {
