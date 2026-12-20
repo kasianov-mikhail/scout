@@ -93,6 +93,7 @@ extension Font {
     static let scoutAxis = Font.book(size: 10, design: .monospaced)
     static let scoutHeadline = Font.system(size: 28, weight: .bold)
     static let scoutNavEvent = Font.system(size: 17, weight: .semibold, design: .monospaced)
+    static let scoutNumberXXL = Font.system(size: 40, weight: .bold, design: .rounded)
     static let scoutNumberXL = Font.system(size: 34, weight: .bold, design: .rounded)
     static let scoutNumberL = Font.system(size: 28, weight: .bold, design: .rounded)
     static let scoutNumberM = Font.system(size: 24, weight: .bold, design: .rounded)

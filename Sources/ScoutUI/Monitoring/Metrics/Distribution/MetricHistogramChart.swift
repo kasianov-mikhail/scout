@@ -78,7 +78,7 @@ struct MetricHistogramChart: View {
             ZStack(alignment: .topLeading) {
                 ForEach(layout.labelIndices, id: \.self) { index in
                     Text(verbatim: layout.label(at: index, format: format))
-                        .font(.book(size: 9, design: .monospaced))
+                        .font(.scoutAxis)
                         .foregroundStyle(Color.textMuted)
                         .position(
                             x: (CGFloat(index) + 0.5) / CGFloat(bounds.count + 1) * proxy.size.width,
