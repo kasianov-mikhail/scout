@@ -63,14 +63,13 @@ extension DemoMetrics {
 
         func appendBins(_ weights: [Double], categories: [String], name: String, date: Date, count: Int) {
             let total = weights.reduce(0, +)
-            let version = day.demoAppVersion.version
             var running = 0.0
             var previous = 0
             for (category, weight) in zip(categories, weights) {
                 running += weight
                 let cumulative = Int((Double(count) * running / total).rounded())
                 if cumulative > previous {
-                    samples.append(DemoSample(name: name, category: category, version: version, source: .metric, date: date, value: Double(cumulative - previous)))
+                    samples.append(DemoSample(name: name, category: category, source: .metric, date: date, value: Double(cumulative - previous)))
                 }
                 previous = cumulative
             }

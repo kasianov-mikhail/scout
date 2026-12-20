@@ -14,26 +14,30 @@ extension EventView {
 
         var body: some View {
             if let deviceID = event.deviceID {
-                NavigationLink {
-                    Timeline(deviceID: deviceID, focus: TimelineFocus(event: event))
-                } label: {
-                    HStack(spacing: .space12) {
-                        Image(systemName: "calendar.day.timeline.left")
-                            .font(.sansBody)
-                            .foregroundStyle(Color.textLink)
-                            .frame(width: 24)
+                VStack(spacing: 0) {
+                    NavigationLink {
+                        Timeline(deviceID: deviceID, focus: TimelineFocus(event: event))
+                    } label: {
+                        HStack(spacing: .space12) {
+                            Image(systemName: "calendar.day.timeline.left")
+                                .font(.sansBody)
+                                .foregroundStyle(Color.textLink)
+                                .frame(width: 24)
 
-                        Text(verbatim: "Show in timeline")
-                            .font(.sansBody)
-                            .foregroundStyle(Color.textLink)
+                            Text(verbatim: "Show in timeline")
+                                .font(.sansBody)
+                                .foregroundStyle(Color.textLink)
 
-                        Spacer(minLength: 0)
+                            Spacer(minLength: 0)
+                        }
+                        .lineLimit(1)
+                        .frame(height: 52)
+                        .contentShape(.rect)
                     }
-                    .lineLimit(1)
-                    .frame(height: 52)
-                    .contentShape(.rect)
+                    .buttonStyle(.solid)
+
+                    Separator()
                 }
-                .buttonStyle(.solid)
             }
         }
     }

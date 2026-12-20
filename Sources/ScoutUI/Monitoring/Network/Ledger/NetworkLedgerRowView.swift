@@ -50,7 +50,17 @@ struct NetworkLedgerRowView: View {
                 }
                 .frame(width: 58, alignment: .leading)
 
-                NetworkLedgerValues(requests: row.requests, maxRequests: maxRequests, successRate: row.successRate, p99: row.p99)
+                BarValue(text: row.requests.compact, fraction: fraction, color: .surfaceBarIdle, barHeight: 24, minimumWidth: 4)
+                    .frame(maxWidth: .infinity)
+
+                Text(verbatim: row.successRate.networkValue)
+                    .foregroundStyle(row.successRate.networkColor)
+                    .frame(width: 56, alignment: .trailing)
+
+                Text(verbatim: row.p99.networkP99Value)
+                    .font(row.p99.networkP99Font)
+                    .foregroundStyle(row.p99.networkP99Color)
+                    .frame(width: 64, alignment: .trailing)
             }
             .font(.monoValue)
             .lineLimit(1)
@@ -79,31 +89,8 @@ struct NetworkLedgerRowView: View {
             return nil
         }
     }
-}
-
-struct NetworkLedgerValues: View {
-    let requests: Int
-    let maxRequests: Int
-    let successRate: Stability?
-    let p99: TimeInterval?
-
-    var body: some View {
-        Group {
-            BarValue(text: requests.compact, fraction: fraction, color: .surfaceBarIdle, barHeight: 24, minimumWidth: 4)
-                .frame(maxWidth: .infinity)
-
-            Text(verbatim: successRate.networkValue)
-                .foregroundStyle(successRate.networkColor)
-                .frame(width: 56, alignment: .trailing)
-
-            Text(verbatim: p99.networkP99Value)
-                .font(p99.networkP99Font)
-                .foregroundStyle(p99.networkP99Color)
-                .frame(width: 64, alignment: .trailing)
-        }
-    }
 
     private var fraction: Double {
-        maxRequests > 0 ? Double(requests) / Double(maxRequests) : 0
+        maxRequests > 0 ? Double(row.requests) / Double(maxRequests) : 0
     }
 }

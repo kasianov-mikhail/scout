@@ -59,27 +59,6 @@ struct EntityCatalogTests {
         #expect(database.requests[.modify] == 0)
     }
 
-    @Test("Existing integer metrics accept the version breakdown without changing the existing aggregates")
-    func addMetricVersions() async throws {
-        let database = InMemoryDatabase()
-        let registry = SchemaRegistry(database: database)
-        let store = EntityStore(database: database, registry: registry)
-        let entry = CatalogEntry.intMetric
-        let previous = CatalogEntry(
-            entity: entry.entity,
-            fields: Array(entry.fields.prefix { $0.name != "app_version" }),
-            aggregates: [
-                .sum("value", by: CatalogEntry.metricSeriesKey, at: "date"),
-                .max("value", by: CatalogEntry.metricSeriesKey, at: "date"),
-            ]
-        )
-
-        try await previous.publish(into: store, registry: registry)
-        try await entry.publish(into: store, registry: registry)
-
-        #expect(entry.matches(try await SchemaRegistry(database: database).schema(for: entry.entity)))
-    }
-
     @Test("An aggregate added to unchanged fields republishes the entity")
     func addedAggregateRepublishes() async throws {
         let database = InMemoryDatabase()
@@ -161,9 +140,8 @@ struct EntityCatalogTests {
         record["name"] = "checkout"
         record["category"] = "timer"
 
-        let fields = EntityCatalog.derivedValues(for: record)
-        #expect(fields[CatalogEntry.metricSeriesKey] == .string("timer|checkout"))
-        #expect(fields[CatalogEntry.lifecycleKey] == .string("checkout|timer|"))
+        #expect(
+            EntityCatalog.derivedValues(for: record) == [CatalogEntry.metricSeriesKey: .string("timer|checkout")])
     }
 
     @Test("A session derives its device and system key next to its lifecycle key")

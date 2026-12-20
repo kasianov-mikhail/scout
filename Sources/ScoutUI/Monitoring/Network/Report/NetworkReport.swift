@@ -13,8 +13,6 @@ struct NetworkReport {
     let distributions: [String: TimerDistribution]
     let statuses: [String: StatusDistribution]
 
-    private var versionSeries: [MetricSeries] = []
-
     let combined: TimerDistribution
     let bucket: SeriesBucket
 
@@ -56,23 +54,5 @@ struct NetworkReport {
             statuses: status.mapValues(StatusDistribution.init),
             bucket: bucket
         )
-        versionSeries = series.filter { $0.version?.isEmpty == false }
-    }
-
-    func versions(name: String, range: Range<Date>) -> [NetworkEndpoint] {
-        let series = versionSeries.filter { $0.name == name }
-        let groups = Dictionary(grouping: series) { $0.version ?? "" }
-
-        return groups.compactMap { version, series -> NetworkEndpoint? in
-            let report = NetworkReport(series: series, bucket: bucket)
-            guard let row = report.endpoint(name: name, range: range), row.requests > 0 else {
-                return nil
-            }
-
-            return NetworkEndpoint(name: version, requests: row.requests, successRate: row.successRate, p99: row.p99)
-        }
-        .sorted { lhs, rhs in
-            lhs.requests == rhs.requests ? lhs.name > rhs.name : lhs.requests > rhs.requests
-        }
     }
 }

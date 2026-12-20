@@ -12,7 +12,6 @@ struct NetworkQuery {
     var name: String?
     var bucket: SeriesBucket
     var range: Range<Date>
-    var byVersion = false
 }
 
 extension NetworkQuery {
@@ -32,12 +31,12 @@ extension NetworkQuery {
 
     init(hour: Date, name: String?) {
         let start = hour.startOfHour
-        self.init(name: name, bucket: .hour, range: start..<start.adding(.hour), byVersion: true)
+        self.init(name: name, bucket: .hour, range: start..<start.adding(.hour))
     }
 }
 
 extension NetworkQuery: Equatable {
     static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.name == rhs.name && lhs.bucket.rawValue == rhs.bucket.rawValue && lhs.range == rhs.range && lhs.byVersion == rhs.byVersion
+        lhs.name == rhs.name && lhs.bucket.rawValue == rhs.bucket.rawValue && lhs.range == rhs.range
     }
 }

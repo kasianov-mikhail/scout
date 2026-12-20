@@ -18,7 +18,7 @@ struct NetworkHourView: View {
 
     init(name: String, date: Date, result: ProviderResult<NetworkReport>? = nil) {
         self.name = name
-        self.date = date.startOfHour
+        self.date = date
         _provider = StateObject(wrappedValue: NetworkProvider(result, query: NetworkQuery(hour: date, name: name)))
     }
 
@@ -71,7 +71,6 @@ struct NetworkHourView: View {
         let range = provider.query.range
         let endpoint = report.endpoint(name: name, range: range) ?? NetworkEndpoint(name: name, requests: 0, successRate: nil, p99: nil)
         let breakdown = report.statusBreakdown(name: name, range: range)
-        let versions = report.versions(name: name, range: range)
 
         return LazyVStack(alignment: .leading, spacing: 0) {
             ListTitle(title: DateFormatter.networkHourLabel.string(from: date))
@@ -110,45 +109,6 @@ struct NetworkHourView: View {
                     NetworkPercentileRow(percentiles: report.percentiles(name: name, range: range))
                 }
             }
-
-            if let busiest = versions.first {
-                NetworkVersionsSection {
-                    ForEach(versions) { version in
-                        HStack(spacing: .space8) {
-                            Text(verbatim: version.name)
-                                .font(.monoValueStrong)
-                                .fadingLine(width: .space12)
-                                .frame(width: 52, alignment: .leading)
-
-                            NetworkLedgerValues(
-                                requests: version.requests,
-                                maxRequests: busiest.requests,
-                                successRate: version.successRate,
-                                p99: version.p99
-                            )
-                        }
-                        .font(.monoValue)
-                        .lineLimit(1)
-                        .frame(height: 40)
-
-                        Separator.dashed
-                    }
-                }
-            }
-        }
-    }
-}
-
-struct NetworkVersionsSection<Content: View>: View {
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        Section(rowEdges: .vertical) {
-            Header(title: "App versions")
-            Separator()
-        } content: {
-            NetworkLedgerHeader()
-            content()
         }
     }
 }

@@ -23,11 +23,12 @@ struct ParamValueRow: View {
                 .foregroundStyle(labelStyle)
                 .fadingLine()
 
+            Spacer(minLength: 0)
+
             Text(verbatim: value.summary)
                 .font(.monoRow)
                 .foregroundStyle(summaryStyle)
                 .fadingLine(width: 48)
-                .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 }

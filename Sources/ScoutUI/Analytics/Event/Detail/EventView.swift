@@ -82,9 +82,9 @@ extension EventView {
                         .foregroundStyle(Color.textSecondary)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, .space12)
             .bottomSpacing(.space12, separator: showsSeparator ? Separator() : nil)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

@@ -9,99 +9,112 @@ import Scout
 import SwiftUI
 
 struct VersionIncidentsView<Element: RecordDecodable & Incident, Destination: View>: View {
+    let issuesTitle: String
+    let days: [DailyCount]
+
     @Environment(\.database) var database
     @StateObject var provider: VersionIncidentProvider<Element>
 
     @ViewBuilder let destination: (IncidentGroup<Element>) -> Destination
 
     var body: some View {
-        content
-            .animation(.easeOut(duration: 0.2), value: provider.records == nil)
-            .loadingInk(isLoading: provider.records == nil)
-            .navigationTitle(en: Element.kind.title)
-            .inlineNavigationTitle(divider: nil)
-            .fetchTask([provider])
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Section {
+                    IncidentTrendChart(kind: Element.kind, days: days)
+                }
+
+                if let records = provider.records {
+                    IncidentIssuesSection(
+                        title: issuesTitle,
+                        groups: IncidentGroup.groups(from: records, hasMore: provider.cursor != nil),
+                        destination: destination
+                    )
+
+                    if let cursor = provider.cursor {
+                        PaginationFooter {
+                            await provider.fetchMore(cursor: cursor, in: database)
+                        }
+                        .padding(.horizontal, .spaceGutter)
+                    }
+                } else if let error = provider.error {
+                    ErrorRow(description: error.localizedDescription) {
+                        await provider.fetchAgain(in: database)
+                    }
+                    .padding(.horizontal, .spaceGutter)
+                } else {
+                    RingIndicator()
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, .space12)
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+        .navigationTitle(en: Element.kind.title)
+        .largeNavigationTitle()
+        .message($provider.message)
+        .fetchTask([provider])
     }
+}
+
+private struct IncidentIssuesSection<Element: Incident, Destination: View>: View {
+    let title: String
+    let groups: [IncidentGroup<Element>]
+    @ViewBuilder let destination: (IncidentGroup<Element>) -> Destination
 
     @ViewBuilder
-    private var content: some View {
-        if let error = provider.error {
-            ErrorView(error: error) {
-                await provider.fetchAgain(in: database)
-            }
-        } else if let records = provider.records, records.isEmpty, provider.cursor == nil {
-            Placeholder(text: "No \(Element.kind.pluralNoun) in \(provider.version)")
-        } else {
-            ScrollView {
-                if let records = provider.records {
-                    grid(records)
-                } else {
-                    IncidentList<Element, EmptyView, EmptyView>.Placeholder()
+    var body: some View {
+        if !groups.isEmpty {
+            Section(rowEdges: .vertical) {
+                Header(title: title)
+                Separator()
+            } content: {
+                LazyVStack(spacing: 0) {
+                    ForEach(groups) { group in
+                        issueRow(group)
+                    }
                 }
             }
-            .scrollIndicators(.hidden)
-            .message($provider.message)
         }
     }
 
-    private func grid(_ records: [Element]) -> some View {
-        let groups = IncidentGroup.groups(from: records, hasMore: provider.cursor != nil)
-            .sorted { $0.count > $1.count }
-        let range = Date().trailingTwoWeeks
+    private func issueRow(_ group: IncidentGroup<Element>) -> some View {
+        VStack(spacing: 0) {
+            NavigationLink {
+                destination(group)
+            } label: {
+                HStack(spacing: .space8) {
+                    Text(verbatim: group.name)
+                        .font(.monoEventName)
+                        .fadingLine()
+                        .frame(maxWidth: .infinity, alignment: .leading)
 
-        return Section(rowEdges: .bottom) {
-            summary(count: records.count, groups: groups.count)
-                .padding(.bottom, .space12)
-            Separator()
-
-            IncidentGrid(count: groups.count) { index in
-                let group = groups[index]
-
-                NavigationLink {
-                    destination(group)
-                } label: {
-                    IncidentTileView(
-                        tile: IncidentTile(group: group, range: range),
-                        side: index.isMultiple(of: 2) ? .leading : .trailing
+                    CountBadge(
+                        count: group.count,
+                        suffix: group.countSuffix,
+                        color: Element.kind.color
                     )
                 }
-                .buttonStyle(.solid)
+                .lineLimit(1)
+                .frame(height: .rowRegular)
+                .contentShape(.rect)
             }
+            .buttonStyle(.solid)
 
-            Separator()
-
-            if let cursor = provider.cursor {
-                PaginationFooter {
-                    await provider.fetchMore(cursor: cursor, in: database)
-                }
+            if group.id != groups.last?.id {
+                Separator()
             }
-        }
-    }
-
-    private func summary(count: Int, groups: Int) -> some View {
-        let suffix = provider.cursor == nil ? "" : "+"
-        let incidents = "\(count)\(suffix) \(Element.kind.noun(for: count))"
-        let grouped = "\(groups)\(suffix) \(groups == 1 && suffix.isEmpty ? "group" : "groups")"
-
-        return HStack(spacing: .space6) {
-            Text(verbatim: provider.version)
-                .font(.monoRowStrong)
-                .fadingLine()
-
-            (Text(verbatim: "· \(incidents) in \(grouped) · ")
-                + Text(verbatim: Element.kind.captionName).foregroundColor(Element.kind.textColor)
-                + Text(verbatim: " is today"))
-                .font(.sansRow)
-                .foregroundStyle(Color.textMuted)
-                .fadingLine()
-                .layoutPriority(1)
         }
     }
 }
 
 #Preview("Issues") {
     NavigationStack {
-        VersionIncidentsView(provider: VersionIncidentProvider<Crash>(.samples, version: "3.2.0")) { group in
+        VersionIncidentsView(
+            issuesTitle: "Top crash issues",
+            days: VersionTrend.sample.crashes,
+            provider: VersionIncidentProvider<Crash>(.samples, version: "3.2.0")
+        ) { group in
             CrashGroupDetailView(group: group)
         }
     }

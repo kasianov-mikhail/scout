@@ -59,7 +59,6 @@ extension HTTPDatabase: SeriesReader {
                 query.name.map { "name=\(Self.encode($0))" },
                 query.category.map { "category=\(Self.encode($0))" },
                 query.values.map { "values=\(Self.encode($0.rawValue))" },
-                query.byVersion ? "by=version" : nil,
                 query.reduce == .sum ? nil : "reduce=\(query.reduce.rawValue)",
             ]
         )

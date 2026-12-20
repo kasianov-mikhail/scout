@@ -23,7 +23,6 @@ final class NetworkProvider: ObservableObject, SeriesProvider {
             matching: MetricSeriesQuery(
                 name: query.name,
                 values: .int,
-                byVersion: query.byVersion,
                 bucket: query.bucket,
                 range: query.range
             )

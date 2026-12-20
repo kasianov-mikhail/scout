@@ -42,7 +42,7 @@ extension DemoSeriesFilter {
         guard values == nil || values == sample.values else {
             return false
         }
-        guard source == .metric || !byVersion || sample.version != nil else {
+        guard !byVersion || sample.version != nil else {
             return false
         }
         return range.contains(sample.date)

@@ -120,24 +120,6 @@ struct VersionIncidentProviderTests {
         #expect(IncidentGroup.groups(from: hangs).count == 2)
     }
 
-    @Test("Release tiles keep the group count and show the last fourteen UTC days")
-    func releaseBars() {
-        let range = Date().trailingTwoWeeks
-        let records = [0, 0, 1, 13, 14].map { offset in
-            Crash.sample("Crash", at: range.lowerBound.addingDay(13 - offset))
-        }
-        let group = IncidentGroup.groups(from: records, hasMore: true)[0]
-        let tile = IncidentTile(group: group, range: range)
-
-        #expect(tile.isPartial)
-        #expect(tile.isAccented)
-        #expect(tile.count == 5)
-        #expect(tile.bars.count == 14)
-        #expect(tile.bars.first == 1)
-        #expect(tile.bars.suffix(2) == [1, 2])
-        #expect(tile.bars.reduce(0, +) == 4)
-    }
-
     private func crashRecord(appVersion: String?) -> Record {
         var record = Crash.stub(name: "SIGSEGV", sessionID: UUID(), date: date).record
         record["app_version"] = appVersion

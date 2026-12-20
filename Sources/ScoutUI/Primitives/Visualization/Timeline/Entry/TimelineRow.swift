@@ -44,12 +44,11 @@ struct TimelineRow: View {
     }
 
     private var content: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: .space8) {
             entry.title
 
             if let subtitle = entry.subtitle {
                 subtitle
-                    .padding(.leading, .space6)
                     .layoutPriority(-1)
             }
 
@@ -59,12 +58,11 @@ struct TimelineRow: View {
                     .foregroundStyle(entry.kind == .crash || entry.kind == .hang ? Color.textOnStatus : Color.textOnFill)
                     .fixedSize()
                     .badgeStyle(fill: chipColor)
-                    .padding(.leading, .space8)
             }
 
-            if let time = entry.time {
-                Spacer(minLength: .space8)
+            Spacer(minLength: 8)
 
+            if let time = entry.time {
                 Text(verbatim: time)
                     .font(.monoValue)
                     .foregroundStyle(Color.textSecondary)
@@ -73,7 +71,6 @@ struct TimelineRow: View {
         }
         .padding(.leading, 72)
         .padding(.trailing, .spaceGutter)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: entry.height)
     }
 

@@ -676,25 +676,6 @@ struct ServerContractTests {
         #expect(bucketSeries.points.map(\.value).reduce(0, +) == 2)
     }
 
-    @Test("An hourly metric sum can be grouped by app version")
-    func versionedMetricSeries() async throws {
-        let database = try makeDatabase()
-        let marker = "GET /contract/\(UUID().uuidString)"
-        let records = ["1.0", "2.0", "2.0", nil].map { version in
-            var record = makeMetric(name: marker, category: "status_2xx")
-            record["app_version"] = version
-            return record
-        }
-
-        try await database.write(records: records)
-        let start = eventDate.startOfHour
-        let query = MetricSeriesQuery(name: marker, values: .int, byVersion: true, bucket: .hour, range: start..<start.addingTimeInterval(.hour))
-        let series = try await database.metricSeries(matching: query)
-
-        #expect(series.map(\.version) == [nil, "1.0", "2.0"])
-        #expect(series.flatMap(\.points).map(\.value) == [1, 1, 2])
-    }
-
     @Test("A metric series round-trips a name carrying reserved query characters")
     func specialCharacterNameSeries() async throws {
         let database = try makeDatabase()

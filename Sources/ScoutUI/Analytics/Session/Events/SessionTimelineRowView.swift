@@ -43,7 +43,7 @@ struct SessionTimelineRowView: View {
 
             marker
 
-            HStack(spacing: 0) {
+            HStack(spacing: .space8) {
                 Text(verbatim: row.title)
                     .font(titleFont)
                     .italic(isGap)
@@ -55,18 +55,16 @@ struct SessionTimelineRowView: View {
                         .font(subtitleFont)
                         .foregroundStyle(Color.textSecondary)
                         .fadingLine()
-                        .padding(.leading, .space6)
                         .layoutPriority(-1)
                 }
 
                 if let level = row.level {
                     chip(level.sessionLabel, level: level)
-                        .padding(.leading, .space8)
                 }
 
-                if let time = row.time {
-                    Spacer(minLength: .space8)
+                Spacer(minLength: 8)
 
+                if let time = row.time {
                     Text(verbatim: time)
                         .font(.monoValue)
                         .foregroundStyle(Color.textSecondary)
@@ -75,7 +73,7 @@ struct SessionTimelineRowView: View {
             }
             .padding(.leading, 56)
             .padding(.trailing, .spaceGutter)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(height: row.height)
         .padding(.top, row.kind == .start ? .space8 : 0)

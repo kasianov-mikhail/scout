@@ -64,7 +64,8 @@ struct IncidentList<Element: RecordDecodable & Incident, Destination: View, Empt
                 .padding(.top, .space4)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            SummaryDivider()
+            Separator()
+                .padding(.top, .space12)
 
             IncidentGrid(count: tiles.count) { index in
                 let tile = tiles[index]
@@ -81,20 +82,6 @@ struct IncidentList<Element: RecordDecodable & Incident, Destination: View, Empt
             }
         }
         .padding(.horizontal, .spaceGutter)
-    }
-
-    struct SummaryDivider: View {
-        var body: some View {
-            Group {
-                if Element.kind == .crash {
-                    Separator()
-                } else {
-                    SectionGap()
-                        .padding(.horizontal, -.spaceGutter)
-                }
-            }
-            .padding(.top, .space12)
-        }
     }
 
     private func summary(_ tiles: [IncidentTile<Element>]) -> some View {

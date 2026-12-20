@@ -41,12 +41,6 @@ extension NetworkHourView {
 
                     NetworkPercentileRow(percentiles: nil, isLoading: true)
                 }
-
-                NetworkVersionsSection {
-                    ForEach(0..<3, id: \.self) { index in
-                        NetworkLedgerRowView.Placeholder(index: index, showsDivider: true, isVersion: true)
-                    }
-                }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "Loading"))

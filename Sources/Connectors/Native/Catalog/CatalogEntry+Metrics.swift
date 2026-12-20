@@ -37,13 +37,7 @@ extension CatalogEntry {
     }
 
     private static func metric(entity: String, valueType: FieldType) -> CatalogEntry {
-        let isInteger = entity == IntMetricsEntry.recordType
-        let versionFields: [Field] = [
-            .init(name: "app_version", type: .string),
-            .init(name: lifecycleKey, type: .string),
-        ]
-
-        return CatalogEntry(
+        CatalogEntry(
             entity: entity,
             fields: [
                 .init(name: "name", type: .text),
@@ -52,11 +46,11 @@ extension CatalogEntry {
                 .init(name: metricSeriesKey, type: .string),
                 .init(name: "value", type: valueType),
                 .init(name: "date", type: .timestamp),
-            ] + (isInteger ? versionFields : []),
+            ],
             aggregates: [
                 .sum("value", by: metricSeriesKey, at: "date"),
                 .max("value", by: metricSeriesKey, at: "date"),
-            ] + (isInteger ? [.sum("value", by: lifecycleKey, at: "date")] : []),
+            ],
             derive: seriesKey
         )
     }
@@ -66,11 +60,7 @@ extension CatalogEntry {
         let name: String? = record["name"]
         let key = encodeSeriesKey(category: category ?? "", name: name ?? "")
 
-        var fields: [String: ScoutDB.RecordValue] = [metricSeriesKey: .string(key)]
-        if record.recordType == IntMetricsEntry.recordType {
-            fields.merge(metricLifecycleKey(for: record)) { current, _ in current }
-        }
-        return fields
+        return [metricSeriesKey: .string(key)]
     }
 
     static let dailyMetric = CatalogEntry(
