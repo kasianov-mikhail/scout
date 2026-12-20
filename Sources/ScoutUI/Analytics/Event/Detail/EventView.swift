@@ -39,7 +39,7 @@ struct EventView: View {
                 StatSection(stat: stat)
                     .loadingInk(isLoading: stat.isLoading, delay: 0.15)
 
-                if let paramCount = event.paramCount, paramCount > 0 {
+                if let paramCount = visibleParamCount {
                     ParamSection(count: paramCount, param: param)
                         .loadingInk(isLoading: param.isLoading, delay: 0.10)
                 }
@@ -52,11 +52,26 @@ struct EventView: View {
         .animation(.easeOut(duration: 0.2), value: [param.isLoading, stat.isLoading, context.isLoading])
         .navigationTint(event.level?.color)
         .monospacedNavigationTitle(en: event.name, divider: event.level?.divider ?? .lineSubtle)
-        .fetchTask(providers)
+        .fetchTask(providers(stat: stat, param: param, context: context))
     }
 
-    private var providers: [any Refreshable] {
-        event.sessionID == nil ? [stat, param] : [stat, param, context]
+    private var visibleParamCount: Int? {
+        guard let count = event.paramCount, count > 0 else {
+            return nil
+        }
+        return count
+    }
+
+    func providers(stat: StatProvider, param: ParamProvider, context: EventContextProvider) -> [any Refreshable] {
+        var providers: [any Refreshable] = [stat]
+        if visibleParamCount != nil {
+            providers.append(param)
+        }
+        if event.sessionID != nil {
+            providers.append(context)
+        }
+
+        return providers
     }
 }
 
