@@ -57,6 +57,18 @@ struct NetworkEndpoint: Identifiable {
     }
 }
 
+extension NetworkEndpoint {
+    init(name: String, breakdown: StatusBreakdown, histogram: LatencyHistogram?) {
+        let total = breakdown.total
+        self.init(
+            name: name,
+            requests: total > 0 ? total : histogram?.total ?? 0,
+            successRate: total > 0 ? breakdown.successRate : nil,
+            p99: histogram?.percentile(0.99)
+        )
+    }
+}
+
 extension NetworkEndpoint: Fixture {
     static let samples = [
         NetworkEndpoint(name: "GET /v1/projects/{id}/events", requests: 8_420, successRate: 0.998, p99: 0.21),

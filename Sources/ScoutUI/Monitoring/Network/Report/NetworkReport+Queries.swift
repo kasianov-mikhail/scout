@@ -29,16 +29,11 @@ extension NetworkReport {
             return nil
         }
 
-        let breakdown = statusBreakdown(name: name, range: range)
-        let histogram = distributions[name]?.histogram(in: range, bucket: bucket)
-        let requests = breakdown.total > 0 ? breakdown.total : histogram?.total ?? 0
+        return endpointValues(name: name, range: range)
+    }
 
-        return NetworkEndpoint(
-            name: name,
-            requests: requests,
-            successRate: breakdown.total > 0 ? breakdown.successRate : nil,
-            p99: histogram?.percentile(0.99)
-        )
+    private func endpointValues(name: String, range: Range<Date>) -> NetworkEndpoint {
+        NetworkEndpoint(name: name, breakdown: statusBreakdown(name: name, range: range), histogram: histogram(name: name, range: range))
     }
 
     func summary(in range: Range<Date>) -> NetworkSummary {
@@ -80,15 +75,13 @@ extension NetworkReport {
             let lower = max(start, range.lowerBound)
             let upper = min(bucketEnd(start, component: component), range.upperBound)
             let interval = lower..<upper
-            let breakdown = statusBreakdown(name: name, range: interval)
-            let histogram = distributions[name]?.histogram(in: interval, bucket: bucket)
-            let requests = breakdown.total > 0 ? breakdown.total : histogram?.total ?? 0
+            let endpoint = endpointValues(name: name, range: interval)
 
             return NetworkLedgerRow(
                 date: start,
-                requests: requests,
-                successRate: breakdown.total > 0 ? breakdown.successRate : nil,
-                p99: histogram?.percentile(0.99),
+                requests: endpoint.requests,
+                successRate: endpoint.successRate,
+                p99: endpoint.p99,
                 isCurrent: start == bucketStart(now, component: component)
             )
         }
