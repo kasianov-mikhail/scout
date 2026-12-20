@@ -13,7 +13,12 @@ struct NetworkReport {
     let distributions: [String: TimerDistribution]
     let statuses: [String: StatusDistribution]
 
-    private var versionSeries: [MetricSeries] = []
+    private struct VersionMetrics {
+        let status: StatusDistribution
+        let latency: TimerDistribution
+    }
+
+    private var metricsByVersion: [String: [String: VersionMetrics]] = [:]
 
     let combined: TimerDistribution
     let bucket: SeriesBucket
@@ -35,6 +40,7 @@ struct NetworkReport {
     init(series: [MetricSeries], bucket: SeriesBucket) {
         var latency: [String: [MetricSeries]] = [:]
         var status: [String: [MetricSeries]] = [:]
+        var versions: [String: [String: [MetricSeries]]] = [:]
 
         for singleSeries in series {
             guard let category = singleSeries.category else {
@@ -45,6 +51,12 @@ struct NetworkReport {
                 latency[singleSeries.name, default: []].append(singleSeries)
             } else if StatusBuckets.index(of: category) != nil {
                 status[singleSeries.name, default: []].append(singleSeries)
+            } else {
+                continue
+            }
+
+            if let version = singleSeries.version, !version.isEmpty {
+                versions[singleSeries.name, default: [:]][version, default: []].append(singleSeries)
             }
         }
 
@@ -56,20 +68,25 @@ struct NetworkReport {
             statuses: status.mapValues(StatusDistribution.init),
             bucket: bucket
         )
-        versionSeries = series.filter { $0.version?.isEmpty == false }
+
+        for (name, groups) in versions {
+            metricsByVersion[name] = groups.compactMapValues { series in
+                let hasStatus = series.contains { $0.category.flatMap(StatusBuckets.index) != nil }
+                guard hasStatus || NetworkEndpoint.isEndpointName(name) else {
+                    return nil
+                }
+                return VersionMetrics(status: StatusDistribution(series: series), latency: TimerDistribution(series: series))
+            }
+        }
     }
 
     func versions(name: String, range: Range<Date>) -> [NetworkEndpoint] {
-        let series = versionSeries.filter { $0.name == name }
-        let groups = Dictionary(grouping: series) { $0.version ?? "" }
-
-        return groups.compactMap { version, series -> NetworkEndpoint? in
-            let report = NetworkReport(series: series, bucket: bucket)
-            guard let row = report.endpoint(name: name, range: range), row.requests > 0 else {
-                return nil
-            }
-
-            return NetworkEndpoint(name: version, requests: row.requests, successRate: row.successRate, p99: row.p99)
+        let groups = metricsByVersion[name] ?? [:]
+        return groups.compactMap { version, metrics -> NetworkEndpoint? in
+            let breakdown = metrics.status.summary(in: range, bucket: bucket)
+            let histogram = metrics.latency.histogram(in: range, bucket: bucket)
+            let row = NetworkEndpoint(name: version, breakdown: breakdown, histogram: histogram)
+            return row.requests > 0 ? row : nil
         }
         .sorted { lhs, rhs in
             lhs.requests == rhs.requests ? lhs.name > rhs.name : lhs.requests > rhs.requests

@@ -21,6 +21,26 @@ struct NetworkReportTests {
         base..<base.adding(.day)
     }
 
+    @Test("Version rows respect the range, status priority and latency-only endpoint names")
+    func versions() {
+        let next = base.addingDay()
+        let report = NetworkReport(
+            series: [
+                makeSeries(name: "GET /a", category: "timer_le_1", version: "2", points: [(base, 5)]),
+                makeSeries(name: "GET /a", category: "status_2xx", version: "1", points: [(base, 5), (next, 7)]),
+                makeSeries(name: "GET /a", category: "timer_le_1", version: "1", points: [(base, 9)]),
+                makeSeries(name: "GET /a", category: "status_2xx", version: "", points: [(base, 3)]),
+                makeSeries(name: "timer", category: "timer_le_1", version: "1", points: [(base, 4)]),
+            ], bucket: .day)
+
+        let rows = report.versions(name: "GET /a", range: range)
+        #expect(rows.map(\.name) == ["2", "1"])
+        #expect(rows.map(\.requests) == [5, 5])
+        #expect(rows.first?.successRate == nil)
+        #expect(report.versions(name: "timer", range: range).isEmpty)
+        #expect(report.versions(name: "GET /a", range: next..<next.addingDay()).map(\.requests) == [7])
+    }
+
     @Test("Names with status series or endpoint-like names become endpoints")
     func endpointNames() {
         let report = NetworkReport(
@@ -165,10 +185,11 @@ struct NetworkReportTests {
             !NetworkReport(series: [makeSeries(name: "GET /a", category: "timer_le_1", points: [(base, 1)])], bucket: .day).isEmpty)
     }
 
-    private func makeSeries(name: String, category: String, points: [(Date, Int)]) -> MetricSeries {
+    private func makeSeries(name: String, category: String, version: String? = nil, points: [(Date, Int)]) -> MetricSeries {
         MetricSeries(
             name: name,
             category: category,
+            version: version,
             points: points.map { date, count in
                 MetricSeriesPoint(date: date, value: Double(count))
             }
