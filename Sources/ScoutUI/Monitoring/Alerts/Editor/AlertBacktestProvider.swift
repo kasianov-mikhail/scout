@@ -28,6 +28,22 @@ final class AlertBacktestProvider: ObservableObject, SeriesProvider {
         self.metric = metric
     }
 
+    func refresh(for draft: AlertDraft, in database: DatabaseReader) async {
+        guard draft.isValid else {
+            result = nil
+            return
+        }
+        if !ProcessInfo.processInfo.isPreview {
+            result = nil
+        }
+
+        guard (try? await Task.sleep(for: .milliseconds(300))) != nil else {
+            return
+        }
+        metric = draft.metric
+        await fetchAgain(in: database)
+    }
+
     func fetch(in database: SeriesReader) async throws -> AlertWeek {
         let today = Date().startOfDay
         let start = today.addingDay(-9)
