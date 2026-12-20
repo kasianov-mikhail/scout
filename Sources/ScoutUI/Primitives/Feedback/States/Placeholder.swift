@@ -22,7 +22,7 @@ struct Placeholder: View {
             }
 
             Text(text)
-                .font(.placeholderTitle)
+                .font(.scoutTitle)
                 .foregroundStyle(Color.textMuted.opacity(0.7))
 
             if let description {

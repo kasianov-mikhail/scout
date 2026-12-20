@@ -24,7 +24,7 @@ struct TelemetryRow: View {
             TelemetryRowLayout(kind: item.kind, side: side, showsDivider: showsDivider) {
                 if showsValues {
                     Text(verbatim: item.caption)
-                        .font(.telemetryCaption)
+                        .font(.scoutCaption)
                         .lineLimit(1)
                         .foregroundStyle(Color.textMuted)
                 } else {
@@ -98,7 +98,7 @@ struct TelemetryRowLayout<Caption: View, Value: View>: View {
                 .accessibilityHidden(true)
 
             Text(verbatim: kind.title)
-                .font(.telemetryTitle)
+                .font(.scoutRow)
                 .lineLimit(1)
         }
     }
