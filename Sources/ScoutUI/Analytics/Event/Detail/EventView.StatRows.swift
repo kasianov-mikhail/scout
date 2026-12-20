@@ -60,7 +60,7 @@ extension EventView {
                     .padding(.top, .space6)
                 }
                 .padding(.top, .space12)
-                .frame(height: 72, alignment: .top)
+                .frame(height: .rowToday, alignment: .top)
 
                 Separator()
             }
@@ -175,7 +175,7 @@ extension EventView {
                     value()
                         .frame(width: 44, alignment: .trailing)
                 }
-                .frame(height: .rowTable)
+                .frame(height: .rowStatPeriod)
 
                 Separator.dashed
             }

@@ -36,7 +36,7 @@ struct AlertNotifyCard: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: .rowSubtitle)
+                .frame(height: .rowOption)
                 .padding(.horizontal, .space8)
                 .background(notifies ? Color.surfaceSelected : Color.clear)
                 .contentShape(Rectangle())

@@ -45,6 +45,7 @@ struct AlertRuleRow: View {
                         .fixedSize()
                 }
             }
+            .frame(height: 20)
 
             HStack(alignment: .firstTextBaseline, spacing: .space12) {
                 Text(verbatim: status.summary)
@@ -62,6 +63,7 @@ struct AlertRuleRow: View {
                         .fixedSize()
                 }
             }
+            .frame(height: 16)
 
             AlertHealthStrip(buckets: status.buckets)
                 .padding(.top, .space4)

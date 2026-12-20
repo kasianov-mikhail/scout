@@ -32,7 +32,8 @@ struct FilterLevelsView: View {
                                         ink: levels[levelIndex].filterInk,
                                         fill: levels[levelIndex].filterTint,
                                         showsDivider: levelIndex < levels.count - 1,
-                                        alignment: .center
+                                        alignment: .center,
+                                        height: (71 - .hairline) / 2
                                     ) {
                                         draft.toggle(levels[levelIndex])
                                     }
