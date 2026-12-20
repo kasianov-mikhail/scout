@@ -13,6 +13,8 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
     let records: [Element]
     @ViewBuilder let row: (Element) -> Row
 
+    @State private var isExpanded = false
+
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 0) {
             Section {
@@ -51,22 +53,45 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
             }
 
             Section(rowEdges: .vertical) {
-                Header(title: "Occurrences")
+                Header(title: "Occurrences") {
+                    if records.count > Self.previewLimit {
+                        expandButton
+                    }
+                }
 
                 if !records.isEmpty {
                     Separator()
                 }
             } content: {
-                ForEach(Array(records.prefix(4).enumerated()), id: \.element.id) { index, record in
+                let visible = records.prefix(isExpanded ? records.count : Self.previewLimit)
+
+                ForEach(Array(visible.enumerated()), id: \.element.id) { index, record in
                     row(record)
                         .frame(height: .rowRegular)
 
-                    if index < min(records.count, 4) - 1 {
+                    if index < visible.count - 1 {
                         Separator()
                     }
                 }
             }
         }
+    }
+
+    private static var previewLimit: Int { 4 }
+
+    private var expandButton: some View {
+        Button {
+            isExpanded.toggle()
+        } label: {
+            Image(systemName: isExpanded ? "arrow.up.right.and.arrow.down.left" : "arrow.down.left.and.arrow.up.right")
+                .font(.sansRowStrong)
+                .foregroundStyle(Color.textLink)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.solid)
+        .padding(.trailing, -.space12)
+        .accessibilityLabel(Text(verbatim: isExpanded ? "Show fewer occurrences" : "Show all loaded occurrences"))
     }
 
     private var message: some View {

@@ -37,8 +37,7 @@ extension IncidentList {
                     .padding(.top, .space4)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                Separator()
-                    .padding(.top, .space12)
+                SummaryDivider()
 
                 IncidentGrid(count: IncidentTileSkeleton.tiles.count) { index in
                     tile(index: index)

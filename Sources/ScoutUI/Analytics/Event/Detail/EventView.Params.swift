@@ -27,7 +27,7 @@ extension EventView {
                         Button {
                             isParamPresented = true
                         } label: {
-                            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            Image(systemName: "arrow.down.left.and.arrow.up.right")
                                 .font(.sansRowStrong)
                                 .foregroundStyle(Color.textLink)
                                 .frame(width: 44, height: 44)
@@ -96,12 +96,11 @@ extension EventView {
                         .foregroundStyle(Color.textSecondary)
                         .fadingLine()
 
-                    Spacer(minLength: 0)
-
                     Text(verbatim: value.summary)
                         .font(.monoEventName)
                         .foregroundStyle(value.isContainer ? .secondary : .primary)
                         .fadingLine(width: 48)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .frame(height: .rowRegular)
 

@@ -21,13 +21,18 @@ struct VersionIncidentsView<Element: RecordDecodable & Incident, Destination: Vi
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Section {
+                    summary
+                        .padding(.bottom, .space12)
+
                     IncidentTrendChart(kind: Element.kind, days: days)
                 }
 
                 if let records = provider.records {
+                    let groups = IncidentGroup.groups(from: records, hasMore: provider.cursor != nil)
+
                     IncidentIssuesSection(
                         title: issuesTitle,
-                        groups: IncidentGroup.groups(from: records, hasMore: provider.cursor != nil),
+                        groups: groups.sorted { $0.count > $1.count },
                         destination: destination
                     )
 
@@ -51,9 +56,24 @@ struct VersionIncidentsView<Element: RecordDecodable & Incident, Destination: Vi
         }
         .scrollIndicators(.hidden)
         .navigationTitle(en: Element.kind.title)
-        .largeNavigationTitle()
+        .inlineNavigationTitle(divider: nil)
         .message($provider.message)
         .fetchTask([provider])
+    }
+
+    private var summary: some View {
+        let count = days.reduce(0) { $0 + $1.count }
+
+        return HStack(spacing: .space6) {
+            Text(verbatim: provider.version)
+                .font(.monoRowStrong)
+                .fadingLine()
+
+            Text(verbatim: "· \(count) \(Element.kind.noun(for: count)) in \(days.count) days")
+                .font(.sansRow)
+                .foregroundStyle(Color.textMuted)
+                .fixedSize()
+        }
     }
 }
 
