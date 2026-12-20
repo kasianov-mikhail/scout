@@ -51,23 +51,14 @@ final class IncidentBreakdownProvider: ObservableObject, RecordProvider {
                 .union(appVersionsBySession.missing(ids: sessionIDs))
         )
 
-        async let models = IncidentLabelLookup<Device>(
-            database: database,
-            idField: "device_id",
-            labelField: "model"
-        )
-        .labels(ids: missingDevices)
-
-        async let sessions = IncidentLabelLookup<Session>(
-            database: database,
-            idField: "session_id",
-            labelField: "os_version"
-        )
-        .labels(ids: missingSessions, fields: ["os_version", "app_version"])
+        async let models = IncidentLabelLookup<Device>(database: database, idField: "device_id")
+            .labels(ids: missingDevices, fields: ["model"])
+        async let sessions = IncidentLabelLookup<Session>(database: database, idField: "session_id")
+            .labels(ids: missingSessions, fields: ["os_version", "app_version"])
 
         let (foundModels, foundSessions) = try await (models, sessions)
 
-        modelsByDevice.merge(found: foundModels)
+        modelsByDevice.merge(found: foundModels["model"] ?? ResolvedLabels())
         versionsBySession.merge(found: foundSessions["os_version"] ?? ResolvedLabels())
         appVersionsBySession.merge(found: foundSessions["app_version"] ?? ResolvedLabels())
 

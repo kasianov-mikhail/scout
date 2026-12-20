@@ -12,11 +12,6 @@ import Scout
 struct IncidentLabelLookup<Item: RecordDecodable> {
     let database: RecordReader
     let idField: String
-    let labelField: String
-
-    func labels(ids: [UUID]) async throws -> ResolvedLabels {
-        try await labels(ids: ids, fields: [labelField])[labelField] ?? ResolvedLabels()
-    }
 
     func labels(ids: [UUID], fields: [String]) async throws -> [String: ResolvedLabels] {
         let records = try await database.readAll(
