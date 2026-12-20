@@ -70,11 +70,7 @@ extension Crash: RecordDecodable {
         launchID = record["launch_id"].flatMap(UUID.init)
         sessionID = record["session_id"].flatMap(UUID.init)
 
-        if let data: Data = record["stack_trace"], let decoded = try? JSONDecoder().decode([String].self, from: data) {
-            stackTrace = decoded
-        } else {
-            stackTrace = []
-        }
+        stackTrace = record.stackTrace
         fingerprint =
             record["fingerprint"] ?? CrashFingerprint(name: name, reason: reason, stackTrace: stackTrace).value
     }
@@ -86,13 +82,10 @@ extension Crash: RecordEncodable {
         record["name"] = name
         record["fingerprint"] = fingerprint
         record["reason"] = reason
-        do {
-            record["stack_trace"] = try JSONEncoder().encode(stackTrace)
-        } catch {
-            print("Failed to encode the stack trace: \(error)")
-        }
+        record.encodeStackTrace(stackTrace)
         record["date"] = date
         source.encode(into: &record)
+
         record["device_id"] = deviceID?.uuidString
         record["install_id"] = installID?.uuidString
         record["launch_id"] = launchID?.uuidString
