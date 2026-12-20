@@ -6,7 +6,6 @@
 // https://opensource.org/licenses/MIT.
 
 import Foundation
-import Scout
 
 struct AlertScale: ChartTimeScale {
     let horizonDate: Date
@@ -14,10 +13,4 @@ struct AlertScale: ChartTimeScale {
     var id: Date { horizonDate }
     var rangeComponent: Calendar.Component { .day }
     var pointComponent: Calendar.Component { .hour }
-}
-
-extension AlertScale {
-    static var trailing: AlertScale {
-        AlertScale(horizonDate: Date().startOfHour)
-    }
 }

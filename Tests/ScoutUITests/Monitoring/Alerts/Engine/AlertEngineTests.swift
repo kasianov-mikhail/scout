@@ -218,6 +218,46 @@ struct AlertEngineTests {
         #expect(statuses[0].outcome == AlertOutcome(state: .armed, shouldNotify: false))
     }
 
+    @Test("The single-name fallback shares repeated events and keeps stability separate")
+    func mixedRules() async throws {
+        let database = DatabaseStub()
+        database.add(
+            series: makeSeries(name: "Error", counts: errorCounts),
+            makeSeries(name: Session.recordType, counts: [(1, 10), (2, 10)]),
+            makeSeries(name: Crash.recordType, counts: [(1, 1), (2, 1)])
+        )
+
+        let quiet = AlertRule(metric: errorRule.metric, condition: AlertCondition(comparison: .above, reference: .constant(50)))
+        let missing = AlertRule(metric: .eventCount(name: "Missing"), condition: AlertCondition(comparison: .below, reference: .constant(1)))
+        let rules = [errorRule, crashFreeRule, quiet, missing]
+        let engine = try makeEngine(rules: rules)
+        let statuses = try await engine.run(in: database)
+
+        #expect(database.seriesReadCount == 4)
+        try #require(statuses.map(\.rule) == rules)
+        #expect(statuses.map(\.outcome.shouldNotify) == [true, true, false, true])
+        #expect(statuses[0].reading == statuses[2].reading)
+        #expect(statuses[0].reading.baseline == 4)
+        #expect(statuses[3].reading == MetricReading(baseline: 0, recent: Array(repeating: 0, count: 24)))
+    }
+
+    @Test("A cancelled evaluation leaves firing state and delivery untouched")
+    func cancellation() async throws {
+        let database = DatabaseStub()
+        database.add(series: makeSeries(name: "Error", counts: errorCounts))
+        let center = NotificationCenterStub()
+        let engine = try makeEngine(rules: [errorRule], center: center)
+
+        let task = Task { try await engine.run(in: database) }
+        task.cancel()
+        await #expect(throws: CancellationError.self) {
+            try await task.value
+        }
+
+        #expect(center.requests.isEmpty)
+        #expect(try AlertRegistry(defaults: defaults).state(for: errorRule) == .armed)
+    }
+
     private var errorRule: AlertRule {
         AlertRule(
             metric: .eventCount(name: "Error"),

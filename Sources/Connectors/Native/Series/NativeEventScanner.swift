@@ -11,15 +11,12 @@ import Scout
 import ScoutDB
 
 struct NativeEventScanner {
-    let query: EventSeriesQuery
-    let store: EntityStore
+    let query: any SeriesQuery
+    let events: QueryBuilder
 
     var series: [MetricSeries] {
         get async throws {
-            let events = store.query(EventEntry.recordType)
-            let named = query.name.map { events.filter("name", .equals, .string($0)) } ?? events
-
-            let points = try await named.series(
+            let points = try await events.series(
                 metric: .sum,
                 group: "name",
                 range: query.bucket.start(of: query.range.lowerBound)..<query.range.upperBound

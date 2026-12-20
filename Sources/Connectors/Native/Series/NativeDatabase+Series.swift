@@ -12,7 +12,19 @@ import ScoutDB
 
 extension NativeDatabase: SeriesReader {
     func eventSeries(matching query: EventSeriesQuery) async throws -> [MetricSeries] {
-        try await NativeEventScanner(query: query, store: resolve()).series
+        let events = try await resolve().query(EventEntry.recordType)
+        let filtered = query.name.map { events.filter("name", .equals, .string($0)) } ?? events
+        return try await NativeEventScanner(query: query, events: filtered).series
+    }
+
+    func eventSeries(matching query: EventSeriesBatchQuery) async throws -> [MetricSeries] {
+        guard !query.names.isEmpty else {
+            return []
+        }
+
+        let events = try await resolve().query(EventEntry.recordType)
+            .filter("name", .in, .strings(Array(query.names)))
+        return try await NativeEventScanner(query: query, events: events).series
     }
 
     func lifecycleSeries(matching query: LifecycleSeriesQuery) async throws -> [MetricSeries] {

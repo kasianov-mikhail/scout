@@ -15,24 +15,12 @@ enum AlertMetric: Hashable, Codable {
 }
 
 extension AlertMetric {
-    func reading(in database: SeriesReader, period: some ChartTimeScale) async throws -> MetricReading {
-        let range = period.previousRange.lowerBound..<period.initialRange.upperBound
-
+    var eventName: String? {
         switch self {
         case .eventCount(let name):
-            let series = try await database.eventSeries(
-                matching: EventSeriesQuery(name: name, bucket: .hour, range: range)
-            )
-
-            return MetricReading(
-                points: series.flatMap { $0.chartPoints() },
-                period: period
-            )
-
+            name
         case .crashFreeSessions:
-            let points = try await StabilityPoints(database: database, range: range)
-
-            return MetricReading(stability: points, period: period)
+            nil
         }
     }
 
