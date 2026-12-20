@@ -25,7 +25,6 @@ struct ParamValueRow: View {
             Spacer()
 
             Text(value.summary)
-                .monospaced()
                 .font(.monoRow)
                 .foregroundStyle(summaryStyle)
                 .lineLimit(1)

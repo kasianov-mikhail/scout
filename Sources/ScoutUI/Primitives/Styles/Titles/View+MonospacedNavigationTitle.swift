@@ -15,7 +15,7 @@ extension View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text(verbatim: title)
-                        .font(.system(.headline, design: .monospaced))
+                        .font(.monoNavEvent)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
