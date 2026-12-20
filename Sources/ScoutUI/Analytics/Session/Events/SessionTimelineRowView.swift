@@ -10,6 +10,7 @@ import SwiftUI
 
 struct SessionTimelineRowView: View {
     let row: SessionTimelineRow
+    let eventCount: Int?
 
     var body: some View {
         Group {
@@ -48,14 +49,13 @@ struct SessionTimelineRowView: View {
                     .font(titleFont)
                     .italic(isGap)
                     .foregroundStyle(titleColor)
-                    .lineLimit(1)
-                    .layoutPriority(isGap ? 0 : 1)
+                    .fadingLine()
 
                 if let subtitle = row.subtitle {
                     Text(verbatim: subtitle)
                         .font(subtitleFont)
-                        .foregroundStyle(Color.timelineMuted)
-                        .lineLimit(1)
+                        .foregroundStyle(Color.textSecondary)
+                        .fadingLine()
                         .layoutPriority(-1)
                 }
 
@@ -67,16 +67,17 @@ struct SessionTimelineRowView: View {
 
                 if let time = row.time {
                     Text(verbatim: time)
-                        .font(.scoutCode)
-                        .foregroundStyle(Color.timelineMuted)
-                        .layoutPriority(1)
+                        .font(.monoValue)
+                        .foregroundStyle(Color.textSecondary)
+                        .fixedSize()
                 }
             }
             .padding(.leading, 56)
-            .padding(.trailing, .gutter)
+            .padding(.trailing, .spaceGutter)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(height: row.height)
+        .padding(.top, row.kind == .start ? .space8 : 0)
         .background(tint ?? Color.clear)
     }
 
@@ -93,13 +94,14 @@ struct SessionTimelineRowView: View {
     private var destination: some View {
         switch row.kind {
         case .event(let event):
-            EventView(event: event)
+            let context = event.sessionID.map { EventContextProvider(sessionID: $0, deviceID: event.deviceID, eventCount: eventCount) }
+            EventView(event: event, context: context)
         case .crash(let crash):
-            CrashDetailView(crash: crash)
+            CrashDetailView(crash: crash, context: IncidentContextProvider(crash, eventCount: eventCount))
         case .hang(let hang):
-            HangDetailView(hang: hang)
+            HangDetailView(hang: hang, context: IncidentContextProvider(hang, eventCount: eventCount))
         case .resource(let resource):
-            ResourceDetailView(resource: resource)
+            ResourceDetailView(resource: resource, context: IncidentContextProvider(resource, eventCount: eventCount))
         default:
             EmptyView()
         }

@@ -30,6 +30,7 @@ struct AlertWatchPicker: View {
                     }
                 }
             }
+            .padding(.top, 1)
         }
     }
 }
@@ -42,21 +43,22 @@ struct AlertWatchPickerRow: View {
         HStack(spacing: .space8) {
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: watch.title)
-                    .font(isSelected ? .scoutRowStrong : .scoutRow)
+                    .font(isSelected ? .sansRowStrong : .sansRow)
 
                 Text(verbatim: watch.detail)
-                    .font(.scoutMicro)
-                    .foregroundStyle(isSelected ? Color.textLink.opacity(0.75) : Color.textMuted)
+                    .font(.sansMicro)
+                    .foregroundStyle(isSelected ? Color.textLink : Color.textMuted)
             }
 
             Spacer(minLength: 0)
 
             if isSelected {
                 Image(systemName: "checkmark")
-                    .font(.scoutLabelCaps)
+                    .font(.sansLabelCaps)
+                    .foregroundStyle(Color.fillAccent)
             }
         }
-        .foregroundStyle(isSelected ? Color.fillAccent : Color.textPrimary)
+        .foregroundStyle(isSelected ? Color.textLink : Color.textPrimary)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: .rowSubtitle)
         .padding(.horizontal, .space8)

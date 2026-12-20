@@ -48,14 +48,14 @@ extension EventList {
 
                 Button(action: cancel) {
                     Text(verbatim: "Cancel")
-                        .font(.scoutBody)
+                        .font(.sansBody)
                         .foregroundStyle(Color.textLink)
-                        .frame(height: .touchTarget)
+                        .frame(height: .sizeTouchTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .frame(maxWidth: .infinity)
             .background {
                 LinearGradient(

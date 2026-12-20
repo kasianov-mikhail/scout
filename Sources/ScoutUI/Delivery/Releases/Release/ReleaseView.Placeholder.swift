@@ -16,7 +16,7 @@ extension ReleaseView {
                 hero
                 grid
                 footer
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "Loading"))
@@ -28,13 +28,13 @@ extension ReleaseView {
                     HStack(spacing: .space16) {
                         VStack(alignment: .leading, spacing: .space6) {
                             Text(verbatim: version)
-                                .font(.scoutNumberXL)
+                                .font(.roundedNumberXL)
                                 .tracking(-0.5)
 
                             SkeletonBar(width: 194, height: 9, delay: 0.08)
-                                .matchingLineHeight(.scoutRow)
+                                .matchingLineHeight(.sansRow)
                             SkeletonBar(width: 171, height: 9, delay: 0.08)
-                                .matchingLineHeight(.scoutRow)
+                                .matchingLineHeight(.sansRow)
                         }
 
                         Spacer(minLength: 0)
@@ -74,7 +74,7 @@ extension ReleaseView {
                     }
                 }
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
 
         private func cell(kind: ReleaseTileValue.Kind, delay: Double, isLeading: Bool) -> some View {
@@ -82,16 +82,16 @@ extension ReleaseView {
 
             return VStack(alignment: .leading, spacing: .space6) {
                 Text(verbatim: kind.title)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
 
                 SkeletonBar(width: layout.valueWidth, height: layout.valueHeight, delay: delay)
-                    .matchingLineHeight(.scoutNumberM)
+                    .matchingLineHeight(.roundedNumberM)
                 SkeletonBar(height: layout.chartHeight, delay: delay, cornerRadius: .radiusBadge, fill: .surfaceGrey)
                     .frame(height: 24)
 
                 SkeletonBar(width: layout.footerWidth, height: 6, delay: delay)
-                    .matchingLineHeight(.scoutFootnote)
+                    .matchingLineHeight(.sansCaption)
             }
             .releaseGridCell(isLeading: isLeading)
         }
@@ -99,7 +99,7 @@ extension ReleaseView {
         private var footer: some View {
             HStack(spacing: .space8) {
                 Text(verbatim: "Hang rate")
-                    .font(.scoutRow)
+                    .font(.sansRow)
 
                 Spacer()
 

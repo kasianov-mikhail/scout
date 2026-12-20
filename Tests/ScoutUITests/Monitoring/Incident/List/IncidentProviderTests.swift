@@ -215,7 +215,6 @@ private final class PagedIncidentDatabase: DatabaseReader, @unchecked Sendable {
     func activity(in range: Range<Date>) async throws -> [ActivityPoint] { [] }
     func retention(in range: Range<Date>) async throws -> [RetentionCohort] { [] }
     func devices(in range: Range<Date>) async throws -> [DeviceActivity] { [] }
-    func deviceCounts(in ranges: [Range<Date>]) async throws -> [Int] { [] }
 
     func incidentIndex(recordType: String, in range: Range<Date>) async throws -> IncidentIndex? {
         Issue.record("The incident list must not read the index")

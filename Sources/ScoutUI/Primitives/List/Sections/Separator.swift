@@ -11,7 +11,7 @@ struct Separator: View {
     @Environment(\.pixelLength) private var pixelLength
 
     var axis = Axis.horizontal
-    var color = Color.separator
+    var color = Color.lineSeparator
     var isDashed = false
 
     static var dashed: Separator {
@@ -21,7 +21,7 @@ struct Separator: View {
     private var thickness: CGFloat {
         // A half point spans 1.5 pixels at 3×. Use a whole number of pixels
         // so equivalent lines render with the same weight at different positions.
-        max(1, (CGFloat.hairline / pixelLength).rounded()) * pixelLength
+        max(1, (CGFloat.strokeHairline / pixelLength).rounded()) * pixelLength
     }
 
     var body: some View {
@@ -41,7 +41,7 @@ struct Separator: View {
         }
         .frame(width: axis == .vertical ? thickness : nil, height: axis == .horizontal ? thickness : nil)
         // Preserve the coverage of the design hairline after rounding its width.
-        .opacity(CGFloat.hairline / thickness)
+        .opacity(CGFloat.strokeHairline / thickness)
         .allowsHitTesting(false)
     }
 }

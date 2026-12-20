@@ -17,10 +17,10 @@ struct DataMismatchView: View {
         ErrorScreen {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: "Data didn't match")
-                    .font(.scoutHeadline)
+                    .font(.sansHeadline)
 
                 Text(verbatim: "The server answered, but Scout couldn't read the reply. The app and the server may run different Scout versions.")
-                    .font(.scoutBody)
+                    .font(.sansBody)
                     .lineSpacing(4)
                     .foregroundStyle(Color.textSecondary)
                     .padding(.top, .space8)
@@ -30,7 +30,7 @@ struct DataMismatchView: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .padding(.top, 120)
         } actions: {
             HStack(spacing: .space12) {
@@ -49,10 +49,10 @@ struct DataMismatchView: View {
 
     private var logView: some View {
         VStack(alignment: .leading, spacing: 0) {
-            logRow(time: log.time, text: log.request, color: .secondary)
-            logRow(time: log.time, text: log.response, color: .secondary)
+            logRow(time: log.time, text: log.request, color: .textSecondary)
+            logRow(time: log.time, text: log.response, color: .textSecondary)
             logRow(time: log.time, text: log.failure, color: .textDanger)
-            logRow(time: "", text: log.versions, color: Color.fillLevel)
+            logRow(time: "", text: log.versions, color: .textSecondary)
         }
         .padding(.space12)
         .background(Color.surfaceGrey)
@@ -62,7 +62,7 @@ struct DataMismatchView: View {
     private func logRow(time: String, text: String, color: Color) -> some View {
         HStack(alignment: .top, spacing: .space8) {
             Text(verbatim: time)
-                .foregroundStyle(Color.textMuted)
+                .foregroundStyle(Color.textSecondary)
                 .fixedSize(horizontal: true, vertical: false)
                 .frame(width: 64, alignment: .leading)
 
@@ -70,8 +70,8 @@ struct DataMismatchView: View {
                 .foregroundStyle(color)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .font(.scoutValue)
-        .frame(height: .codeStep)
+        .font(.monoValue)
+        .frame(height: .heightCodeLine)
     }
 }
 

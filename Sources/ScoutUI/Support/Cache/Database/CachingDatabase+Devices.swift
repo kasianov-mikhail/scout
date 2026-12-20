@@ -25,10 +25,6 @@ extension CachingDatabase: DeviceReader {
         return try await [DeviceActivity](merging: [head, frozen, tail])
     }
 
-    func deviceCounts(in ranges: [Range<Date>]) async throws -> [Int] {
-        try await base.deviceCounts(in: ranges)
-    }
-
     private func liveDevices(in range: Range<Date>) async throws -> [DeviceActivity] {
         guard !range.isEmpty else { return [] }
         return try await base.devices(in: range)

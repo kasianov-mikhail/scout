@@ -83,7 +83,7 @@ struct ChartExportSheet<ChartContent: View>: View {
                 }
                 .frame(height: .rowRegular)
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
         .scrollIndicators(.hidden)
         .disabledBounce()
@@ -135,7 +135,7 @@ struct ChartExportSheet<ChartContent: View>: View {
             if let fileURL {
                 ShareLink(item: fileURL) {
                     Text(verbatim: "Share Image")
-                        .font(.scoutTitle)
+                        .font(.sansTitle)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, .space8)
                 }

@@ -22,14 +22,14 @@ struct Section<HeaderContent: View, Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             if let header {
                 SectionGap()
-                header.padding(.horizontal, .gutter)
+                header.padding(.horizontal, .spaceGutter)
             }
 
             VStack(alignment: .leading, spacing: 0) {
                 content
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .padding(.top, rowEdges.contains(.top) ? 0 : .space12)
             .padding(.bottom, bottomPadding)
         }
@@ -50,14 +50,14 @@ struct Section<HeaderContent: View, Content: View>: View {
     ScrollView {
         VStack(alignment: .leading, spacing: 0) {
             Section {
-                Text(verbatim: "7 days").font(.scoutNumberL)
+                Text(verbatim: "7 days").font(.roundedNumberL)
             }
 
             Section {
                 Header(title: "Releases", note: "last 7 days")
                 Separator()
             } content: {
-                Text(verbatim: "62% on 3.2.0").font(.scoutNumberM)
+                Text(verbatim: "62% on 3.2.0").font(.roundedNumberM)
             }
 
             Section(rowEdges: .vertical) {

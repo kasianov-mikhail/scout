@@ -14,23 +14,24 @@ import SwiftUI
     import UIKit
 #endif
 
-/// Builds a color that resolves to the light value in a light appearance and to the dark value in a dark one.
-func designColor(light: UInt32, dark: UInt32, lightAlpha: CGFloat = 1, darkAlpha: CGFloat = 1) -> Color {
-    #if os(macOS)
-        Color(
-            nsColor: NSColor(name: nil) { appearance in
+extension Color {
+    init(light: UInt32, dark: UInt32, lightAlpha: CGFloat = 1, darkAlpha: CGFloat = 1) {
+        #if os(macOS)
+            let color = NSColor(name: nil) { appearance in
                 let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
                 return NSColor(hex: isDark ? dark : light, alpha: isDark ? darkAlpha : lightAlpha)
             }
-        )
-    #else
-        Color(
-            uiColor: UIColor { traits in
+
+            self.init(nsColor: color)
+        #else
+            let color = UIColor { traits in
                 let isDark = traits.userInterfaceStyle == .dark
                 return UIColor(hex: isDark ? dark : light, alpha: isDark ? darkAlpha : lightAlpha)
             }
-        )
-    #endif
+
+            self.init(uiColor: color)
+        #endif
+    }
 }
 
 #if os(macOS)

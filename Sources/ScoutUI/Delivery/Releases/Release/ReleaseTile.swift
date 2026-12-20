@@ -34,11 +34,11 @@ struct ReleaseTile: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: .space6) {
             Text(verbatim: value.kind.title)
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundStyle(Color.textMuted)
 
             Text(verbatim: value.value)
-                .font(.scoutNumberM)
+                .font(.roundedNumberM)
                 .monospacedDigit()
                 .foregroundStyle(value.color)
 
@@ -47,7 +47,7 @@ struct ReleaseTile: View {
 
             if let footer = value.footer {
                 Text(verbatim: footer)
-                    .font(.scoutFootnote)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
@@ -89,5 +89,5 @@ extension View {
             ReleaseTile(value: detail.tiles[3], isLeading: false, action: {})
         }
     }
-    .padding(.horizontal, .gutter)
+    .padding(.horizontal, .spaceGutter)
 }

@@ -82,7 +82,7 @@ struct NetworkMonthView: View {
             NetworkEndpointHeader(endpoint: endpoint, descriptor: "in " + title)
 
             SectionGap()
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             NetworkLedgerHeader(primary: "DAY")
 
@@ -101,7 +101,7 @@ struct NetworkMonthView: View {
                 .buttonStyle(.solid)
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
 }
 

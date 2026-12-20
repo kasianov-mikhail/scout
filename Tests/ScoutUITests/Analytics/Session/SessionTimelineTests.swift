@@ -200,8 +200,8 @@ struct SessionTimelineTests {
             endDate: at(100)
         ).rows
 
-        #expect(rows.first?.height == .rowStep)
-        #expect(rows.last?.height == .rowStep)
+        #expect(rows.first?.height == .rowCompact)
+        #expect(rows.last?.height == .rowCompact)
         #expect(rows.first { if case .event = $0.kind { true } else { false } }?.height == .rowRegular)
         #expect(rows.first { if case .screen = $0.kind { true } else { false } }?.height == .rowRegular)
     }

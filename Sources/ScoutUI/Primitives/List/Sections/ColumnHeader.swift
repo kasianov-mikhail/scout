@@ -9,11 +9,11 @@ import SwiftUI
 
 struct ColumnHeader: View {
     let title: String
-    var color = Color.fillLevel
+    var color = Color.textMuted
 
     var body: some View {
         Text(verbatim: title)
-            .font(.scoutLabelCaps)
+            .font(.sansLabelCaps)
             .tracking(0.3)
             .foregroundStyle(color)
     }
@@ -49,7 +49,7 @@ extension View {
             }
             .columnHeaderStyle(topPadding: 12)
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

@@ -16,24 +16,24 @@ struct ModelDeviceRow: View {
         VStack(spacing: 0) {
             ModelDeviceColumns {
                 Text(verbatim: device.lastSeen.relativeString)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .lineLimit(1)
             } sessions: {
-                BarValue(text: device.sessions.compact, fraction: share, color: .deviceTrack, barHeight: 25.5)
+                BarValue(text: device.sessions.compact, fraction: share, color: .surfaceTrack, barHeight: 25.5)
                     .frame(height: 18)
             } os: {
                 Text(verbatim: osVersion)
-                    .font(.scoutCode)
+                    .font(.monoCaption)
                     .foregroundStyle(Color.textMuted)
                     .lineLimit(1)
             } crashes: {
                 Text(verbatim: device.crashes > 0 ? "\(device.crashes)" : "—")
-                    .font(device.crashes > 0 ? .scoutValueStrong : .scoutValue)
+                    .font(device.crashes > 0 ? .monoValueStrong : .monoValue)
                     .monospacedDigit()
-                    .foregroundStyle(device.crashes > 0 ? Color.crashText : Color.pending)
+                    .foregroundStyle(device.crashes > 0 ? Color.textDanger : Color.textSecondary)
             }
             .lineLimit(1)
-            .frame(height: .rowTable)
+            .frame(height: .rowRegular)
 
             Separator.dashed
         }

@@ -9,7 +9,7 @@ import SwiftUI
 
 extension SkeletonRowView {
     var rails: some View {
-        let color = Color.timelineTrack
+        let color = Color.surfaceSkeleton
         let track = TimelineEntry.Lane(color: color, dashed: false, top: 0, bottom: 0)
 
         return TimelineRails(

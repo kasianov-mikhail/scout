@@ -58,11 +58,14 @@ struct MetricChart: View {
     private func drawAxisLabels(scale: MetricChartScale, context: inout GraphicsContext, size: CGSize) {
         for tick in scale.ticks {
             let y = y(tick, scale: scale, size: size)
+
             let label = Text(verbatim: format.label(tick, compact: true))
-                .font(.scoutAxis)
+                .font(.monoCaption)
                 .foregroundColor(Color.textMuted)
+
             let resolved = context.resolve(label)
-            context.draw(resolved, at: CGPoint(x: size.width - 2, y: y - 6), anchor: .trailing)
+            let height = resolved.measure(in: size).height
+            context.draw(resolved, at: CGPoint(x: size.width - 2, y: max(y, height)), anchor: .bottomTrailing)
         }
     }
 
@@ -83,5 +86,5 @@ struct MetricChart: View {
         style: .bars,
         format: .counter
     )
-    .padding(.horizontal, .gutter)
+    .padding(.horizontal, .spaceGutter)
 }

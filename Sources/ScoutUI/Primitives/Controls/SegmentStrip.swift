@@ -57,7 +57,7 @@ struct SegmentStrip<Value: Hashable & CaseIterable>: View {
     private var segments: some View {
         ForEach(values, id: \.self) { value in
             Text(title(value).uppercased())
-                .font(value == selection ? .scoutRowStrong : .scoutRow)
+                .font(value == selection ? .sansRowStrong : .sansRow)
                 .foregroundStyle(value == selection ? Color.textPrimary : Color.textSecondary)
                 .padding(.horizontal, .space8)
                 .padding(.bottom, .space6)

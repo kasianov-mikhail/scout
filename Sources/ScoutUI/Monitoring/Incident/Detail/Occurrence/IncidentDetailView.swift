@@ -38,7 +38,7 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
         .animation(.easeOut(duration: 0.2), value: backtrace.result == nil)
         .loadingInk(isLoading: backtrace.result == nil)
         .navigationTint(Element.kind.color)
-        .toolbarBackground(Element.kind.detailBackground, for: .navigationBar)
+        .toolbarBackground(Element.kind.background, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .monospacedNavigationTitle(en: element.name, divider: Element.kind.border)
         .tint(Color.textPrimary)
@@ -61,38 +61,35 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
                 Header(title: "Context")
                 Separator()
             } content: {
-                IncidentContextRows(element: element, group: group, context: contextValue, isLoading: context.result == nil)
+                IncidentContextRows(element: element, group: group, context: contextValue, isLoading: context.result == nil && contextValue == nil)
             }
 
             Section {
                 Header(title: "Stack Trace", note: "\(element.detailThread) · \(stack.isSymbolicated ? "symbolicated" : "unsymbolicated")")
                 Separator()
             } content: {
-                IncidentStackView(stack: stack, color: Element.kind.detailColor)
+                IncidentStackView(stack: stack, color: Element.kind.textColor)
             }
         }
     }
 
     private var contextValue: IncidentContext? {
-        guard case .success(let value) = context.result else {
-            return nil
-        }
-        return value
+        (try? context.result?.get()) ?? context.partial
     }
 
     private func summary(stack: IncidentStack) -> some View {
         VStack(alignment: .leading, spacing: .space6) {
             if let reason = element.reason {
                 Text(verbatim: reason)
-                    .font(.scoutRowMono)
-                    .foregroundStyle(Element.kind.detailColor)
+                    .font(.monoRow)
+                    .foregroundStyle(Element.kind.textColor)
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             if let meta = metaText(version: contextValue?.appVersion) {
                 meta
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
             }
 
@@ -111,13 +108,13 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
             parts.append(Text(verbatim: date))
         }
         if let accent = meta.accent {
-            parts.append(Text(verbatim: accent).foregroundColor(Element.kind.detailColor).font(.scoutCaptionStrong))
+            parts.append(Text(verbatim: accent).foregroundColor(Element.kind.textColor).font(.sansCaptionStrong))
         }
         if let source = meta.source {
             parts.append(Text(verbatim: source))
         }
         if let version {
-            parts.append(Text(verbatim: version).font(.scoutValue))
+            parts.append(Text(verbatim: version).font(.monoValue))
         }
 
         guard let first = parts.first else {

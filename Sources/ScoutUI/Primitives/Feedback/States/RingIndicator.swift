@@ -14,7 +14,7 @@ struct RingIndicator: View {
 
     var body: some View {
         Circle()
-            .stroke(Color(white: 0.8), lineWidth: Self.lineWidth)
+            .stroke(Color.lineProgressTrack, lineWidth: Self.lineWidth)
             .overlay { arc }
             .frame(width: size, height: size)
     }

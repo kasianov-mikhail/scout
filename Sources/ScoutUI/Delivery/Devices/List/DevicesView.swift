@@ -59,14 +59,14 @@ struct DevicesView: View {
 
         return LazyVStack(alignment: .leading, spacing: 0) {
             RangeStrip(selection: $provider.range, ranges: IncidentRange.allCases, title: \.title)
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             summary(models)
                 .padding(.top, .space4)
                 .padding(.bottom, .space12)
 
             SectionGap()
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             columns
                 .columnHeaderStyle(topPadding: 12)
@@ -87,7 +87,7 @@ struct DevicesView: View {
                 .buttonStyle(.solid)
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
         .exportToolbar(text: DevicesExport(models: models).text)
     }
 
@@ -97,9 +97,9 @@ struct DevicesView: View {
 
         return
             (Text(verbatim: "\(devices) \(devices == 1 ? "device" : "devices") in \(models.count) \(models.count == 1 ? "model" : "models") · ")
-            + Text(verbatim: "\(crashing)").foregroundColor(crashing > 0 ? .crashText : Color.fillLevel)
+            + Text(verbatim: "\(crashing)").foregroundColor(crashing > 0 ? .textDanger : Color.textMuted)
             + Text(verbatim: " \(crashing == 1 ? "model" : "models") with crashes"))
-            .font(.scoutRow)
+            .font(.sansRow)
             .foregroundStyle(Color.textMuted)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

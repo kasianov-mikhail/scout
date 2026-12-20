@@ -20,6 +20,7 @@ struct AlertNowCard: View {
                 Separator()
                 stats
             }
+            .padding(.vertical, .strokeHairline)
         }
         .animation(.easeOut(duration: 0.2), value: status)
         .loadingInk(isLoading: status == nil)
@@ -29,7 +30,7 @@ struct AlertNowCard: View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             if let text = valueText {
                 Text(verbatim: text)
-                    .font(.scoutNumberS)
+                    .font(.roundedNumberS)
                     .foregroundStyle(status?.isFiring == true ? Color.fillDanger : Color.textPrimary)
                     .monospacedDigit()
             } else {
@@ -38,7 +39,7 @@ struct AlertNowCard: View {
 
             if status != nil {
                 Text(verbatim: " \(unit)")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
             }
         }
@@ -63,19 +64,19 @@ struct AlertNowCard: View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: title)
-                    .font(.scoutMicro)
+                    .font(.sansMicro)
                     .foregroundStyle(Color.textMuted)
 
                 if let text {
                     Text(verbatim: text)
-                        .font(.scoutRowStrong)
+                        .font(.sansRowStrong)
                         .foregroundStyle(color)
                 } else {
                     SkeletonBar(width: 46, height: 11, delay: 0)
-                        .matchingLineHeight(.scoutRowStrong)
+                        .matchingLineHeight(.sansRowStrong)
                 }
             }
-            .padding(.vertical, .space8)
+            .frame(height: .heightCardColumn)
             .padding(.horizontal, .space8)
             .frame(maxWidth: .infinity, alignment: .leading)
 

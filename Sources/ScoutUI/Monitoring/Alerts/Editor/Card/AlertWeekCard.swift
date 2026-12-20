@@ -25,7 +25,9 @@ struct AlertWeekCard: View {
                 countsRow(counts)
                 Separator()
                 grid(breaches)
+                    .padding(.top, .strokeHairline)
             }
+            .padding(.vertical, .strokeHairline)
         }
         .animation(.easeOut(duration: 0.2), value: week)
         .loadingInk(isLoading: isLoading)
@@ -46,17 +48,17 @@ struct AlertWeekCard: View {
         HStack(alignment: isLoading ? .center : .firstTextBaseline, spacing: .space4) {
             if let count = counts?[draft.sensitivity] {
                 Text(verbatim: "\(count)")
-                    .font(.scoutNumberS)
+                    .font(.roundedNumberS)
                     .monospacedDigit()
             } else if isFailed {
                 Text(verbatim: "—")
-                    .font(.scoutNumberS)
+                    .font(.roundedNumberS)
             } else {
                 SkeletonBar(width: 13, height: 16, delay: 0)
             }
 
             Text(verbatim: "alerts with \(draft.sensitivity.title)")
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundStyle(Color.textMuted)
         }
         .frame(height: .rowRegular)
@@ -71,24 +73,25 @@ struct AlertWeekCard: View {
 
                 VStack(alignment: .leading, spacing: .space2) {
                     Text(verbatim: sensitivity.title)
-                        .font(.scoutMicro)
+                        .font(.sansMicro)
                         .foregroundStyle(Color.textMuted)
 
                     if let count = counts?[sensitivity] {
                         Text(verbatim: "\(count)")
-                            .font(.scoutRowStrong)
+                            .font(.sansRowStrong)
                             .monospacedDigit()
                     } else if isFailed {
                         Text(verbatim: "—")
-                            .font(.scoutRowStrong)
+                            .font(.sansRowStrong)
                     } else {
                         SkeletonBar(width: 28, height: 11, delay: 0)
-                            .matchingLineHeight(.scoutRowStrong)
+                            .matchingLineHeight(.sansRowStrong)
                     }
                 }
-                .padding(.vertical, .space8)
+                .frame(height: .heightCardColumn)
                 .padding(.horizontal, .space8)
                 .frame(maxWidth: .infinity, alignment: .leading)
+
                 if index < AlertDraft.Sensitivity.allCases.count - 1 {
                     Separator(axis: .vertical)
                 }

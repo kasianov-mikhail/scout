@@ -20,6 +20,7 @@ package protocol SeriesReader: Sendable {
     func eventSeries(matching query: EventSeriesQuery) async throws -> [MetricSeries]
     func lifecycleSeries(matching query: LifecycleSeriesQuery) async throws -> [MetricSeries]
     func metricSeries(matching query: MetricSeriesQuery) async throws -> [MetricSeries]
+    func metricDistribution(matching query: MetricDistributionQuery) async throws -> [MetricSeries]
 }
 
 package protocol AudienceReader: Sendable {
@@ -29,7 +30,6 @@ package protocol AudienceReader: Sendable {
 
 package protocol DeviceReader: Sendable {
     func devices(in range: Range<Date>) async throws -> [DeviceActivity]
-    func deviceCounts(in ranges: [Range<Date>]) async throws -> [Int]
 }
 
 package protocol IncidentReader: Sendable {

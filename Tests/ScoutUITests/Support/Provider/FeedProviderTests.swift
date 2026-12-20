@@ -121,7 +121,7 @@ struct FeedProviderTests {
         await provider.fetchLatest(for: EventQuery(), in: database)
         let cursor = try #require(provider.cursor)
 
-        let failing = RecordCursor { _ in throw RefreshFailure() }
+        let failing = RecordCursor { throw RefreshFailure() }
         let loaded = await provider.fetchMore(cursor: failing, in: database)
 
         #expect(loaded == false)
@@ -145,7 +145,7 @@ struct FeedProviderTests {
         await provider.fetch(for: EventQuery(), in: CancellingDatabase())
         #expect(provider.records?.count == 1)
 
-        let cursor = RecordCursor { _ in throw CancellationError() }
+        let cursor = RecordCursor { throw CancellationError() }
         let loaded = await provider.fetchMore(cursor: cursor, in: database)
 
         #expect(loaded)
@@ -207,9 +207,9 @@ struct FeedProviderTests {
         let stale = try #require(provider.cursor)
 
         let reloaded = GrowingDatabase(names: ["x"])
-        let racing = RecordCursor { fields in
+        let racing = RecordCursor {
             await provider.fetch(for: EventQuery(), in: reloaded)
-            return try await stale.next(fields)
+            return try await stale.next()
         }
         await provider.fetchMore(cursor: racing, in: database)
 
@@ -226,9 +226,9 @@ struct FeedProviderTests {
         let stale = try #require(provider.cursor)
 
         database.prepend(names: ["a", "b", "c"])
-        let racing = RecordCursor { fields in
+        let racing = RecordCursor {
             await provider.fetchLatest(for: EventQuery(), in: database)
-            return try await stale.next(fields)
+            return try await stale.next()
         }
         await provider.fetchMore(cursor: racing, in: database)
 
@@ -284,7 +284,7 @@ private final class PagingDatabase: RecordReader, @unchecked Sendable {
 
     func read(matching query: RecordQuery, fields: [String]?, limit: Int) async throws -> RecordChunk {
         let page2 = self.page2
-        return RecordChunk(records: page1, cursor: RecordCursor { _ in RecordChunk(records: page2, cursor: nil) })
+        return RecordChunk(records: page1, cursor: RecordCursor { RecordChunk(records: page2, cursor: nil) })
     }
 
     func lookup(recordName: String, fields: [String]?) async throws -> Record { throw RecordNotFoundError() }
@@ -308,6 +308,5 @@ private final class FailingDatabase: DatabaseReader, @unchecked Sendable {
     func activity(in range: Range<Date>) async throws -> [ActivityPoint] { throw RefreshFailure() }
     func retention(in range: Range<Date>) async throws -> [RetentionCohort] { throw RefreshFailure() }
     func devices(in range: Range<Date>) async throws -> [DeviceActivity] { throw RefreshFailure() }
-    func deviceCounts(in ranges: [Range<Date>]) async throws -> [Int] { throw RefreshFailure() }
     func incidentIndex(recordType: String, in range: Range<Date>) async throws -> IncidentIndex? { throw RefreshFailure() }
 }

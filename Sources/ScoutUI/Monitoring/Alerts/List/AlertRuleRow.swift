@@ -9,7 +9,6 @@ import SwiftUI
 
 struct AlertRuleRow: View {
     let status: AlertStatus
-    let isLast: Bool
     let onDelete: () -> Void
     let onMute: () -> Void
     let onOpen: () -> Void
@@ -29,26 +28,27 @@ struct AlertRuleRow: View {
                 Text(verbatim: status.rule.metric.title)
                     .font(titleFont)
                     .foregroundStyle(Color.textPrimary)
-                    .lineLimit(1)
+                    .fadingLine()
 
                 Spacer(minLength: 0)
 
                 if let label = status.firingLabel() {
                     Text(verbatim: label)
-                        .font(.scoutCaptionStrong)
+                        .font(.sansCaptionStrong)
                         .foregroundStyle(Color.textDanger)
                         .fixedSize()
                 } else if let label = status.mutedLabel {
                     Text(verbatim: label)
-                        .font(.scoutCaption)
+                        .font(.sansCaption)
                         .foregroundStyle(Color.textMuted)
                         .fixedSize()
                 }
             }
+            .frame(height: 20)
 
             HStack(alignment: .firstTextBaseline, spacing: .space12) {
                 Text(verbatim: status.summary)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .lineLimit(1)
 
@@ -56,19 +56,19 @@ struct AlertRuleRow: View {
 
                 if let value = status.value {
                     Text(verbatim: value)
-                        .font(.scoutValue)
+                        .font(.monoValue)
                         .monospacedDigit()
                         .foregroundStyle(status.isFiring ? Color.textDanger : .primary)
                         .fixedSize()
                 }
             }
+            .frame(height: 16)
 
             AlertHealthStrip(buckets: status.buckets)
                 .padding(.top, .space4)
         }
-        .padding(.top, .space12)
-        .bottomSpacing(.space12, separator: !isLast ? Separator() : nil)
-        .padding(.horizontal, .gutter)
+        .frame(height: .rowDetailed)
+        .padding(.horizontal, .spaceGutter)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
@@ -76,9 +76,9 @@ struct AlertRuleRow: View {
     private var titleFont: Font {
         switch status.rule.metric {
         case .eventCount:
-            .scoutRowMono
+            .monoRow
         case .crashFreeSessions:
-            .system(size: 16, weight: .semibold)
+            .sansSubheadline
         }
     }
 }
@@ -86,24 +86,18 @@ struct AlertRuleRow: View {
 #Preview("Alert rows") {
     ScrollView {
         LazyVStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(AlertStatus.armedSamples.enumerated()), id: \.element.rule) { index, status in
-                AlertRuleRow(
-                    status: status,
-                    isLast: index == AlertStatus.armedSamples.count - 1,
-                    onDelete: {},
-                    onMute: {},
-                    onOpen: {}
-                )
-                .padding(.horizontal, -16)
+            let statuses = AlertStatus.armedSamples + [.firingSample, .mutedSample]
+
+            ForEach(Array(statuses.enumerated()), id: \.offset) { index, status in
+                AlertRuleRow(status: status, onDelete: {}, onMute: {}, onOpen: {})
+                    .padding(.horizontal, -.spaceGutter)
+
+                if index < statuses.count - 1 {
+                    Separator()
+                }
             }
-
-            AlertRuleRow(status: .firingSample, isLast: false, onDelete: {}, onMute: {}, onOpen: {})
-                .padding(.horizontal, -16)
-
-            AlertRuleRow(status: .mutedSample, isLast: true, onDelete: {}, onMute: {}, onOpen: {})
-                .padding(.horizontal, -16)
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

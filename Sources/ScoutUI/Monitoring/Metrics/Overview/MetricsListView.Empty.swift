@@ -17,11 +17,11 @@ extension MetricsListView {
                     .padding(.top, .space12)
 
                 previewGrid
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 message
                     .padding(.top, .space12)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
             }
         }
 
@@ -54,7 +54,6 @@ extension MetricsListView {
 
                 EmptyBar(height: 28)
                     .padding(.top, .space8)
-                    .padding(.trailing, .space12)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 14)
@@ -83,9 +82,9 @@ extension MetricsListView {
 
                 Link(destination: guide) {
                     Text(verbatim: "Read the guide")
-                        .font(.scoutBody)
+                        .font(.sansBody)
                         .foregroundStyle(Color.textLink)
-                        .frame(height: .touchTarget)
+                        .frame(height: .sizeTouchTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

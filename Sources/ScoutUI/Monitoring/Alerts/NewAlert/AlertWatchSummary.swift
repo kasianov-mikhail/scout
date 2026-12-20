@@ -17,10 +17,10 @@ struct AlertWatchSummary: View {
             HStack(spacing: .space8) {
                 VStack(alignment: .leading, spacing: .space2) {
                     Text(verbatim: watch.templateTitle)
-                        .font(.scoutRowStrong)
+                        .font(.sansRowStrong)
 
                     Text(verbatim: watch.summary)
-                        .font(.scoutMicro)
+                        .font(.sansMicro)
                         .foregroundStyle(Color.textMuted)
                 }
 

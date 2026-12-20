@@ -14,7 +14,7 @@ extension AnalyticsView {
         var body: some View {
             HStack {
                 Text(text)
-                    .font(.scoutNavEvent)
+                    .font(.monoNavEvent)
                     .searchCompletion(text)
                     .foregroundStyle(Color.textLink)
                 Spacer()

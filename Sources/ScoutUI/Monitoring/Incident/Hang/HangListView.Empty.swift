@@ -19,7 +19,7 @@ extension HangListView {
                 IncidentGrid(count: 2) { index in
                     EmptyTile(isLeading: index == 0)
                 }
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
                 .mask {
                     LinearGradient(
                         stops: [.init(color: .black, location: 0.15), .init(color: .clear, location: 1)],
@@ -31,7 +31,7 @@ extension HangListView {
 
                 message
                     .padding(.top, 32)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
             }
         }
 
@@ -52,9 +52,9 @@ extension HangListView {
                         range = widerRange
                     } label: {
                         Text(verbatim: widerRange == .year ? "Show past year" : "Show \(widerRange.title)")
-                            .font(.scoutBody)
+                            .font(.sansBody)
                             .foregroundStyle(Color.textLink)
-                            .frame(height: .touchTarget)
+                            .frame(height: .sizeTouchTarget)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

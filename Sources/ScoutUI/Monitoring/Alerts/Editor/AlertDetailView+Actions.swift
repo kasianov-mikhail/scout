@@ -16,13 +16,13 @@ struct AlertActionButton: View {
     var body: some View {
         Button(action: action) {
             Text(verbatim: title)
-                .font(.scoutRowStrong)
+                .font(.sansRowStrong)
                 .foregroundStyle(color)
                 .frame(maxWidth: .infinity)
-                .frame(height: 46)
+                .frame(height: .heightButton)
                 .background {
                     RoundedRectangle(cornerRadius: .radiusBlock)
-                        .stroke(Color.separator, lineWidth: 0.5)
+                        .stroke(Color.lineSeparator, lineWidth: 0.5)
                 }
                 .contentShape(Rectangle())
         }

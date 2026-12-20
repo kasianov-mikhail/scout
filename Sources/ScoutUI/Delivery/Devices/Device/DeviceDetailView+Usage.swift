@@ -17,7 +17,7 @@ struct UsageGrid: View {
             ForEach(0..<7, id: \.self) { day in
                 HStack(spacing: .space6) {
                     Text(verbatim: labels[day])
-                        .font(.book(size: 10))
+                        .font(.sansMicro)
                         .foregroundStyle(Color.textMuted)
                         .frame(width: 10, alignment: .leading)
 
@@ -42,9 +42,9 @@ struct UsageGrid: View {
                 Spacer()
                 Text(verbatim: "23")
             }
-            .font(.scoutAxis)
+            .font(.monoCaption)
             .foregroundStyle(Color.textMuted)
-            .padding(.leading, .gutter)
+            .padding(.leading, .spaceGutter)
             .padding(.top, .space2)
         }
         .accessibilityElement(children: .ignore)
@@ -54,23 +54,16 @@ struct UsageGrid: View {
     private func color(day: Int, hour: Int) -> Color {
         let count = usage.counts[day][hour]
         guard count > 0, usage.maxCount > 0 else {
-            return .deviceShade
+            return .surfaceGrey
         }
 
         let share = Double(count) / Double(usage.maxCount)
         if share > 0.66 {
-            return .deviceAccent
+            return .fillDevice
         }
         if share > 0.33 {
-            return .deviceAccentSoft
+            return .fillDeviceSoft
         }
-        return .deviceTrack
+        return .surfaceTrack
     }
-}
-
-extension Color {
-    static let deviceAccent = fillDevice
-    static let deviceAccentSoft = Color(red: 0x9E / 255, green: 0xD8 / 255, blue: 0xF3 / 255)
-    static let deviceTrack = surfaceTrack
-    static let deviceShade = surfaceGrey
 }

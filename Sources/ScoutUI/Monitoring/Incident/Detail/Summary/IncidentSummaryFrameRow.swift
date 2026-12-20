@@ -17,15 +17,16 @@ struct IncidentSummaryFrameRow: View {
                 .frame(width: 18, alignment: .leading)
 
             Text(verbatim: frame.image ?? "")
+                .fadingLine()
                 .frame(width: 128, alignment: .leading)
 
             Text(verbatim: frame.symbol)
+                .fadingLine()
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .fadingEdge(width: 28)
         }
-        .font(frame.isApp ? .scoutCodeStrong : .scoutCode)
-        .foregroundStyle(frame.isApp ? Color.textPrimary : Color.fillLevel)
+        .font(frame.isApp ? .monoValueStrong : .monoValue)
+        .foregroundStyle(frame.isApp ? Color.textPrimary : Color.textMuted)
         .lineLimit(1)
-        .frame(height: .codeStep)
+        .frame(height: .heightCodeLine)
     }
 }

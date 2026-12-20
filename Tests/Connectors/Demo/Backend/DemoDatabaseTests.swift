@@ -194,7 +194,7 @@ import Testing
         var total = chunk.records.count
 
         while let cursor = chunk.cursor {
-            chunk = try await cursor.next(nil)
+            chunk = try await cursor.next()
             total += chunk.records.count
             pages += 1
         }

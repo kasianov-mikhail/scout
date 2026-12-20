@@ -39,7 +39,7 @@ struct SettingsOverviewView: View {
                     versionLabel
                 }
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
         .scrollIndicators(.hidden)
         .navigationTitle(en: "Settings")

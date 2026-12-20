@@ -55,15 +55,15 @@ struct MetricsListView: View {
     private func content(_ tiles: [MetricTile]) -> some View {
         LazyVStack(alignment: .leading, spacing: 0) {
             RangeStrip(selection: $provider.range, ranges: MetricRange.allCases, title: \.title)
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             SectionGap()
                 .padding(.top, .space12)
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             grid(tiles)
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
 
     private func grid(_ tiles: [MetricTile]) -> some View {

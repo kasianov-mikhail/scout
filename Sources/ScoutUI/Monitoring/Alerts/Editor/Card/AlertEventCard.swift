@@ -32,7 +32,7 @@ struct AlertEventCard: View {
         HStack(spacing: .space8) {
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: name.isEmpty ? "Choose event" : name)
-                    .font(.book(size: 15, design: name.isEmpty ? .default : .monospaced))
+                    .font(name.isEmpty ? .sansRow : .monoRow)
                     .lineLimit(1)
                     .truncationMode(.middle)
 
@@ -54,15 +54,15 @@ struct AlertEventCard: View {
     @ViewBuilder private var detail: some View {
         if name.isEmpty {
             Text(verbatim: "Tap to pick an event")
-                .font(.scoutMicro)
+                .font(.sansMicro)
                 .foregroundStyle(Color.textMuted)
         } else if let range {
             Text(verbatim: rangeText(range))
-                .font(.scoutMicro)
+                .font(.sansMicro)
                 .foregroundStyle(Color.textMuted)
         } else if isFailed {
             Text(verbatim: "—")
-                .font(.scoutMicro)
+                .font(.sansMicro)
                 .foregroundStyle(Color.textMuted)
         } else {
             SkeletonBar(width: 120, height: 7, delay: 0)

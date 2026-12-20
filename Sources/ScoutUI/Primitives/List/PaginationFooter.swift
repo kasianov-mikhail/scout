@@ -55,7 +55,7 @@ extension PaginationFooter where Loading == RingIndicator {
                 return true
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }
@@ -65,7 +65,7 @@ extension PaginationFooter where Loading == RingIndicator {
         LazyVStack(alignment: .leading, spacing: 0) {
             PaginationFooter { false }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

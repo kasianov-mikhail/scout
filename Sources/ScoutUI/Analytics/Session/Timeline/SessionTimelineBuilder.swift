@@ -11,7 +11,7 @@ import Scout
 extension SessionTimeline {
     init(info: SessionInfo, events: [Event], screens: [Screen], crashes: [Crash], hangs: [Hang], resources: [ResourceException], now: Date) {
         guard let start = info.startDate else {
-            self.init(info: info, rows: [])
+            self.init(info: info, rows: [], closedSessionEventCount: nil)
             return
         }
 
@@ -19,7 +19,7 @@ extension SessionTimeline {
             SessionTimelineRow(
                 id: "start",
                 kind: .start,
-                height: .rowStep,
+                height: .rowCompact,
                 title: "Session started",
                 subtitle: SessionTimeline.startSubtitle(info: info, start: start),
                 time: TimeInterval(0).sessionOffset
@@ -38,7 +38,7 @@ extension SessionTimeline {
                 return
             }
 
-            rows.append(SessionTimelineRow(id: id(), kind: .gap, height: .rowStep, title: gap.sessionDuration, subtitle: nil, time: nil))
+            rows.append(SessionTimelineRow(id: id(), kind: .gap, height: .rowCompact, title: gap.sessionDuration, subtitle: nil, time: nil))
         }
 
         for (index, occurrence) in occurrences.enumerated() {
@@ -53,7 +53,8 @@ extension SessionTimeline {
         }
 
         rows.append(end.row)
-        self.init(info: info, rows: rows)
+        let count = info.endDate.flatMap { $0 >= start ? events.count : nil }
+        self.init(info: info, rows: rows, closedSessionEventCount: count)
     }
 
     private static func startSubtitle(info: SessionInfo, start: Date) -> String? {
@@ -73,7 +74,7 @@ extension SessionTimeline {
                 row: SessionTimelineRow(
                     id: "end",
                     kind: .end(.crash),
-                    height: .rowStep,
+                    height: .rowCompact,
                     title: "App crashed",
                     subtitle: nil,
                     time: crash.date.timeIntervalSince(start).sessionOffset
@@ -87,7 +88,7 @@ extension SessionTimeline {
                 row: SessionTimelineRow(
                     id: "end",
                     kind: .end(.live),
-                    height: .rowStep,
+                    height: .rowCompact,
                     title: "Live",
                     subtitle: "the device is still sending",
                     time: "now"
@@ -101,7 +102,7 @@ extension SessionTimeline {
                 row: SessionTimelineRow(
                     id: "end",
                     kind: .end(.background),
-                    height: .rowStep,
+                    height: .rowCompact,
                     title: "Went to background",
                     subtitle: nil,
                     time: endDate.timeIntervalSince(start).sessionOffset
@@ -115,7 +116,7 @@ extension SessionTimeline {
             row: SessionTimelineRow(
                 id: "end",
                 kind: .end(.unknown),
-                height: .rowStep,
+                height: .rowCompact,
                 title: "Session end not recorded",
                 subtitle: nil,
                 time: date.map { "≈" + $0.timeIntervalSince(start).sessionOffset }

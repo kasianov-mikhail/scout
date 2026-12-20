@@ -23,7 +23,7 @@ extension EntityStore {
         return RecordChunk(
             records: page.records.map(Record.init(entityRecord:)),
             cursor: page.cursor.map { next in
-                RecordCursor { _ in
+                RecordCursor {
                     try await self.page(matching: query, fields: fields, limit: limit, after: next)
                 }
             }

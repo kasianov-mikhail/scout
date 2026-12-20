@@ -19,7 +19,7 @@ extension SessionTimelineView {
                     }
 
                     Separator()
-                        .padding(.horizontal, .gutter)
+                        .padding(.horizontal, .spaceGutter)
 
                     Section {
                         chips
@@ -31,7 +31,7 @@ extension SessionTimelineView {
                     } content: {
                         ForEach(rows.indices, id: \.self) { index in
                             SessionSkeletonRowView(row: rows[index], delay: Double(index) * 0.08 + 0.24)
-                                .padding(.horizontal, -.gutter)
+                                .padding(.horizontal, -.spaceGutter)
                         }
                     }
                 }
@@ -45,9 +45,9 @@ extension SessionTimelineView {
         private var summary: some View {
             HStack(spacing: .space4) {
                 SkeletonBar(width: 74, height: 9, delay: 0.08)
-                    .matchingLineHeight(.scoutRow)
+                    .matchingLineHeight(.sansRow)
                 SkeletonBar(width: 120, height: 9, delay: 0.08)
-                    .matchingLineHeight(.scoutRow)
+                    .matchingLineHeight(.sansRow)
                 Spacer()
             }
         }
@@ -57,9 +57,9 @@ extension SessionTimelineView {
                 ForEach(SessionSkeletonChip.samples) { chip in
                     SkeletonBar(width: chip.width, height: 9, delay: 0.16)
                         .padding(.horizontal, .space8)
-                        .frame(height: .outlineChipHeight)
+                        .frame(height: .heightOutlineChip)
                         .overlay {
-                            Capsule().stroke(Color.lineSubtle, lineWidth: .hairline)
+                            Capsule().stroke(Color.lineSubtle, lineWidth: .strokeHairline)
                         }
                 }
             }

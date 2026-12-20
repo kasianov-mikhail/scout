@@ -74,10 +74,10 @@ struct NetworkHourView: View {
 
         return LazyVStack(alignment: .leading, spacing: 0) {
             ListTitle(title: DateFormatter.networkHourLabel.string(from: date))
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             NetworkEndpointHeader(endpoint: endpoint, descriptor: DateFormatter.networkDayFull.string(from: date), descriptorAtEnd: true)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             if breakdown.total > 0 {
                 let classes = breakdown.networkClasses

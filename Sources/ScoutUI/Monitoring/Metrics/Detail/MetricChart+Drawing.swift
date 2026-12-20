@@ -27,7 +27,7 @@ extension MetricChart {
             )
             context.fill(
                 Path(roundedRect: rect, cornerRadius: .radiusBar),
-                with: .color(bucket.isCurrent ? .metricSoft : .fillAccent)
+                with: .color(bucket.isCurrent ? .fillMetricCurrent : .fillAccent)
             )
         }
 
@@ -103,7 +103,7 @@ extension MetricChart {
             context.stroke(path, with: .color(Color.fillLevel), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
 
             let label = Text(verbatim: "reset")
-                .font(.scoutMicro)
+                .font(.sansMicro)
                 .foregroundColor(Color.textMuted)
             let resolved = context.resolve(label)
             context.draw(resolved, at: CGPoint(x: x + 4, y: 8), anchor: .leading)

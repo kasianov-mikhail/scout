@@ -16,13 +16,15 @@ struct SettingsAddressRow: View {
     var body: some View {
         HStack(spacing: 0) {
             Text(verbatim: value)
-                .font(.scoutRowMono)
+                .font(.monoRow)
                 .padding(.horizontal, .space8)
-                .padding(.vertical, .space10)
+                .lineLimit(1)
+                .truncationMode(.middle)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             SettingsCardAction(title: "Copy", action: action)
         }
+        .frame(height: .rowRegular)
     }
 }
 

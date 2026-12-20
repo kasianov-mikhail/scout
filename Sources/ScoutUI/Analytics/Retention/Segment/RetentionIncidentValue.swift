@@ -27,9 +27,12 @@ struct RetentionIncidentValue {
 
     var title: String {
         switch kind {
-        case .crash: "Crashed"
-        case .hang: "Hung"
-        case .resource: "Resource exception"
+        case .crash:
+            "Crashed"
+        case .hang:
+            "Hung"
+        case .resource:
+            "Resource exception"
         }
     }
 
@@ -41,10 +44,6 @@ struct RetentionIncidentValue {
     }
 
     var color: Color {
-        switch kind {
-        case .crash: .crashText
-        case .hang: .hangText
-        case .resource: .resourceText
-        }
+        kind.textColor
     }
 }

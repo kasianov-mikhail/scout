@@ -24,7 +24,7 @@ extension HomeReleaseSection {
                     EmptyBar(width: 150, height: 26, cornerRadius: .radiusBadge)
 
                     Text(verbatim: "of sessions")
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .foregroundStyle(Color.textMuted)
                 }
                 .frame(height: 28)
@@ -36,7 +36,7 @@ extension HomeReleaseSection {
                     .padding(.top, .space8)
 
                 Text(verbatim: "No releases yet")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space10)
             }

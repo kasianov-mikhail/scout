@@ -91,4 +91,30 @@ extension NativeSeriesTests {
         #expect(series.map(\.name) == ["latency"])
         return cloud.requests.records
     }
+
+    @Test("Network reports retain all integer groups across CloudKit batches")
+    func networkSeriesBatches() async throws {
+        let cloud = ScoutDBTesting.InMemoryDatabase()
+        let database = probedDatabase(cloud: cloud)
+        let records = (0...400).map { index in
+            var record = makeMetricRecord(id: "m-\(index)", name: "GET /\(index)", value: 3)
+            record["category"] = "status_2xx"
+            return record
+        }
+        try await database.write(records: records)
+
+        var query = MetricSeriesQuery(values: .int, bucket: .hour, range: window)
+        _ = try await database.metricSeries(matching: query)
+        cloud.resetRequests()
+
+        let overview = try await database.metricSeries(matching: query)
+        #expect(overview.count == records.count)
+        #expect(cloud.requests[.query] == 0)
+        cloud.resetRequests()
+
+        query.name = "GET /400"
+        let endpoint = try await database.metricSeries(matching: query)
+        #expect(endpoint.map(SeriesSnapshot.init) == overview.filter { $0.name == query.name }.map(SeriesSnapshot.init))
+        #expect(cloud.requests[.query] == 0)
+    }
 }

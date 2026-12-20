@@ -19,7 +19,7 @@ struct RetentionSegmentDetailView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 RetentionHero(value: detail.installsLabel, subtitle: detail.subtitle, showsSeparator: false)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 Section(rowEdges: .vertical) {
                     Header(title: "Come back on", note: "│ whole week")
@@ -63,7 +63,7 @@ private struct RetentionSegmentWeekRow: View {
         VStack(spacing: 0) {
             HStack(spacing: .space8) {
                 Text(verbatim: week.dateLabel)
-                    .font(week.isCurrent ? .scoutRowStrong : .scoutRow)
+                    .font(week.isCurrent ? .sansRowStrong : .sansRow)
                     .frame(width: 64, alignment: .leading)
 
                 GeometryReader { proxy in
@@ -72,7 +72,7 @@ private struct RetentionSegmentWeekRow: View {
                             .fill(Color.surfaceSkeleton)
 
                         LeftRoundedRectangle(cornerRadius: .radiusBlock)
-                            .fill(week.isCurrent ? Color.fillSuccess : Color.textMuted)
+                            .fill(week.isCurrent ? Color.fillSuccess : Color.fillLevel)
                             .frame(width: proxy.size.width * week.fraction)
                             .animation(.barResize, value: week.fraction)
                     }
@@ -82,7 +82,7 @@ private struct RetentionSegmentWeekRow: View {
                 RetentionValueLabel(kept: week.keptLabel, rate: week.rateLabel, pending: nil)
                     .frame(width: 76, alignment: .trailing)
             }
-            .frame(height: .rowTable)
+            .frame(height: .rowCompact)
 
             if showsDivider {
                 Separator.dashed

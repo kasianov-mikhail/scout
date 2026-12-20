@@ -23,7 +23,7 @@ struct MetricLegend: View {
                     .lineLimit(2)
             }
         }
-        .font(.scoutFootnote)
+        .font(.sansMicro)
         .foregroundStyle(Color.textMuted)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, .space10)

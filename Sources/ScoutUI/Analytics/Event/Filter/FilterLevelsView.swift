@@ -32,7 +32,8 @@ struct FilterLevelsView: View {
                                         ink: levels[levelIndex].filterInk,
                                         fill: levels[levelIndex].filterTint,
                                         showsDivider: levelIndex < levels.count - 1,
-                                        alignment: .center
+                                        alignment: .center,
+                                        height: (71 - .strokeHairline) / 2
                                     ) {
                                         draft.toggle(levels[levelIndex])
                                     }
@@ -46,7 +47,7 @@ struct FilterLevelsView: View {
                 }
 
                 Text(verbatim: "Pick none to see every level.")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .frame(height: 17)
                     .foregroundStyle(Color.textMuted)
             }

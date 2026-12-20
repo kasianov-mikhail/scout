@@ -12,7 +12,7 @@ extension RetentionView {
         var body: some View {
             VStack(spacing: 0) {
                 preview
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 Message()
                     .padding(.top, .space24)
@@ -55,7 +55,7 @@ extension RetentionView {
                             Spacer(minLength: 0)
                             EmptyBar(width: 47, height: 8)
                         }
-                        .frame(height: .rowTable)
+                        .frame(height: .rowRegular)
                     }
                 }
                 .padding(.top, 68)
@@ -77,10 +77,10 @@ extension RetentionView {
             var body: some View {
                 VStack(spacing: .space4) {
                     Text(verbatim: "Not enough data yet")
-                        .font(.scoutTitle)
+                        .font(.sansTitle)
 
                     Text(verbatim: explanation)
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .foregroundStyle(Color.textMuted)
                         .multilineTextAlignment(.center)
 
@@ -90,7 +90,7 @@ extension RetentionView {
                             .day()
 
                         Text(verbatim: "First results expected \(availableDate.formatted(format)).")
-                            .font(.scoutCaptionStrong)
+                            .font(.sansCaptionStrong)
                             .foregroundStyle(Color.textMuted)
                             .padding(.top, .space4)
                     }

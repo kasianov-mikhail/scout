@@ -17,11 +17,11 @@ struct NetworkEndpointView: View {
     @State private var range: NetworkRange
     @StateObject var provider: NetworkProvider
 
-    init(name: String, initialRange: NetworkRange, result: ProviderResult<NetworkReport>? = nil) {
+    init(name: String, initialRange: NetworkRange, overview: NetworkProvider? = nil) {
         self.name = name
         self.initialRange = initialRange
         _range = State(initialValue: initialRange)
-        _provider = StateObject(wrappedValue: NetworkProvider(result, query: NetworkQuery(range: initialRange, name: name, detailed: true)))
+        _provider = StateObject(wrappedValue: NetworkProvider(endpoint: name, range: initialRange, overview: overview))
     }
 
     var body: some View {
@@ -30,12 +30,8 @@ struct NetworkEndpointView: View {
             .loadingInk(isLoading: provider.isLoading)
             .navigationTitle(en: "Endpoint")
             .inlineNavigationTitle()
-            .task(id: provider.query) {
-                await provider.fetchIfNeeded(in: database)
-            }
-            .onChange(of: range) { newValue in
-                provider.result = nil
-                provider.query = NetworkQuery(range: newValue, name: name, detailed: true)
+            .task(id: range) {
+                await provider.follow(range, in: database)
             }
     }
 
@@ -100,12 +96,12 @@ struct NetworkEndpointView: View {
 
         return LazyVStack(alignment: .leading, spacing: 0) {
             RangeStrip(selection: $range, ranges: ranges, title: \.detailTitle)
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             NetworkEndpointHeader(endpoint: endpoint, descriptor: range.descriptor)
 
             SectionGap()
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             NetworkLedgerHeader(primary: component.networkTitle)
 
@@ -124,7 +120,7 @@ struct NetworkEndpointView: View {
                 .buttonStyle(.solid)
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
 
     @ViewBuilder
@@ -144,7 +140,7 @@ struct NetworkEndpointView: View {
 
 #Preview("Endpoint") {
     NavigationStack {
-        NetworkEndpointView(name: NetworkEndpoint.samples[2].name, initialRange: .today, result: .success(.sample(range: .today)))
+        NetworkEndpointView(name: NetworkEndpoint.samples[2].name, initialRange: .today, overview: NetworkProvider(.success(.sample)))
     }
 }
 
@@ -156,6 +152,6 @@ struct NetworkEndpointView: View {
 
 #Preview("Endpoint empty") {
     NavigationStack {
-        NetworkEndpointView(name: NetworkEndpoint.samples[2].name, initialRange: .today, result: .success(NetworkReport(series: [], bucket: .hour)))
+        NetworkEndpointView(name: NetworkEndpoint.samples[2].name, initialRange: .today, overview: NetworkProvider(.success(NetworkReport(series: [], bucket: .hour))))
     }
 }

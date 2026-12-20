@@ -23,7 +23,7 @@ struct Redacted: View {
             Redacted(length: 5)
             Redacted(length: 8)
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

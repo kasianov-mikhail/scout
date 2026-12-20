@@ -28,7 +28,7 @@ struct ScrollStrip<Content: View>: View {
             HStack(spacing: spacing) {
                 content
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .background {
                 GeometryReader { proxy in
                     Color.clear.preference(
@@ -93,7 +93,7 @@ struct ScrollStripViewportKey: PreferenceKey {
     ScrollStrip {
         ForEach(0..<20, id: \.self) { index in
             Text(verbatim: "Item \(index)")
-                .font(.scoutNumberL)
+                .font(.roundedNumberL)
                 .foregroundStyle(Color.textPrimary)
         }
     }

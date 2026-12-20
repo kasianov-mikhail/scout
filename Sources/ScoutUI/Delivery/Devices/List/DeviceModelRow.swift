@@ -21,31 +21,31 @@ struct DeviceModelRow: View {
                         .frame(width: 20)
 
                     Text(verbatim: model.name)
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .lineLimit(1)
 
                     Spacer(minLength: 8)
 
                     Text(verbatim: "\(model.devices) \(model.devices == 1 ? "device" : "devices")")
-                        .font(.scoutCaption)
+                        .font(.sansCaption)
                         .foregroundStyle(Color.textMuted)
                         .lineLimit(1)
                 }
 
                 HStack(spacing: .space8) {
-                    BarValue(text: model.sessions.compact, fraction: share, color: .deviceTrack, barHeight: 25.5)
+                    BarValue(text: model.sessions.compact, fraction: share, color: .surfaceTrack, barHeight: 25.5)
                         .frame(height: 18)
 
                     Text(verbatim: model.osLabel ?? "—")
-                        .font(.scoutCode)
+                        .font(.monoCaption)
                         .foregroundStyle(Color.textMuted)
                         .lineLimit(1)
                         .frame(width: 112, alignment: .leading)
 
                     Text(verbatim: model.crashes > 0 ? "\(model.crashes)" : "—")
-                        .font(model.crashes > 0 ? .scoutValueStrong : .scoutValue)
+                        .font(model.crashes > 0 ? .monoValueStrong : .monoValue)
                         .monospacedDigit()
-                        .foregroundStyle(model.crashes > 0 ? Color.crashText : Color.pending)
+                        .foregroundStyle(model.crashes > 0 ? Color.textDanger : Color.textSecondary)
                         .frame(width: 56, alignment: .trailing)
                 }
             }

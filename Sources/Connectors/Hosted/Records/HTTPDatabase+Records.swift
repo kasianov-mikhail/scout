@@ -29,7 +29,7 @@ extension HTTPDatabase: RecordReader {
         return RecordChunk(
             records: response.records.map(\.record),
             cursor: response.cursor.map { token in
-                RecordCursor { _ in
+                RecordCursor {
                     var next = HTTPQuery()
                     next.cursor = token
                     return try await self.run(query: next)

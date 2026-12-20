@@ -9,7 +9,7 @@ import Foundation
 import Scout
 
 @MainActor
-final class HomeLogProvider: ObservableObject, Provider {
+final class HomeLogProvider: ObservableObject, SeriesProvider {
     typealias Output = LogSnapshot
 
     @Published var period: Period {
@@ -47,7 +47,7 @@ final class HomeLogProvider: ObservableObject, Provider {
         }
     }
 
-    func fetch(in database: DatabaseReader) async throws -> Output {
+    func fetch(in database: SeriesReader) async throws -> Output {
         let period = period
         let window = period.previousRange.lowerBound..<period.initialRange.upperBound
         let bucket = period.logBucket
@@ -64,9 +64,8 @@ final class HomeLogProvider: ObservableObject, Provider {
         async let metrics = database.metricSeries(
             matching: MetricSeriesQuery(bucket: bucket, range: window)
         )
-        async let devices = database.deviceCounts(in: period.deviceRanges(now: Date()))
 
-        let snapshot = try await LogSnapshot(series: events + crashes + hangs + metrics, deviceCounts: devices)
+        let snapshot = try await LogSnapshot(series: events + crashes + hangs + metrics)
 
         guard period == self.period else {
             throw CancellationError()

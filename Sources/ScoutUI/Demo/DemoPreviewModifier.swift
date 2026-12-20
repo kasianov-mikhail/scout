@@ -25,8 +25,7 @@
             content
                 .imageScale(.medium)
                 .dynamicTypeSize(.large)
-                .preferredColorScheme(.light)
-                .font(.scoutBody)
+                .font(.sansBody)
                 .environment(\.locale, Locale(identifier: "en_US"))
                 .environment(\.database, context.database)
         }

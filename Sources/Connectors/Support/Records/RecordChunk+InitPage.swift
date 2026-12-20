@@ -16,7 +16,7 @@ extension RecordChunk {
         self.init(
             records: Array(page),
             cursor: next < matches.count
-                ? RecordCursor { _ in RecordChunk(page: matches, limit: limit, after: next) }
+                ? RecordCursor { RecordChunk(page: matches, limit: limit, after: next) }
                 : nil
         )
     }
