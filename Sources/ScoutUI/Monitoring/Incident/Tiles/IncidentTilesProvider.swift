@@ -43,7 +43,11 @@ final class IncidentTilesProvider<Element: RecordDecodable & Incident>: Observab
             loadedRange = current
         }
 
-        await feed.fetchLatest(in: database, range: current)
+        if Element.kind == .hang {
+            await feed.fetchLatest(matching: Element.query(in: current), in: database)
+        } else {
+            await feed.fetchLatest(in: database, range: current)
+        }
 
         try Task.checkCancellation()
 
