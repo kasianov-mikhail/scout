@@ -60,7 +60,7 @@ extension EventView {
                     .padding(.top, .space6)
                 }
                 .padding(.top, .space12)
-                .frame(height: .rowToday, alignment: .top)
+                .padding(.bottom, .space8)
 
                 Separator()
             }
