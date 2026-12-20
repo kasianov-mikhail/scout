@@ -36,16 +36,6 @@ extension [DeviceActivity] {
     }
 }
 
-extension [Record] {
-    package func deviceCounts(in ranges: [Range<Date>]) -> [Int] {
-        let visits = compactMap(DeviceVisit.init)
-
-        return ranges.map { range in
-            Set(visits.filter { range.contains($0.date) }.map(\.device)).count
-        }
-    }
-}
-
 private struct DeviceVisit {
     let device: String
     let system: String?

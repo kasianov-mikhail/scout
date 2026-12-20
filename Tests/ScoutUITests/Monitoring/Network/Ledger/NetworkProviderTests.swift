@@ -299,10 +299,6 @@ private final class CategoryDatabaseStub: DatabaseReader, @unchecked Sendable {
         []
     }
 
-    func deviceCounts(in ranges: [Range<Date>]) async throws -> [Int] {
-        ranges.map { _ in 0 }
-    }
-
     func incidentIndex(recordType: String, in range: Range<Date>) async throws -> IncidentIndex? {
         nil
     }
@@ -344,10 +340,6 @@ private final class ThrowingDatabaseStub: DatabaseReader, @unchecked Sendable {
     }
 
     func devices(in range: Range<Date>) async throws -> [DeviceActivity] {
-        throw Failure()
-    }
-
-    func deviceCounts(in ranges: [Range<Date>]) async throws -> [Int] {
         throw Failure()
     }
 

@@ -10,18 +10,11 @@ import Scout
 
 struct LogSnapshot {
     let series: [MetricSeries]
-    let deviceCounts: [Int]
 }
 
 extension LogSnapshot {
     static func sample(for period: Period) -> LogSnapshot {
-        LogSnapshot(series: MetricSeries.samples(for: period), deviceCounts: [9, 7, 2, 3, 5, 4, 6, 3, 4])
-    }
-}
-
-extension Period {
-    func deviceRanges(now: Date) -> [Range<Date>] {
-        [elapsedRange(now: now), elapsedPreviousRange(now: now)] + trailingRange(now: now).slices(count: MiniChartSeries.sliceCount)
+        LogSnapshot(series: MetricSeries.samples(for: period))
     }
 }
 
@@ -49,15 +42,7 @@ struct LogSeries {
             .hangs: Trend(total: span.points { $0 == Hang.recordType }, period: period, now: now),
             .network: Trend(total: span.points(inCategories: Set(StatusBuckets.categories)), period: period, now: now),
             .metrics: metrics,
-            .devices: deviceTrend,
         ]
-    }
-
-    private var deviceTrend: Trend {
-        let expected = period.deviceRanges(now: now).count
-        let counts = snapshot.deviceCounts.count == expected ? snapshot.deviceCounts : Array(repeating: 0, count: expected)
-
-        return Trend(count: counts[0], previous: counts[1], values: Array(counts.dropFirst(2)))
     }
 
     private func count(in range: Range<Date>) -> Int {

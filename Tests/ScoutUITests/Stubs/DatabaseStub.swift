@@ -28,6 +28,7 @@ final class DatabaseStub: DatabaseReader, @unchecked Sendable {
     private var counts: [String: Int] = [:]
     private var queries: [RecordQuery] = []
     private var seriesCalls = 0
+    private var deviceCalls = 0
 
     /// When set, every read suspends until the gate opens.
     var gate: Gate?
@@ -136,8 +137,14 @@ final class DatabaseStub: DatabaseReader, @unchecked Sendable {
         []
     }
 
+    var deviceReadCount: Int {
+        lock.withLock { deviceCalls }
+    }
+
     func devices(in range: Range<Date>) async throws -> [DeviceActivity] {
-        [DeviceActivity](
+        lock.withLock { deviceCalls += 1 }
+
+        return [DeviceActivity](
             devices: stored(Device.recordType),
             sessions: stored(Session.recordType).filter { record in
                 (record["start_date"] as Date?).map(range.contains) ?? false
@@ -146,10 +153,6 @@ final class DatabaseStub: DatabaseReader, @unchecked Sendable {
                 (record["date"] as Date?).map(range.contains) ?? false
             }
         )
-    }
-
-    func deviceCounts(in ranges: [Range<Date>]) async throws -> [Int] {
-        stored(Session.recordType).deviceCounts(in: ranges)
     }
 
     func incidentIndex(recordType: String, in range: Range<Date>) async throws -> IncidentIndex? {
