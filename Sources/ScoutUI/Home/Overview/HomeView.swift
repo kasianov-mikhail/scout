@@ -82,7 +82,7 @@ struct HomeView: View {
                 .background(Color.tintCaution, in: RoundedRectangle(cornerRadius: .radiusBar))
                 .overlay {
                     RoundedRectangle(cornerRadius: .radiusBar)
-                        .strokeBorder(Color.lineTintCaution, lineWidth: .hairline)
+                        .strokeBorder(Color.lineTintCaution, lineWidth: .strokeHairline)
                 }
         }
         .accessibilityElement(children: .combine)
