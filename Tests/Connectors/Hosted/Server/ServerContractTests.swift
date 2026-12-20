@@ -48,6 +48,18 @@ struct ServerContractTests {
         #expect(restored["params"] == eventParams)
     }
 
+    @Test("A session lookup returns the most recently written event count")
+    func sessionEventCount() async throws {
+        let database = try makeDatabase()
+        var record = makeSession(installID: UUID().uuidString, startDate: eventDate)
+        for count in [0, 1_201] {
+            record["event_count"] = count
+            try await database.write(record: record)
+            let session = try await database.lookup(recordName: record.recordID, fields: ["event_count"])
+            #expect(session["event_count"] == count)
+        }
+    }
+
     @Test("Lookup honors the requested field list")
     func lookupProjection() async throws {
         let database = try makeDatabase()
@@ -88,7 +100,7 @@ struct ServerContractTests {
             guard let cursor = chunk.cursor else {
                 break
             }
-            chunk = try await cursor.next(nil)
+            chunk = try await cursor.next()
             indices += paramCounts(in: chunk.records)
         }
 

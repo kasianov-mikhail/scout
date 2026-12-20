@@ -11,7 +11,7 @@ import Scout
 extension SessionTimeline {
     init(info: SessionInfo, events: [Event], screens: [Screen], crashes: [Crash], hangs: [Hang], resources: [ResourceException], now: Date) {
         guard let start = info.startDate else {
-            self.init(info: info, rows: [])
+            self.init(info: info, rows: [], closedSessionEventCount: nil)
             return
         }
 
@@ -29,46 +29,32 @@ extension SessionTimeline {
         let occurrences = SessionOccurrence.all(events: events, screens: screens, crashes: crashes, hangs: hangs, resources: resources)
         var previous: Date?
 
-        for (index, occurrence) in occurrences.enumerated() {
-            if let previous {
-                let gap = occurrence.date.timeIntervalSince(previous)
-                if gap >= sessionGapThreshold {
-                    rows.append(
-                        SessionTimelineRow(
-                            id: "gap-\(index)",
-                            kind: .gap,
-                            height: .rowCompact,
-                            title: gap.sessionDuration,
-                            subtitle: nil,
-                            time: nil
-                        )
-                    )
-                }
+        func appendGap(until date: Date, id: @autoclosure () -> String) {
+            guard let previous else {
+                return
+            }
+            let gap = date.timeIntervalSince(previous)
+            guard gap >= sessionGapThreshold else {
+                return
             }
 
+            rows.append(SessionTimelineRow(id: id(), kind: .gap, height: .rowCompact, title: gap.sessionDuration, subtitle: nil, time: nil))
+        }
+
+        for (index, occurrence) in occurrences.enumerated() {
+            appendGap(until: occurrence.date, id: "gap-\(index)")
             rows.append(occurrence.row(start: start, info: info, now: now))
             previous = occurrence.date
         }
 
         let end = SessionTimeline.endRow(info: info, occurrences: occurrences, start: start, now: now)
-        if let last = occurrences.last?.date, let anchor = end.anchor {
-            let gap = anchor.timeIntervalSince(last)
-            if gap >= sessionGapThreshold {
-                rows.append(
-                    SessionTimelineRow(
-                        id: "gap-end",
-                        kind: .gap,
-                        height: .rowCompact,
-                        title: gap.sessionDuration,
-                        subtitle: nil,
-                        time: nil
-                    )
-                )
-            }
+        if let anchor = end.anchor {
+            appendGap(until: anchor, id: "gap-end")
         }
 
         rows.append(end.row)
-        self.init(info: info, rows: rows)
+        let count = info.endDate.flatMap { $0 >= start ? events.count : nil }
+        self.init(info: info, rows: rows, closedSessionEventCount: count)
     }
 
     private static func startSubtitle(info: SessionInfo, start: Date) -> String? {

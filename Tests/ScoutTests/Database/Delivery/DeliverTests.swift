@@ -393,6 +393,67 @@ struct DeliverTests {
         #expect(!charged.isEmpty)
     }
 
+    @Test("Only opening and closing write the session, even with separate event flushes", arguments: [0, 30, 1_201])
+    func sessionCountOnClose(total: Int) async throws {
+        let identity = Identity.stub.snapshot
+        let session = try #require(try context.makeLinkedSession(identity: identity))
+        try context.save()
+        try SyncableEntry.plan(backends: [cloudBackend], in: context)
+        try await deliver(SessionEntry.self, to: cloudBackend)
+        #expect(cloud.records.first?.fields["event_count"] == nil)
+
+        for _ in 0..<total {
+            session.registerEvent()
+            try context.save()
+            try await deliver(SessionEntry.self, to: cloudBackend)
+        }
+        #expect(cloud.writeCount == 1)
+
+        try SessionEntry.Complete(launchID: identity.launch).execute(in: context)
+        try await deliver(SessionEntry.self, to: cloudBackend)
+        #expect(cloud.writeCount == 2)
+        #expect(cloud.records.last?["end_date"] as Date? != nil)
+        #expect(cloud.records.last?["event_count"] == total)
+    }
+
+    @Test("An event during the opening upload does not requeue the session")
+    func eventDuringOpen() async throws {
+        let session = try #require(try context.makeLinkedSession(identity: Identity.stub.snapshot))
+        try context.save()
+        try SyncableEntry.plan(backends: [cloudBackend], in: context)
+
+        cloud.beforeWrite = { @MainActor in session.registerEvent() }
+        try await deliver(SessionEntry.self, to: cloudBackend)
+        #expect(session.eventCount == 1)
+        #expect(session.delivery(for: "cloud")?.isDelivered == true)
+        #expect(cloud.records.first?.fields["event_count"] == nil)
+    }
+
+    @Test("Events during a closing upload cause one more write with the updated count")
+    func sessionCountDuringSend() async throws {
+        let session = try #require(try context.makeLinkedSession(identity: Identity.stub.snapshot))
+        session.endDate = Date()
+        try context.save()
+        try SyncableEntry.plan(backends: backends, in: context)
+        try await deliver(SessionEntry.self, to: serverBackend)
+
+        cloud.beforeWrite = { @MainActor in
+            session.registerEvent()
+            session.registerEvent()
+        }
+        try await deliver(SessionEntry.self, to: cloudBackend)
+        cloud.beforeWrite = nil
+
+        for backend in backends {
+            #expect(session.delivery(for: backend.id)?.isPending == true)
+            try await deliver(SessionEntry.self, to: backend)
+            try await deliver(SessionEntry.self, to: backend)
+        }
+        for database in [cloud, server] {
+            #expect(database.records.compactMap { $0["event_count"] as Int? } == [0, 2])
+        }
+    }
+
     @Test("A requeue during the send survives the delivery pass")
     func requeueDuringSendStaysPending() async throws {
         let session = SessionEntry.stub(date: Date(), in: context)

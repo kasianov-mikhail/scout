@@ -289,6 +289,31 @@ struct MigrationTests {
         }
     }
 
+    @Test("A ScoutModel 21 session keeps an unknown event count even after a late event")
+    func version21SessionCount() throws {
+        let store = try TemporaryStore()
+        defer { store.tearDown() }
+        let momdURL = try #require(Bundle.module.url(forResource: "ScoutModel", withExtension: "momd"))
+        let old = try #require(NSManagedObjectModel(contentsOf: momdURL.appendingPathComponent("ScoutModel 21.mom")))
+        let id = UUID()
+
+        try store.seed(model: old) { seed in
+            let session = seed.insert(SessionEntry.self)
+            session.sessionID = id
+            session.date = Date()
+        }
+
+        let context = try store.container().newBackgroundContext()
+        try context.performAndWait {
+            let session = try #require(try context.existing(SessionEntry.self, key: "sessionID", id: id))
+            #expect(session.eventCount == nil)
+            try SessionEntry.Recovery(openLaunchIDs: []).execute(in: context)
+            #expect(session.endDate != nil)
+            session.registerEvent()
+            #expect(session.record.fields["event_count"] == nil)
+        }
+    }
+
     @Test("A ScoutModel 18 pending delivery stays due after migration")
     func version18DeliveriesStayDue() throws {
         let store = try TemporaryStore()

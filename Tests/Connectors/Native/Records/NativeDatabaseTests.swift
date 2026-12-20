@@ -82,7 +82,7 @@ struct NativeDatabaseTests {
         #expect(first.records.map(\.recordID) == ["e-2", "e-0"])
 
         let cursor = try #require(first.cursor)
-        let rest = try await cursor.next(nil)
+        let rest = try await cursor.next()
         #expect(rest.records.map(\.recordID) == ["e-1"])
         #expect(rest.cursor == nil)
     }
@@ -103,7 +103,7 @@ struct NativeDatabaseTests {
         #expect(chunk.records.count == 2)
         ids += chunk.records.map(\.recordID)
         while let cursor = chunk.cursor {
-            chunk = try await cursor.next(Session.desiredKeys)
+            chunk = try await cursor.next()
             #expect(chunk.records.count <= 2)
             ids += chunk.records.map(\.recordID)
         }
@@ -129,7 +129,7 @@ struct NativeDatabaseTests {
         #expect(first.records.first?.recordID == "e-\(defaultRecordPageSize)")
 
         let cursor = try #require(first.cursor)
-        let rest = try await cursor.next(Event.desiredKeys)
+        let rest = try await cursor.next()
         #expect(rest.records.map(\.recordID) == ["e-0"])
         #expect(rest.cursor == nil)
     }
@@ -144,7 +144,7 @@ struct NativeDatabaseTests {
         #expect(first.records.map(\.recordID) == ["s-2", "s-1"])
 
         let cursor = try #require(first.cursor)
-        let rest = try await cursor.next(nil)
+        let rest = try await cursor.next()
         #expect(rest.records.map(\.recordID) == ["s-0"])
     }
 
@@ -365,6 +365,36 @@ struct SchemaBootstrapTests {
 
         let healed = try await registry.schema(for: DeviceEntry.recordType)
         #expect(healed.fields.contains { $0.name == "model" })
+    }
+
+    @Test("A session count updates in place and stays absent on older records")
+    func sessionEventCount() async throws {
+        var stale = store.schema(SessionEntry.recordType)
+        for field in CatalogEntry.session.fields where field.name != "event_count" {
+            stale = stale.field(field.name, field.type, .ungrouped)
+        }
+        try await stale.create()
+        try await store.write([.init(values: ["start_date": .date(TestDate.reference)], uuid: "legacy")], entity: SessionEntry.recordType)
+
+        let database = database
+        let legacy = try await database.lookup(recordName: "legacy", fields: ["start_date", "event_count"])
+        #expect(legacy["start_date"] == TestDate.reference)
+        #expect(legacy.fields["event_count"] == nil)
+
+        var record = makeSessionRecord(id: "fresh", device: "a", day: 0)
+        for count in [0, 1_201] {
+            record["event_count"] = count
+            try await database.write(record: record)
+            let session = try await database.lookup(recordName: record.recordID, fields: ["event_count"])
+            #expect(session["event_count"] == count)
+        }
+
+        try await stale.update()
+        try await CatalogEntry.session.publish(into: store, registry: registry)
+        let schema = try await registry.schema(for: SessionEntry.recordType)
+        #expect(CatalogEntry.session.matches(schema))
+        let restored = try await database.lookup(recordName: record.recordID, fields: ["event_count"])
+        #expect(restored["event_count"] == 1_201)
     }
 
     @Test("Devices still report activity when the published Session schema has no device OS aggregate")

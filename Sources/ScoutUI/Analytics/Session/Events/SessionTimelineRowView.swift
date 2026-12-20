@@ -10,6 +10,7 @@ import SwiftUI
 
 struct SessionTimelineRowView: View {
     let row: SessionTimelineRow
+    let eventCount: Int?
 
     var body: some View {
         Group {
@@ -93,13 +94,14 @@ struct SessionTimelineRowView: View {
     private var destination: some View {
         switch row.kind {
         case .event(let event):
-            EventView(event: event)
+            let context = event.sessionID.map { EventContextProvider(sessionID: $0, deviceID: event.deviceID, eventCount: eventCount) }
+            EventView(event: event, context: context)
         case .crash(let crash):
-            CrashDetailView(crash: crash)
+            CrashDetailView(crash: crash, context: IncidentContextProvider(crash, eventCount: eventCount))
         case .hang(let hang):
-            HangDetailView(hang: hang)
+            HangDetailView(hang: hang, context: IncidentContextProvider(hang, eventCount: eventCount))
         case .resource(let resource):
-            ResourceDetailView(resource: resource)
+            ResourceDetailView(resource: resource, context: IncidentContextProvider(resource, eventCount: eventCount))
         default:
             EmptyView()
         }

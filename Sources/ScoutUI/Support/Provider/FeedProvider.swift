@@ -98,7 +98,7 @@ class FeedProvider<Element: RecordDecodable & Identifiable>: ObservableObject {
         let generation = generation
 
         do {
-            let results = try await cursor.next(nil)
+            let results = try await cursor.next()
             guard generation == self.generation else {
                 return true
             }

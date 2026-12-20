@@ -20,9 +20,9 @@ package struct RecordChunk {
 }
 
 package struct RecordCursor: Sendable {
-    package let next: @Sendable ([String]?) async throws -> RecordChunk
+    package let next: @Sendable () async throws -> RecordChunk
 
-    package init(next: @escaping @Sendable ([String]?) async throws -> RecordChunk) {
+    package init(next: @escaping @Sendable () async throws -> RecordChunk) {
         self.next = next
     }
 }

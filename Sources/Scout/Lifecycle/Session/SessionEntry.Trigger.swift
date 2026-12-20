@@ -15,6 +15,10 @@ extension SessionEntry {
 
         func execute(in context: NSManagedObjectContext) throws {
             try context.upsert(SessionEntry.self, key: "sessionID", id: session.current) { object in
+                if object.isInserted && object.eventCount == nil {
+                    object.eventCount = 0
+                }
+
                 object.launch = try context.existing(LaunchEntry.self, key: "launchID", id: launchID)
                 object.appVersion = bundle.marketingVersion
                 object.buildNumber = bundle.buildNumber

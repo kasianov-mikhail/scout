@@ -14,6 +14,88 @@ import Testing
 @MainActor
 @Suite("Merge policy")
 struct MergePolicyTests {
+    @Test("An event saved after another context delivered the closing count queues a correction", arguments: [false, true])
+    func closeDuringLog(existing: Bool) throws {
+        let store = try TemporaryStore()
+        defer { store.tearDown() }
+        let container = try store.container()
+        let identity = Identity.stub.snapshot
+        let closer = container.newBackgroundContext()
+        let logger = container.newBackgroundContext()
+
+        if existing {
+            try closer.performAndWait {
+                _ = try closer.makeLinkedSession(identity: identity)
+                try closer.save()
+            }
+        }
+
+        try logger.performAndWait {
+            logger.mergePolicy = NSMergePolicy.scout
+            let session = try #require(try logger.makeLinkedSession(identity: identity))
+            session.registerEvent()
+        }
+
+        try closer.performAndWait {
+            let session = try #require(try closer.makeLinkedSession(identity: identity))
+            session.seedDelivery(pending: false, for: "cloud", in: closer)
+            try closer.save()
+
+            try SessionEntry.Complete(launchID: identity.launch).execute(in: closer)
+            #expect(session.record["event_count"] == 0)
+            session.delivery(for: "cloud")?.isPending = false
+            try closer.save()
+        }
+
+        try logger.performAndWait { try logger.save() }
+
+        let reader = container.newBackgroundContext()
+        try reader.performAndWait {
+            let session = try #require(try reader.fetchAll(SessionEntry.self).first)
+            #expect(session.record["event_count"] == 1)
+            #expect(session.delivery(for: "cloud")?.isPending == true)
+        }
+    }
+
+    @Test("Overlapping batches add their own events even when both create the session", arguments: [false, true])
+    func concurrentEventCounts(existing: Bool) throws {
+        let store = try TemporaryStore()
+        defer { store.tearDown() }
+        let container = try store.container()
+        let identity = Identity.stub.snapshot
+
+        if existing {
+            let seed = container.newBackgroundContext()
+            try seed.performAndWait {
+                let session = try #require(try seed.makeLinkedSession(identity: identity))
+                session.registerEvent()
+                try seed.save()
+            }
+        }
+
+        let writers = [container.newBackgroundContext(), container.newBackgroundContext()]
+        for (index, writer) in writers.enumerated() {
+            try writer.performAndWait {
+                writer.mergePolicy = NSMergePolicy.scout
+                let session = try #require(try writer.makeLinkedSession(identity: identity))
+                for _ in 0...index {
+                    session.registerEvent()
+                }
+            }
+        }
+
+        for writer in writers {
+            try writer.performAndWait { try writer.save() }
+        }
+
+        let reader = container.newBackgroundContext()
+        try reader.performAndWait {
+            let sessions = try reader.fetchAll(SessionEntry.self)
+            #expect(sessions.count == 1)
+            #expect(sessions.first?.eventCount?.intValue == (existing ? 4 : 3))
+        }
+    }
+
     /// Uniqueness constraints are only enforced by the SQLite store, so this
     /// builds a real file-backed store (an in-memory store would silently allow
     /// the duplicate) to prove the merge policy dedupes a colliding insert
@@ -137,7 +219,8 @@ struct MergePolicyTests {
                     do {
                         try await container.performBackgroundTask { context in
                             context.mergePolicy = NSMergePolicy.scout
-                            _ = try context.makeLinkedSession(identity: identity)
+                            let session = try context.makeLinkedSession(identity: identity)
+                            session?.registerEvent()
                             try context.save()
                         }
                     } catch {
@@ -156,6 +239,7 @@ struct MergePolicyTests {
                 let count = try context.count(for: request)
                 #expect(count == 1, "\(entity) deduplicated")
             }
+            #expect(try context.fetchAll(SessionEntry.self).first?.eventCount == 20)
         }
     }
 
