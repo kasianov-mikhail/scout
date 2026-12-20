@@ -46,7 +46,14 @@ struct ScreenEntryCommandTests {
 
     @Test("Complete ignores an unknown screen")
     func completeUnknown() throws {
+        let screen = makeScreen(session: SessionEntry.stub(date: date, in: context))
+        let screenID = screen.screenID
+        try context.save()
+
         try ScreenEntry.Complete(screenID: UUID(), date: date).execute(in: context)
+
+        #expect(try context.fetchAll(ScreenEntry.self).map(\.screenID) == [screenID])
+        #expect(screen.endDate == nil)
     }
 
     @Test("Recovery closes screens of previous launches at the session end")
