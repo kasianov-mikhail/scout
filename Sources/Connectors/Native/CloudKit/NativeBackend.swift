@@ -19,6 +19,7 @@ struct NativeDatabase: Sendable {
 
     let resolveStorage: @Sendable () async throws -> Storage
     let flights = SeriesFlights()
+    let deviceModelCache = DeviceModelCache()
 
     func resolve() async throws -> EntityStore {
         try await resolveStorage().store
