@@ -40,12 +40,12 @@ struct ActivityMetricTabs: View {
             Text(verbatim: metric.valueLabel)
                 .font(.roundedNumberL)
                 .monospacedDigit()
-                .foregroundStyle(isActive ? Color.textPrimary : Color.inactiveValue)
+                .foregroundStyle(isActive ? Color.textPrimary : Color.textSecondary)
                 .frame(height: 33)
 
             Text(verbatim: metric.deltaLabel(precision: 1))
                 .font(.sansCaption)
-                .foregroundStyle(metric.isRising ? Color.trendPositive : Color.textMuted)
+                .foregroundStyle(metric.isRising ? Color.textSuccess : Color.textMuted)
         }
         .padding(.bottom, .space12)
     }

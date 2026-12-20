@@ -57,8 +57,8 @@ extension TimelineRowsBuilder {
                 id: event.id,
                 kind: .event,
                 height: Self.rowHeight,
-                launch: TimelineEntry.Lane(color: .timelineLaunch, dashed: false, top: 0, bottom: 0),
-                session: TimelineEntry.Lane(color: .timelineSession, dashed: false, top: 0, bottom: 0),
+                launch: TimelineEntry.Lane(color: .fillAccent, dashed: false, top: 0, bottom: 0),
+                session: TimelineEntry.Lane(color: .fillSession, dashed: false, top: 0, bottom: 0),
                 connector: nil,
                 marker: .event,
                 title: .init(text: event.name, font: .monoEventName, color: .primary),
@@ -82,23 +82,23 @@ extension TimelineRowsBuilder {
                 id: id,
                 kind: kind,
                 height: Self.rowHeight,
-                launch: TimelineEntry.Lane(color: .timelineLaunch, dashed: false, top: 0, bottom: 0),
+                launch: TimelineEntry.Lane(color: .fillAccent, dashed: false, top: 0, bottom: 0),
                 session: TimelineEntry.Lane(
-                    color: .timelineSession,
+                    color: .fillSession,
                     dashed: false,
                     top: 0,
                     bottom: 0,
-                    split: closesSession ? .init(color: .timelineCrash, y: Self.rowHeight / 2) : nil
+                    split: closesSession ? .init(color: .fillDanger, y: Self.rowHeight / 2) : nil
                 ),
                 connector: nil,
                 marker: .incident(incidentKind),
-                title: .init(text: title, font: .sansSubheadline, color: incidentKind.timelineInk),
+                title: .init(text: title, font: .sansSubheadline, color: incidentKind.textColor),
                 subtitle: subtitle.map {
-                    .init(text: $0, font: .monoValue, color: .timelineMuted)
+                    .init(text: $0, font: .monoValue, color: .textSecondary)
                 },
                 time: date.timelineSecond,
                 chip: focused ? focus?.chip : nil,
-                tint: focused ? incidentKind.timelineColor.opacity(0.1) : nil
+                tint: focused ? incidentKind.color.opacity(0.1) : nil
             )
         )
     }

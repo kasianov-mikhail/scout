@@ -20,8 +20,8 @@ struct FilterPeriodView: View {
                         FilterSegment(
                             title: period.title,
                             isSelected: draft.period == period,
-                            ink: draft.period == period ? .filterAccent : .primary,
-                            fill: Color.filterAccent.opacity(0.12),
+                            ink: draft.period == period ? .textLink : .primary,
+                            fill: Color.fillAccent.opacity(0.12),
                             showsDivider: period != periods.last,
                             alignment: .leading,
                             height: 36

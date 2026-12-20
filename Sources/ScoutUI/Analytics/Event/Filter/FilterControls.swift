@@ -37,8 +37,8 @@ struct FilterHeader: View {
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Color.textOnFill)
                     .frame(width: .sizeTouchTarget, height: .sizeTouchTarget)
-                    .background(Circle().fill(Color.filterAccent.opacity(isApplyEnabled ? 1 : 0.35)))
-                    .shadow(color: Color.filterAccent.opacity(isApplyEnabled ? 0.3 : 0), radius: 4, y: 1)
+                    .background(Circle().fill(Color.fillAccent.opacity(isApplyEnabled ? 1 : 0.35)))
+                    .shadow(color: Color.fillAccent.opacity(isApplyEnabled ? 0.3 : 0), radius: 4, y: 1)
             }
             .buttonStyle(.solid)
             .frame(width: 60)

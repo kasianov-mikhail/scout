@@ -38,7 +38,7 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
         .animation(.easeOut(duration: 0.2), value: backtrace.result == nil)
         .loadingInk(isLoading: backtrace.result == nil)
         .navigationTint(Element.kind.color)
-        .toolbarBackground(Element.kind.detailBackground, for: .navigationBar)
+        .toolbarBackground(Element.kind.background, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .monospacedNavigationTitle(en: element.name, divider: Element.kind.border)
         .tint(Color.textPrimary)
@@ -68,7 +68,7 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
                 Header(title: "Stack Trace", note: "\(element.detailThread) · \(stack.isSymbolicated ? "symbolicated" : "unsymbolicated")")
                 Separator()
             } content: {
-                IncidentStackView(stack: stack, color: Element.kind.detailColor)
+                IncidentStackView(stack: stack, color: Element.kind.textColor)
             }
         }
     }
@@ -85,7 +85,7 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
             if let reason = element.reason {
                 Text(verbatim: reason)
                     .font(.monoRow)
-                    .foregroundStyle(Element.kind.detailColor)
+                    .foregroundStyle(Element.kind.textColor)
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -111,7 +111,7 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
             parts.append(Text(verbatim: date))
         }
         if let accent = meta.accent {
-            parts.append(Text(verbatim: accent).foregroundColor(Element.kind.detailColor).font(.sansCaptionStrong))
+            parts.append(Text(verbatim: accent).foregroundColor(Element.kind.textColor).font(.sansCaptionStrong))
         }
         if let source = meta.source {
             parts.append(Text(verbatim: source))

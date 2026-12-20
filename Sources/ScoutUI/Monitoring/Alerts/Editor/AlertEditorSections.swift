@@ -36,7 +36,7 @@ struct AlertCard<Content: View>: View {
             .clipShape(RoundedRectangle(cornerRadius: .radiusBlock))
             .overlay {
                 RoundedRectangle(cornerRadius: .radiusBlock)
-                    .stroke(Color.separator, lineWidth: 0.5)
+                    .stroke(Color.lineSeparator, lineWidth: 0.5)
             }
     }
 }

@@ -26,7 +26,7 @@ struct MetricBucketRow: View {
                     GeometryReader { proxy in
                         ZStack(alignment: .leading) {
                             RoundedRectangle(cornerRadius: .radiusBar)
-                                .fill(Color.metricTrack)
+                                .fill(Color.surfaceTrack)
 
                             RoundedRectangle(cornerRadius: .radiusBar)
                                 .fill(Color.fillAccent)

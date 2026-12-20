@@ -90,9 +90,3 @@ extension View {
 #Preview("No CloudKit Backend") {
     HomeView(backends: [])
 }
-
-extension Color {
-    static let positive = textSuccess
-    static let inactiveValue = textSecondary
-    static let pending = textDisabled
-}

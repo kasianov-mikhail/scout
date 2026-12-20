@@ -11,7 +11,7 @@ struct TimelineRails: View {
     let launch: TimelineEntry.Lane?
     let session: TimelineEntry.Lane?
     let connector: TimelineEntry.Connector?
-    var forkColor = Color.timelineSession
+    var forkColor = Color.fillSession
 
     var body: some View {
         Canvas { context, size in

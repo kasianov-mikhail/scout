@@ -25,7 +25,7 @@ extension View {
         clipShape(RoundedRectangle(cornerRadius: .radiusBlock, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: .radiusBlock, style: .continuous)
-                    .stroke(Color.separator, lineWidth: 0.5)
+                    .stroke(Color.lineSeparator, lineWidth: 0.5)
             }
     }
 }

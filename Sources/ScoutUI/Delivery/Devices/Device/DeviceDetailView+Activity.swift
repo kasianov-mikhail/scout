@@ -32,13 +32,13 @@ struct DeviceActivityChart: View {
                             Text(verbatim: point.count > 0 ? "\(point.count)" : "—")
                                 .font(.monoCaption)
                                 .monospacedDigit()
-                                .foregroundStyle(point.count > 0 ? Color.fillLevel : Color.pending)
+                                .foregroundStyle(point.count > 0 ? Color.fillLevel : Color.textDisabled)
                                 .lineLimit(1)
                         }
                     }
 
                     if isLoading {
-                        SkeletonBar(height: 56, delay: 1.28, cornerRadius: .radiusBlock, fill: .deviceShade)
+                        SkeletonBar(height: 56, delay: 1.28, cornerRadius: .radiusBlock, fill: .surfaceGrey)
                     } else {
                         VStack {
                             Spacer(minLength: 0)
@@ -73,6 +73,6 @@ struct DeviceActivityChart: View {
         guard point.count > 0 else {
             return Color.surfaceSkeleton
         }
-        return point.isCurrent ? .deviceAccent : .deviceAccentSoft
+        return point.isCurrent ? .fillDevice : .deviceAccentSoft
     }
 }

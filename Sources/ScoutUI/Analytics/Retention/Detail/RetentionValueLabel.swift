@@ -17,7 +17,7 @@ struct RetentionValueLabel: View {
             HStack(spacing: 0) {
                 Text(verbatim: kept)
                     .font(.monoValueStrong)
-                    .foregroundStyle(Color.trendPositive)
+                    .foregroundStyle(Color.textSuccess)
 
                 Text(verbatim: " · \(rate)")
                     .foregroundStyle(Color.textMuted)
@@ -26,7 +26,7 @@ struct RetentionValueLabel: View {
         } else {
             Text(verbatim: pending ?? "—")
                 .font(.monoValue)
-                .foregroundStyle(Color.pending)
+                .foregroundStyle(Color.textDisabled)
         }
     }
 }

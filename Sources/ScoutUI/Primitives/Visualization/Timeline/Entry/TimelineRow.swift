@@ -27,7 +27,7 @@ struct TimelineRow: View {
             }
 
             if entry.showsSeparator {
-                Separator(color: .timelineSeparator)
+                Separator(color: .lineSubtle)
                     .padding(.leading, 72)
                     .padding(.trailing, .gutter)
             }
@@ -65,7 +65,7 @@ struct TimelineRow: View {
             if let time = entry.time {
                 Text(verbatim: time)
                     .font(.monoValue)
-                    .foregroundStyle(Color.timelineMuted)
+                    .foregroundStyle(Color.textSecondary)
                     .layoutPriority(1)
             }
         }
@@ -75,7 +75,7 @@ struct TimelineRow: View {
     }
 
     private var chipColor: Color {
-        entry.kind.incident?.timelineColor ?? Color.fillAccent
+        entry.kind.incident?.color ?? Color.fillAccent
     }
 }
 

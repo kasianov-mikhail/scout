@@ -22,7 +22,7 @@ struct ServerOutageView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: .space8) {
                     Circle()
-                        .fill(Color.errorAccent)
+                        .fill(Color.fillDanger)
                         .frame(width: 8, height: 8)
 
                     Text(verbatim: "Down for \(downFor)")
@@ -71,7 +71,7 @@ struct ServerOutageView: View {
         HStack(spacing: .space2) {
             ForEach(0..<24, id: \.self) { index in
                 RoundedRectangle(cornerRadius: .radiusBar, style: .continuous)
-                    .fill(index == 23 ? Color.errorAccent : Color.surfaceSkeleton)
+                    .fill(index == 23 ? Color.fillDanger : Color.surfaceSkeleton)
                     .frame(maxWidth: .infinity)
                     .frame(height: 36)
             }

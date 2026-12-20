@@ -50,7 +50,7 @@ struct MetricHistogramChart: View {
                 if let percentiles {
                     marker(value: percentiles.p50, color: .fillAccent, title: "p50", layout: layout, width: proxy.size.width)
                     marker(value: percentiles.p90, color: .metricTeal, title: "p90", layout: layout, width: proxy.size.width)
-                    marker(value: percentiles.p99, color: .hangText, title: "p99", layout: layout, width: proxy.size.width)
+                    marker(value: percentiles.p99, color: .textWarning, title: "p99", layout: layout, width: proxy.size.width)
                 }
             }
         }

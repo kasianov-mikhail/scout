@@ -21,7 +21,7 @@ struct ActivityDayRow: View {
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: .radiusBar)
-                            .fill(Color.trendTrack)
+                            .fill(Color.tintSuccess)
                         RoundedRectangle(cornerRadius: .radiusBar)
                             .fill(Color.fillSuccess)
                             .frame(width: proxy.size.width * row.fraction)
@@ -36,7 +36,7 @@ struct ActivityDayRow: View {
 
                 Text(verbatim: row.deltaLabel)
                     .font(.sansCaption)
-                    .foregroundStyle(row.isRising ? Color.trendPositive : Color.fillLevel)
+                    .foregroundStyle(row.isRising ? Color.textSuccess : Color.fillLevel)
                     .frame(width: 52, alignment: .trailing)
             }
             .frame(height: .rowCompact)

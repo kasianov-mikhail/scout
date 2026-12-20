@@ -54,23 +54,20 @@ struct UsageGrid: View {
     private func color(day: Int, hour: Int) -> Color {
         let count = usage.counts[day][hour]
         guard count > 0, usage.maxCount > 0 else {
-            return .deviceShade
+            return .surfaceGrey
         }
 
         let share = Double(count) / Double(usage.maxCount)
         if share > 0.66 {
-            return .deviceAccent
+            return .fillDevice
         }
         if share > 0.33 {
             return .deviceAccentSoft
         }
-        return .deviceTrack
+        return .surfaceTrack
     }
 }
 
 extension Color {
-    static let deviceAccent = fillDevice
     static let deviceAccentSoft = Color(red: 0x9E / 255, green: 0xD8 / 255, blue: 0xF3 / 255)
-    static let deviceTrack = surfaceTrack
-    static let deviceShade = surfaceGrey
 }

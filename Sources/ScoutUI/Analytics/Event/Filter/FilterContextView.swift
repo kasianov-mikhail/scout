@@ -54,7 +54,7 @@ private struct FilterIDField: View {
 
                             Text(verbatim: text.isEmpty ? "Paste" : "Clear")
                                 .font(.sansRowStrong)
-                                .foregroundStyle(Color.filterAccent)
+                                .foregroundStyle(Color.textLink)
                                 .padding(.horizontal, .gutter)
                                 .frame(maxHeight: .infinity)
                         }

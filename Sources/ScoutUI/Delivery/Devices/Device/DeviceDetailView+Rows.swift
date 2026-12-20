@@ -11,9 +11,9 @@ import SwiftUI
 extension DeviceDetailView {
     func stats(_ detail: DeviceDetail) -> some View {
         HStack(spacing: 0) {
-            stat("crashes", value: detail.crashes, color: .crashText, divider: true, leading: 0, trailing: 10)
-            stat("hangs", value: detail.hangs, color: .hangText, divider: true, leading: 10, trailing: 10)
-            stat("resources", value: detail.resources, color: .resourceText, divider: false, leading: 10, trailing: 0)
+            stat("crashes", value: detail.crashes, color: .textDanger, divider: true, leading: 0, trailing: 10)
+            stat("hangs", value: detail.hangs, color: .textWarning, divider: true, leading: 10, trailing: 10)
+            stat("resources", value: detail.resources, color: .textResource, divider: false, leading: 10, trailing: 0)
         }
     }
 
@@ -74,7 +74,7 @@ struct SessionLine: View {
                     .lineLimit(1)
                     .frame(width: 76, alignment: .leading)
 
-                BarValue(text: session.durationText ?? "—", fraction: share, color: .deviceTrack, barHeight: 25.5)
+                BarValue(text: session.durationText ?? "—", fraction: share, color: .surfaceTrack, barHeight: 25.5)
                     .frame(height: 18)
 
                 Text(verbatim: session.appVersion ?? "—")
