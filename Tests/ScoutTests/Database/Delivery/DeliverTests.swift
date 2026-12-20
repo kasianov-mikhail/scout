@@ -356,16 +356,13 @@ struct DeliverTests {
         try context.save()
         try SyncableEntry.plan(backends: [serverBackend], in: context)
 
-        // The server refuses one malformed record and accepts everything else.
         server.reject = { $0["name"] as String? == "poison" }
 
         try await deliver(EventEntry.self, to: serverBackend)
 
-        // The records it was batched with are delivered in the same pass...
         #expect(server.records.count(of: "Event") == 7)
         #expect(healthy.allSatisfy { $0.delivery(for: "server")?.isDelivered == true })
 
-        // ...and only the rejected one pays for the rejection.
         #expect(poison.delivery(for: "server")?.attempts == 1)
         #expect(poison.delivery(for: "server")?.isPending == true)
     }
