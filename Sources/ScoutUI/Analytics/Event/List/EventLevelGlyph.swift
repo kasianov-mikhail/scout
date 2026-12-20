@@ -71,8 +71,8 @@ struct EventLevelGlyph: View {
         static let row = Style(
             level: .fillLevel,
             caution: .textCaution,
-            warning: .textWarning,
-            danger: .textDanger,
+            warning: .fillWarningStrong,
+            danger: .fillDangerStrong,
             ring: .strokeIcon
         )
 

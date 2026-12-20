@@ -25,7 +25,7 @@ struct AlertListLegend: View {
 
             HStack(spacing: .space12) {
                 legendItem(color: Color.fillLevel, title: "breached")
-                legendItem(color: Color.textDanger, title: "firing now")
+                legendItem(color: Color.fillDangerStrong, title: "firing now")
             }
             .font(.sansMicro)
             .foregroundStyle(Color.textMuted)

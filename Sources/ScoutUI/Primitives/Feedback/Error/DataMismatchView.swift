@@ -52,7 +52,7 @@ struct DataMismatchView: View {
             logRow(time: log.time, text: log.request, color: .secondary)
             logRow(time: log.time, text: log.response, color: .secondary)
             logRow(time: log.time, text: log.failure, color: .textDanger)
-            logRow(time: "", text: log.versions, color: Color.fillLevel)
+            logRow(time: "", text: log.versions, color: Color.textMuted)
         }
         .padding(.space12)
         .background(Color.surfaceGrey)

@@ -97,7 +97,7 @@ struct ReleaseDetail {
     var hangRate: ReleaseHangRate {
         let value = release.performance.current.hangRate.map { String(format: "%.1f s/h", $0) } ?? "—"
         guard let change = release.performance.change(\.hangRate) else {
-            return ReleaseHangRate(value: value, change: nil, color: Color.fillLevel)
+            return ReleaseHangRate(value: value, change: nil, color: Color.textMuted)
         }
         return ReleaseHangRate(value: value, change: percentLabel(change), color: change > 0 ? Color.textWarning : Stability.Level.healthy.labelColor)
     }

@@ -30,7 +30,7 @@ struct ModelDeviceRow: View {
                 Text(verbatim: device.crashes > 0 ? "\(device.crashes)" : "—")
                     .font(device.crashes > 0 ? .monoValueStrong : .monoValue)
                     .monospacedDigit()
-                    .foregroundStyle(device.crashes > 0 ? Color.textDanger : Color.textDisabled)
+                    .foregroundStyle(device.crashes > 0 ? Color.textDanger : Color.textSecondary)
             }
             .lineLimit(1)
             .frame(height: .rowRegular)

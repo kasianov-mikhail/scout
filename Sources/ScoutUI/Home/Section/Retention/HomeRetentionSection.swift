@@ -119,7 +119,7 @@ private struct RetentionRowContent: View {
         } else {
             Text(verbatim: week.pendingLabel ?? "—")
                 .font(.monoValue)
-                .foregroundStyle(Color.textDisabled)
+                .foregroundStyle(Color.textSecondary)
         }
     }
 }

@@ -64,7 +64,7 @@ struct SettingsReadoutRow: View {
 
 struct SettingsCardAction: View {
     let title: String
-    var color = Color.fillAccent
+    var color = Color.textLink
     let action: () -> Void
 
     var body: some View {

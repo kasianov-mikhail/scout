@@ -18,7 +18,7 @@ struct SettingsButton: View {
         Button(action: action) {
             Text(verbatim: title)
                 .font(.sansRowStrong)
-                .foregroundStyle(isEnabled ? Color.fillAccent : Color.textMuted)
+                .foregroundStyle(isEnabled ? Color.textLink : Color.textMuted)
                 .frame(maxWidth: .infinity)
                 .frame(height: .heightButton)
                 .settingsCardStyle()

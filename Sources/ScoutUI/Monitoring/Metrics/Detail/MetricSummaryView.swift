@@ -41,7 +41,7 @@ extension MetricTone {
         case .positive:
             .textSuccess
         case .neutral:
-            Color.fillLevel
+            Color.textMuted
         case .warning:
             .textWarning
         }

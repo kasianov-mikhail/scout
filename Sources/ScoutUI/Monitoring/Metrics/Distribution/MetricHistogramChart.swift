@@ -48,15 +48,15 @@ struct MetricHistogramChart: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
 
                 if let percentiles {
-                    marker(value: percentiles.p50, color: .fillAccent, title: "p50", layout: layout, width: proxy.size.width)
-                    marker(value: percentiles.p90, color: .markerP90, title: "p90", layout: layout, width: proxy.size.width)
-                    marker(value: percentiles.p99, color: .textWarning, title: "p99", layout: layout, width: proxy.size.width)
+                    marker(value: percentiles.p50, color: .fillAccent, textColor: .textLink, title: "p50", layout: layout, width: proxy.size.width)
+                    marker(value: percentiles.p90, color: .markerP90, textColor: .textP90, title: "p90", layout: layout, width: proxy.size.width)
+                    marker(value: percentiles.p99, color: .fillWarningStrong, textColor: .textWarning, title: "p99", layout: layout, width: proxy.size.width)
                 }
             }
         }
     }
 
-    private func marker(value: Double, color: Color, title: String, layout: MetricHistogramLayout, width: CGFloat) -> some View {
+    private func marker(value: Double, color: Color, textColor: Color, title: String, layout: MetricHistogramLayout, width: CGFloat) -> some View {
         let x = CGFloat(layout.position(value)) * width
 
         return ZStack(alignment: .topLeading) {
@@ -68,7 +68,7 @@ struct MetricHistogramChart: View {
 
             Text(verbatim: title)
                 .font(.sansLabelCaps)
-                .foregroundStyle(color)
+                .foregroundStyle(textColor)
                 .offset(x: min(x + 3, width - 26))
         }
     }

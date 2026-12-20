@@ -32,7 +32,7 @@ struct DeviceActivityChart: View {
                             Text(verbatim: point.count > 0 ? "\(point.count)" : "—")
                                 .font(.monoCaption)
                                 .monospacedDigit()
-                                .foregroundStyle(point.count > 0 ? Color.fillLevel : Color.textDisabled)
+                                .foregroundStyle(point.count > 0 ? Color.textMuted : Color.textSecondary)
                                 .lineLimit(1)
                         }
                     }
@@ -51,7 +51,7 @@ struct DeviceActivityChart: View {
 
                     Text(verbatim: point.showsLabel ? point.label : "")
                         .font(point.isCurrent ? .sansLabelCaps : .sansMicro)
-                        .foregroundStyle(point.isCurrent ? Color.textPrimary : Color.fillLevel)
+                        .foregroundStyle(point.isCurrent ? Color.textPrimary : Color.textMuted)
                         .fixedSize(horizontal: true, vertical: false)
                         .frame(width: 0)
                 }
