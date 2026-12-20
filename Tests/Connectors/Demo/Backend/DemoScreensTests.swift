@@ -69,8 +69,8 @@ import Testing
     }
 
     @Test func homeLogLightsUp() async throws {
-        let snapshot = try await HomeLogProvider().fetch(in: database)
-        #expect(!snapshot.series.isEmpty)
+        let series = try await HomeLogProvider().fetch(in: database)
+        #expect(!series.isEmpty)
     }
 
     @Test func deviceTimelineLightsUp() async throws {

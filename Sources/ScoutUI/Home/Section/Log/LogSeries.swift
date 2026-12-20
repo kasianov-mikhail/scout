@@ -8,24 +8,14 @@
 import Foundation
 import Scout
 
-struct LogSnapshot {
-    let series: [MetricSeries]
-}
-
-extension LogSnapshot {
-    static func sample(for period: Period) -> LogSnapshot {
-        LogSnapshot(series: MetricSeries.samples(for: period))
-    }
-}
-
 struct LogSeries {
-    let snapshot: LogSnapshot
+    let series: [MetricSeries]
     let period: Period
     let now: Date
 
     var report: [LogCategory: Trend] {
         let window = period.previousRange.lowerBound..<period.initialRange.upperBound
-        let span = SeriesSpan(series: snapshot.series, range: window)
+        let span = SeriesSpan(series: series, range: window)
         let slices = period.trailingRange(now: now).slices(count: MiniChartSeries.sliceCount)
 
         let metrics = Trend(
@@ -46,6 +36,6 @@ struct LogSeries {
     }
 
     private func count(in range: Range<Date>) -> Int {
-        SeriesSpan(series: snapshot.series, range: range).metricCount
+        SeriesSpan(series: series, range: range).metricCount
     }
 }
