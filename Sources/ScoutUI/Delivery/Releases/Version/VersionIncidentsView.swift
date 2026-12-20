@@ -86,9 +86,8 @@ private struct IncidentIssuesSection<Element: Incident, Destination: View>: View
                 HStack(spacing: .space8) {
                     Text(verbatim: group.name)
                         .font(.monoEventName)
-                        .lineLimit(1)
+                        .fadingLine()
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .fadingEdge(width: 28)
 
                     CountBadge(
                         count: group.count,

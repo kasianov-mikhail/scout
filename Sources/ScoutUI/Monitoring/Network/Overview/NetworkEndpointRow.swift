@@ -23,10 +23,9 @@ struct NetworkEndpointRow: View {
 
                     Text(verbatim: endpoint.path)
                         .font(.monoValue)
-                        .lineLimit(1)
+                        .fadingLine()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .fadingEdge(width: 28)
 
                 HStack(spacing: .space8) {
                     BarValue(text: endpoint.requests.compact, fraction: fraction, color: .surfaceBarIdle, barHeight: 25.5, minimumWidth: 4)

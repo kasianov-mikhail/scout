@@ -28,7 +28,7 @@ struct AlertRuleRow: View {
                 Text(verbatim: status.rule.metric.title)
                     .font(titleFont)
                     .foregroundStyle(Color.textPrimary)
-                    .lineLimit(1)
+                    .fadingLine()
 
                 Spacer(minLength: 0)
 

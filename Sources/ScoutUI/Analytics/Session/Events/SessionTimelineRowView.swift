@@ -48,14 +48,13 @@ struct SessionTimelineRowView: View {
                     .font(titleFont)
                     .italic(isGap)
                     .foregroundStyle(titleColor)
-                    .lineLimit(1)
-                    .layoutPriority(isGap ? 0 : 1)
+                    .fadingLine()
 
                 if let subtitle = row.subtitle {
                     Text(verbatim: subtitle)
                         .font(subtitleFont)
                         .foregroundStyle(Color.textSecondary)
-                        .lineLimit(1)
+                        .fadingLine()
                         .layoutPriority(-1)
                 }
 
@@ -69,7 +68,7 @@ struct SessionTimelineRowView: View {
                     Text(verbatim: time)
                         .font(.monoValue)
                         .foregroundStyle(Color.textSecondary)
-                        .layoutPriority(1)
+                        .fixedSize()
                 }
             }
             .padding(.leading, 56)
