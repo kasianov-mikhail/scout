@@ -47,12 +47,14 @@ struct RecordCacheTests {
         #expect(await cache.coveredRange(for: "fp") == date(0)..<date(300))
     }
 
-    @Test("Contiguous stores extend the covered span")
-    func extendsSpan() async throws {
+    @Test("Contiguous stores extend the covered span in either order", arguments: [false, true])
+    func extendsSpan(newestFirst: Bool) async throws {
         let cache = try makeRecordCache()
+        let ranges = [date(0)..<date(300), date(300)..<date(600)]
 
-        await cache.store([makeRecord(date: date(100))], for: "fp", covering: date(0)..<date(300))
-        await cache.store([makeRecord(date: date(400))], for: "fp", covering: date(300)..<date(600))
+        for range in newestFirst ? ranges.reversed() : ranges {
+            await cache.store([makeRecord(date: range.lowerBound)], for: "fp", covering: range)
+        }
 
         #expect(await cache.coveredRange(for: "fp") == date(0)..<date(600))
 
