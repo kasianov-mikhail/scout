@@ -17,7 +17,7 @@ struct IncidentCulpritCard<Element: Incident & IncidentDetailInfo>: View {
         VStack(alignment: .leading, spacing: .space2) {
             Text(verbatim: element.detailCulprit)
                 .font(.sansMicro)
-                .foregroundStyle(Color.textMuted)
+                .foregroundStyle(Color.textSecondary)
 
             if let symbol = culprit.symbol {
                 Text(verbatim: symbol)
@@ -36,7 +36,7 @@ struct IncidentCulpritCard<Element: Incident & IncidentDetailInfo>: View {
                     + Text(verbatim: callerSymbol).font(.monoValue).foregroundColor(Color.textPrimary)
                     + Text(verbatim: " · line \(callerLocation.line)"))
                     .font(.sansMicro)
-                    .foregroundStyle(Color.textMuted)
+                    .foregroundStyle(Color.textSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

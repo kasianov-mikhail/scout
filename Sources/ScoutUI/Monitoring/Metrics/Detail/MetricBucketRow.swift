@@ -51,7 +51,7 @@ struct MetricBucketRow: View {
 
                 Text(verbatim: deltaLabel)
                     .font(.sansCaption)
-                    .foregroundStyle(row.isCurrent ? Color.fillLevel : tone.color)
+                    .foregroundStyle(row.isCurrent ? Color.textMuted : tone.color)
                     .frame(width: 48, alignment: .trailing)
             }
             .frame(height: .rowCompact)

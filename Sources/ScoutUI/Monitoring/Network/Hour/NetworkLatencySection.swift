@@ -60,7 +60,7 @@ struct NetworkPercentileRow: View {
         HStack(spacing: .space16) {
             item(label: "p50", value: percentiles?.p50.duration ?? "—", color: .primary, font: .monoValue)
             item(label: "p90", value: percentiles?.p90.duration ?? "—", color: .primary, font: .monoValue)
-            item(label: "p99", value: percentiles.map(\.p99.duration) ?? "—", color: percentiles.map(\.p99.networkP99Color) ?? Color.fillLevel, font: percentiles?.p99.networkP99Font ?? .monoValue)
+            item(label: "p99", value: percentiles.map(\.p99.duration) ?? "—", color: percentiles.map(\.p99.networkP99Color) ?? Color.textMuted, font: percentiles?.p99.networkP99Font ?? .monoValue)
         }
         .font(.monoCaption)
         .padding(.top, .space10)

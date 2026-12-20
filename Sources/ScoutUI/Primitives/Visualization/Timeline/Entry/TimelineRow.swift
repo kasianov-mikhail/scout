@@ -55,7 +55,7 @@ struct TimelineRow: View {
             if let chip = entry.chip {
                 Text(verbatim: chip)
                     .font(.sansBadge)
-                    .foregroundStyle(Color.textOnFill)
+                    .foregroundStyle(entry.kind.incident == .crash ? Color.textOnCritical : Color.textOnFill)
                     .lineLimit(1)
                     .badgeStyle(fill: chipColor)
             }
@@ -75,7 +75,10 @@ struct TimelineRow: View {
     }
 
     private var chipColor: Color {
-        entry.kind.incident?.color ?? Color.fillAccent
+        if entry.kind.incident == .crash {
+            return .fillDangerStrong
+        }
+        return entry.kind.incident?.color ?? .fillAccent
     }
 }
 

@@ -25,7 +25,7 @@ struct ReleaseHero: View {
 
                         Text(verbatim: detail.subtitle)
                             .font(.sansRow)
-                            .foregroundStyle(Color.textMuted)
+                            .foregroundStyle(Color.textSecondary)
                     }
 
                     Spacer(minLength: 0)

@@ -24,7 +24,7 @@ struct IncidentSummaryFrameRow: View {
                 .fadingEdge(width: 28)
         }
         .font(frame.isApp ? .monoValueStrong : .monoValue)
-        .foregroundStyle(frame.isApp ? Color.textPrimary : Color.fillLevel)
+        .foregroundStyle(frame.isApp ? Color.textPrimary : Color.textMuted)
         .lineLimit(1)
         .frame(height: .codeStep)
     }

@@ -65,7 +65,7 @@ struct SessionLine: View {
         VStack(spacing: 0) {
             HStack(spacing: .space8) {
                 Circle()
-                    .fill(session.crashed ? Color.textDanger : Color.clear)
+                    .fill(session.crashed ? Color.fillDangerStrong : Color.clear)
                     .frame(width: 8, height: 8)
 
                 Text(verbatim: session.time)

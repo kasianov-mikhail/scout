@@ -42,7 +42,7 @@ struct TelemetryItem: Identifiable {
         var color: Color {
             switch self {
             case .events, .metrics: .fillAccent
-            case .crashes: .textDanger
+            case .crashes: .fillDangerStrong
             case .hangs: .fillWarning
             case .network: .fillSession
             case .resources: .fillResource

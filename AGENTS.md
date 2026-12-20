@@ -23,13 +23,13 @@ When a task involves `scout-db`, `scout-demo`, `scout-ip`, or `scout-server`, re
 
 ## Sections and lists
 
-- Use `Section` from ScoutUI for screen sections. Let it own the insets. Set `rowEdges` when fixed-height rows touch the top or bottom of the content. Follow the Scout section guide at `~/.codex/private/scout/design/components/section-header.md` for spacing, states and component usage.
+- Use `Section` from ScoutUI for screen sections. Let it own the insets. Set `rowEdges` when fixed-height rows touch the top or bottom of the content.
 - Place `Header` inside the `Section` header closure. Add `Separator()` below it when needed. Keep separators outside the fixed heights of headers and rows.
 - Use only `.listStyle(.plain)` for `List`s. Keep native list section headers and footers empty. Apply `.listRowSeparator(.hidden)` to non-row content.
 
 ## Typography
 
-- Use flat `Font` constants in `Primitives/Styles/Tokens/Font+Styles.swift`. Prefix style names by family (`sansRow`, `monoValue`, `roundedNumberXL`). Match the text’s role to the Scout type scale in `~/.codex/private/scout/design/patterns/tokens.md`. Reuse existing styles across loaded and placeholder states.
+- Use flat `Font` constants in `Primitives/Styles/Tokens/Font+Styles.swift`. Prefix style names by family (`sansRow`, `monoValue`, `roundedNumberXL`). Match the text’s role to the Scout type scale. Reuse existing styles across loaded and placeholder states.
 - Use `Font.book` (450) for regular text, including monospaced and rounded styles. Keep `.semibold` (600) and `.bold` (700).
 - Use 11 pt for axes, legends, field labels and secondary version metadata. Use 13 pt for timeline timestamps, metric names, stack frames, measured values and release row statuses. Large rounded readouts go up to 34 pt. Keep 10, 12 and 40 pt out of text styles. Icon sizes and spacing are independent.
 - Check the first and last axis labels and narrow columns at the rendered font size. Keep fixed list row heights and match the loading and loaded layouts.

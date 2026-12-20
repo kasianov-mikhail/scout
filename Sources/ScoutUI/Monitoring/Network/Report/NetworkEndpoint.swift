@@ -52,7 +52,7 @@ struct NetworkEndpoint: Identifiable {
         case "DELETE":
             .textDanger
         default:
-            Color.fillLevel
+            Color.textMuted
         }
     }
 }

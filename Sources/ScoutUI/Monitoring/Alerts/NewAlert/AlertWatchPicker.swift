@@ -47,7 +47,7 @@ struct AlertWatchPickerRow: View {
 
                 Text(verbatim: watch.detail)
                     .font(.sansMicro)
-                    .foregroundStyle(isSelected ? Color.textLink.opacity(0.75) : Color.textMuted)
+                    .foregroundStyle(isSelected ? Color.textLink : Color.textMuted)
             }
 
             Spacer(minLength: 0)
@@ -55,9 +55,10 @@ struct AlertWatchPickerRow: View {
             if isSelected {
                 Image(systemName: "checkmark")
                     .font(.sansLabelCaps)
+                    .foregroundStyle(Color.fillAccent)
             }
         }
-        .foregroundStyle(isSelected ? Color.fillAccent : Color.textPrimary)
+        .foregroundStyle(isSelected ? Color.textLink : Color.textPrimary)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: .rowSubtitle)
         .padding(.horizontal, .space8)
