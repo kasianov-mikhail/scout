@@ -41,9 +41,13 @@ struct MetricDistribution<H: QuantileHistogram>: Equatable {
     }
 
     func summary(in range: Range<Date>, bucket: SeriesBucket) -> Percentiles? {
-        let combined = histogram(in: range, bucket: bucket)
+        histogram(in: range, bucket: bucket).summary
+    }
+}
 
-        guard let p50 = combined.percentile(0.5), let p90 = combined.percentile(0.9), let p99 = combined.percentile(0.99) else {
+extension QuantileHistogram {
+    var summary: Percentiles? {
+        guard let p50 = percentile(0.5), let p90 = percentile(0.9), let p99 = percentile(0.99) else {
             return nil
         }
 
