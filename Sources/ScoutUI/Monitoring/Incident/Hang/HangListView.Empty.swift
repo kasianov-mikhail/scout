@@ -54,7 +54,7 @@ extension HangListView {
                         Text(verbatim: widerRange == .year ? "Show past year" : "Show \(widerRange.title)")
                             .font(.sansBody)
                             .foregroundStyle(Color.textLink)
-                            .frame(height: .touchTarget)
+                            .frame(height: .sizeTouchTarget)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

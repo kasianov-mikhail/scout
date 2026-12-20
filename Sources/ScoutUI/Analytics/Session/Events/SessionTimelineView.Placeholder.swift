@@ -57,9 +57,9 @@ extension SessionTimelineView {
                 ForEach(SessionSkeletonChip.samples) { chip in
                     SkeletonBar(width: chip.width, height: 9, delay: 0.16)
                         .padding(.horizontal, .space8)
-                        .frame(height: .outlineChipHeight)
+                        .frame(height: .heightOutlineChip)
                         .overlay {
-                            Capsule().stroke(Color.lineSubtle, lineWidth: .hairline)
+                            Capsule().stroke(Color.lineSubtle, lineWidth: .strokeHairline)
                         }
                 }
             }

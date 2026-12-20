@@ -14,7 +14,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .font(.sansTitle)
             .foregroundStyle(Color.textOnFill)
             .frame(maxWidth: .infinity)
-            .frame(height: .buttonHeight)
+            .frame(height: .heightButton)
             .background(Color.fillAccent, in: RoundedRectangle(cornerRadius: .radiusBlock))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
@@ -27,7 +27,7 @@ struct SecondaryButtonStyle: ButtonStyle {
             .font(.sansTitle)
             .foregroundStyle(Color.textPrimary)
             .frame(maxWidth: .infinity)
-            .frame(height: .buttonHeight)
+            .frame(height: .heightButton)
             .background(Color.surfaceGrey, in: RoundedRectangle(cornerRadius: .radiusBlock))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
@@ -40,10 +40,10 @@ struct OutlineButtonStyle: ButtonStyle {
             .font(.sansTitle)
             .foregroundStyle(Color.textPrimary)
             .frame(maxWidth: .infinity)
-            .frame(height: .buttonHeight)
+            .frame(height: .heightButton)
             .overlay {
                 RoundedRectangle(cornerRadius: .radiusBlock)
-                    .stroke(Color.lineSeparator, lineWidth: .hairline)
+                    .stroke(Color.lineSeparator, lineWidth: .strokeHairline)
             }
             .opacity(configuration.isPressed ? 0.7 : 1)
     }

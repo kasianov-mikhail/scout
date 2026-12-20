@@ -19,7 +19,7 @@ struct AlertActionButton: View {
                 .font(.sansRowStrong)
                 .foregroundStyle(color)
                 .frame(maxWidth: .infinity)
-                .frame(height: .buttonHeight)
+                .frame(height: .heightButton)
                 .background {
                     RoundedRectangle(cornerRadius: .radiusBlock)
                         .stroke(Color.separator, lineWidth: 0.5)

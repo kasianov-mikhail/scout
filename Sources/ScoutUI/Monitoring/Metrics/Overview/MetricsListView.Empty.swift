@@ -85,7 +85,7 @@ extension MetricsListView {
                     Text(verbatim: "Read the guide")
                         .font(.sansBody)
                         .foregroundStyle(Color.textLink)
-                        .frame(height: .touchTarget)
+                        .frame(height: .sizeTouchTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
