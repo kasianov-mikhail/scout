@@ -46,7 +46,7 @@ struct NetworkEndpoint: Identifiable {
         case "GET":
             .textSuccess
         case "POST":
-            .networkPost
+            .textNetworkPost
         case "PUT", "PATCH":
             .textWarning
         case "DELETE":

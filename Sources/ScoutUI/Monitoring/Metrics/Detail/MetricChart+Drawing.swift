@@ -27,7 +27,7 @@ extension MetricChart {
             )
             context.fill(
                 Path(roundedRect: rect, cornerRadius: .radiusBar),
-                with: .color(bucket.isCurrent ? .metricSoft : .fillAccent)
+                with: .color(bucket.isCurrent ? .fillMetricCurrent : .fillAccent)
             )
         }
 

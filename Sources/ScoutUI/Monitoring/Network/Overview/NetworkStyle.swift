@@ -8,11 +8,6 @@
 import Foundation
 import SwiftUI
 
-extension Color {
-    static let networkSlow = Color(red: 0xFF / 255, green: 0xB3 / 255, blue: 0x40 / 255)
-    static let networkPost = Color(red: 0x00 / 255, green: 0x62 / 255, blue: 0xCC / 255)
-}
-
 extension Stability {
     var networkValue: String {
         String(format: "%.1f", value * 100)
