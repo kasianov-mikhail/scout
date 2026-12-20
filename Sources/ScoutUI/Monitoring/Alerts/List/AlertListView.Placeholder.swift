@@ -29,7 +29,7 @@ extension AlertListView {
 
                     Separator()
                 } content: {
-                    row(titleWidth: 95, delay: 0, isLast: true)
+                    row(titleWidth: 95, delay: 0)
                 }
 
                 Section(rowEdges: .vertical) {
@@ -39,10 +39,13 @@ extension AlertListView {
 
                     Separator()
                 } content: {
-                    row(titleWidth: 69, delay: 0.08, isLast: false)
-                    row(titleWidth: 120, delay: 0.16, isLast: false)
-                    row(titleWidth: 52, delay: 0.24, isLast: false)
-                    row(titleWidth: 95, delay: 0.32, isLast: true)
+                    row(titleWidth: 69, delay: 0.08)
+                    Separator()
+                    row(titleWidth: 120, delay: 0.16)
+                    Separator()
+                    row(titleWidth: 52, delay: 0.24)
+                    Separator()
+                    row(titleWidth: 95, delay: 0.32)
                 }
 
                 Section(rowEdges: .vertical) {
@@ -52,7 +55,7 @@ extension AlertListView {
 
                     Separator()
                 } content: {
-                    row(titleWidth: 69, delay: 0.40, isLast: true)
+                    row(titleWidth: 69, delay: 0.40)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -79,7 +82,7 @@ extension AlertListView {
             }
         }
 
-        private func row(titleWidth: CGFloat, delay: Double, isLast: Bool) -> some View {
+        private func row(titleWidth: CGFloat, delay: Double) -> some View {
             VStack(alignment: .leading, spacing: .space6) {
                 SkeletonBar(width: titleWidth, height: 11, delay: delay)
                     .frame(height: 20)
@@ -96,8 +99,7 @@ extension AlertListView {
                 AlertHealthStrip.Placeholder(delay: delay)
                     .padding(.top, .space4)
             }
-            .padding(.top, .space12)
-            .bottomSpacing(.space12, separator: !isLast ? Separator() : nil)
+            .frame(height: .rowDetailed)
         }
     }
 }

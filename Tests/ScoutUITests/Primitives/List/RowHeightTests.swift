@@ -30,15 +30,32 @@ struct RowHeightTests {
         let loading = EventView.StatSection(stat: StatProvider(subject: .event("event")))
         let loaded = EventView.StatSection(stat: StatProvider(.success(.samples), subject: .event("event")))
 
-        #expect(try height(loading) == 342.5)
-        #expect(try height(loaded) == 342.5)
-        #expect(try height(EventView.PeriodPlaceholder(period: .week, delay: 0)) == 41.5)
+        #expect(try height(loading) == 338.5)
+        #expect(try height(loaded) == 338.5)
+        #expect(try height(EventView.PeriodPlaceholder(period: .week, delay: 0)) == 40.5)
     }
 
-    @Test("Alert state and the last separator leave the row height unchanged", arguments: [false, true])
-    func alertRules(isLast: Bool) throws {
+    @Test("Active and inactive connections use a regular row", arguments: [false, true])
+    func connection(isActive: Bool) throws {
+        let row = ConnectionRow(connection: [Connection].samples[0], isActive: isActive, action: {})
+        #expect(try height(row) == 44)
+    }
+
+    @Test("Affected rows reserve space for the title, bar and legend")
+    func affected() throws {
+        let segment = Segment(label: "iPhone", count: 5, color: .red)
+        let affected = IncidentAffected(title: "Devices", segments: [segment])
+        #expect(try height(IncidentAffectedRow(affected: affected)) == 86)
+    }
+
+    @Test("Templates and alert rules use the same height before separators")
+    func alerts() throws {
+        for watch in AlertDraft.Watch.allCases {
+            #expect(try height(AlertTemplateRow(watch: watch)) == 86)
+        }
+
         for status in [AlertStatus.armedSample, .mutedSample, .firingSample] {
-            let rule = AlertRuleRow(status: status, isLast: isLast, onDelete: {}, onMute: {}, onOpen: {})
+            let rule = AlertRuleRow(status: status, onDelete: {}, onMute: {}, onOpen: {})
             #expect(try height(rule) == 86)
         }
     }
