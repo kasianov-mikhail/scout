@@ -424,7 +424,7 @@ final class SpyDatabase: DatabaseReader, DatabaseWriter, @unchecked Sendable {
     }
 
     private func series(matching query: some SeriesQuery) -> [MetricSeries] {
-        seriesRanges.append(query.range)
+        deviceLock.withLock { seriesRanges.append(query.range) }
         // Like the real backends, widen the read to the start of the first bucket.
         let range = query.bucket.start(of: query.range.lowerBound)..<query.range.upperBound
         return series.compactMap { series in

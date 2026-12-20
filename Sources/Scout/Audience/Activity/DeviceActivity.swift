@@ -7,6 +7,22 @@
 
 import Foundation
 
+package protocol DeviceSliceReader: Sendable {
+    func deviceSlice(in range: Range<Date>) async throws -> [DeviceActivity]
+    func deviceHistory(in range: Range<Date>, prefetching recordNames: [String]) async throws -> DeviceHistory
+}
+
+package struct DeviceHistory: Sendable {
+    package let series: [MetricSeries]
+    package var recordNames: [String] = []
+
+    package init(range: Range<Date>, read: @Sendable (LifecycleSeriesQuery) async throws -> [MetricSeries]) async throws {
+        async let sessions = read(.init(name: Session.recordType, bucket: .hour, byVersion: true, range: range))
+        async let crashes = read(.init(name: Crash.recordType, bucket: .hour, byVersion: true, range: range))
+        series = try await sessions + crashes
+    }
+}
+
 package struct DeviceActivity: Equatable, Sendable {
     package let deviceID: String
     package let model: String?
