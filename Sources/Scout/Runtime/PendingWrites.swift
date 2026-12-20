@@ -13,16 +13,14 @@ struct PendingWrites: Sendable {
     typealias Write = @Sendable (NSManagedObjectContext) throws -> Void
 
     private(set) var writes: [Write] = []
-    private var isScheduled = false
 
     mutating func append(write: @escaping Write) -> Bool {
-        defer { isScheduled = true }
         writes.append(write)
-        return !isScheduled
+        return writes.count == 1
     }
 
     mutating func drain() -> [Write] {
-        defer { self = PendingWrites() }
+        defer { writes = [] }
         return writes
     }
 }
@@ -43,7 +41,9 @@ extension Runtime {
 
             let writes = drainPendingWrites()
 
-            guard !writes.isEmpty else { return }
+            guard !writes.isEmpty else {
+                return
+            }
 
             do {
                 try await persistentContainer.save(writes: writes)
