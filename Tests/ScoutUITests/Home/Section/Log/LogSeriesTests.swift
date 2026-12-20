@@ -92,12 +92,7 @@ struct LogSeriesTests {
     }
 
     private func makeReport(series: [MetricSeries]) -> [LogCategory: Trend] {
-        LogSeries(
-            snapshot: LogSnapshot(series: series),
-            period: .today,
-            now: now
-        )
-        .report
+        LogSeries(series: series, period: .today, now: now).report
     }
 
     private func makeSeries(name: String, category: String? = nil, hour: Int = 1, value: Double) -> MetricSeries {

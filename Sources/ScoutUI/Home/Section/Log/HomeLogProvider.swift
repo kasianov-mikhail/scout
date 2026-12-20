@@ -10,7 +10,7 @@ import Scout
 
 @MainActor
 final class HomeLogProvider: ObservableObject, SeriesProvider {
-    typealias Output = LogSnapshot
+    typealias Output = [MetricSeries]
 
     @Published var period: Period {
         didSet {
@@ -25,10 +25,10 @@ final class HomeLogProvider: ObservableObject, SeriesProvider {
 
     private(set) var report: [LogCategory: Trend]?
 
-    init(period: Period? = nil, acrossAllPeriods snapshot: Output? = nil) {
+    init(period: Period? = nil, acrossAllPeriods series: Output? = nil) {
         self.period = period ?? UserDefaults.standard.string(forKey: "scout_home_log_period").flatMap(Period.init) ?? .today
-        if let snapshot {
-            results = Dictionary(uniqueKeysWithValues: Period.allCases.map { ($0, .success(snapshot)) })
+        if let series {
+            results = Dictionary(uniqueKeysWithValues: Period.allCases.map { ($0, .success(series)) })
             rebuildReport()
         }
     }
@@ -40,8 +40,8 @@ final class HomeLogProvider: ObservableObject, SeriesProvider {
 
     private func rebuildReport() {
         switch result {
-        case .success(let snapshot):
-            report = LogSeries(snapshot: snapshot, period: period, now: Date()).report
+        case .success(let series):
+            report = LogSeries(series: series, period: period, now: Date()).report
         case .failure, nil:
             report = nil
         }
@@ -65,13 +65,13 @@ final class HomeLogProvider: ObservableObject, SeriesProvider {
             matching: MetricSeriesQuery(bucket: bucket, range: window)
         )
 
-        let snapshot = try await LogSnapshot(series: events + crashes + hangs + metrics)
+        let series = try await events + crashes + hangs + metrics
 
         guard period == self.period else {
             throw CancellationError()
         }
 
-        return snapshot
+        return series
     }
 }
 
