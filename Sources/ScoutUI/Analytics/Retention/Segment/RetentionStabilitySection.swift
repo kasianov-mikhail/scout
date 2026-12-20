@@ -52,7 +52,7 @@ struct RetentionStabilitySection: View {
         LazyVStack(alignment: .leading, spacing: 0) {
             RetentionStabilitySection(crash: detail.crash, hang: detail.hang)
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

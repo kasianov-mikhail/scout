@@ -73,7 +73,7 @@ struct NetworkView: View {
 
         return LazyVStack(alignment: .leading, spacing: 0) {
             RangeStrip(selection: $range, ranges: NetworkRange.allCases, title: \.title)
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             Text(verbatim: summary.text)
                 .font(.sansRow)
@@ -83,7 +83,7 @@ struct NetworkView: View {
                 .padding(.bottom, .space12)
 
             SectionGap()
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             NetworkEndpointListHeader()
 
@@ -96,7 +96,7 @@ struct NetworkView: View {
                 .buttonStyle(.solid)
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
         .exportToolbar(text: NetworkReportExport(report: report, range: provider.query.range).text)
     }
 }

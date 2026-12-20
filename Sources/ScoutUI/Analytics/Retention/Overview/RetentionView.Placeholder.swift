@@ -14,11 +14,11 @@ extension RetentionView {
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 RetentionHero(subtitle: "people kept", placeholderWidth: 99)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                     .accessibilityHidden(true)
 
                 RetentionDayTabs(overview: nil, day: $day)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                     .zIndex(1)
 
                 Section(rowEdges: .vertical) {

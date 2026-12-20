@@ -64,7 +64,7 @@ struct ActivityMetricTabs: View {
                     selection: .constant(.daily)
                 )
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
         .scrollIndicators(.hidden)
     }

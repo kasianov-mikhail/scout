@@ -30,7 +30,7 @@ struct DataMismatchView: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .padding(.top, 120)
         } actions: {
             HStack(spacing: .space12) {
@@ -71,7 +71,7 @@ struct DataMismatchView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .font(.monoValue)
-        .frame(height: .codeStep)
+        .frame(height: .heightCodeLine)
     }
 }
 

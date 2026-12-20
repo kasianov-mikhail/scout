@@ -75,7 +75,7 @@ struct SettingsCardAction: View {
                 Text(verbatim: title)
                     .font(.sansRowStrong)
                     .foregroundStyle(color)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                     .frame(maxHeight: .infinity)
             }
             .contentShape(Rectangle())

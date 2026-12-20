@@ -41,7 +41,7 @@ private struct IncidentStackRowView: View {
         .font(isCulprit || row.location != nil ? .monoValueStrong : .monoValue)
         .foregroundStyle(foreground)
         .lineLimit(1)
-        .frame(height: .codeStep)
+        .frame(height: .heightCodeLine)
         .accessibilityElement(children: .combine)
     }
 

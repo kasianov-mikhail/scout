@@ -80,7 +80,7 @@ struct NetworkDayView: View {
             NetworkEndpointHeader(endpoint: endpoint, descriptor: "on " + DateFormatter.networkDayFull.string(from: date))
 
             SectionGap()
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             NetworkLedgerHeader(primary: "HOUR")
 
@@ -99,7 +99,7 @@ struct NetworkDayView: View {
                 .buttonStyle(.solid)
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
 }
 

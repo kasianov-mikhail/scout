@@ -89,5 +89,5 @@ struct MetricHistogramChart: View {
         percentiles: .sample,
         format: .timer
     )
-    .padding(.horizontal, .gutter)
+    .padding(.horizontal, .spaceGutter)
 }

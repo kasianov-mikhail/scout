@@ -50,12 +50,12 @@ struct SessionsPlaceholder: View {
             }
 
             Separator()
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             SkeletonBar(width: 128, height: 8, delay: 0.2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: .rowRegular)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "Loading sessions"))

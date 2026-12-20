@@ -113,5 +113,5 @@ extension EventView {
             }
         }
     }
-    .padding(.horizontal, .gutter)
+    .padding(.horizontal, .spaceGutter)
 }

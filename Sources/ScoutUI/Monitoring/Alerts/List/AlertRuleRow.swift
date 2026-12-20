@@ -68,7 +68,7 @@ struct AlertRuleRow: View {
                 .padding(.top, .space4)
         }
         .frame(height: .rowDetailed)
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
@@ -90,14 +90,14 @@ struct AlertRuleRow: View {
 
             ForEach(Array(statuses.enumerated()), id: \.offset) { index, status in
                 AlertRuleRow(status: status, onDelete: {}, onMute: {}, onOpen: {})
-                    .padding(.horizontal, -.gutter)
+                    .padding(.horizontal, -.spaceGutter)
 
                 if index < statuses.count - 1 {
                     Separator()
                 }
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

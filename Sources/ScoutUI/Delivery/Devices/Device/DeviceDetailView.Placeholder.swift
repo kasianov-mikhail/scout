@@ -21,10 +21,10 @@ extension DeviceDetailView {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, .space4)
                     .bottomSpacing(.space12, separator: Separator())
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 stats
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 SessionsSection.Placeholder()
 

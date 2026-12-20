@@ -76,7 +76,7 @@ struct EventList<Header: View>: View {
                         header()
                         rows(for: events)
                     }
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                     .animation(nil, value: UUID())
                 }
                 .transition(.opacity)

@@ -18,7 +18,7 @@ struct RetentionCohortDetailView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 RetentionHero(value: detail.installsLabel, subtitle: detail.subtitle, showsSeparator: false)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 Section(rowEdges: .vertical) {
                     Header(title: "Come back on", note: "│ \(detail.averageNote)")
