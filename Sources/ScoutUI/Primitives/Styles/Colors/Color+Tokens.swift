@@ -10,9 +10,9 @@ import SwiftUI
 
 extension Color {
     static let textPrimary = Color(light: 0x000000, dark: 0xFFFFFF)
-    static let textSecondary = Color(light: 0x5E5E62, dark: 0x98989F)
-    static let textMuted = Color(light: 0x7C7C80, dark: 0x8E8E93)
-    static let textDisabled = Color(light: 0xAEAEB2, dark: 0x48484A)
+    static let textSecondary = Color(light: 0x6C6C70, dark: 0x98989F)
+    static let textMuted = Color(light: 0x8E8E93, dark: 0x8E8E93)
+    static let textDisabled = Color(light: 0xC7C7CC, dark: 0x48484A)
     static let textLink = Color(light: 0x007AFF, dark: 0x0A84FF)
     static let textNetworkPost = Color(light: 0x0062CC, dark: 0x0062CC)
     static let textDanger = Color(light: 0xC4001A, dark: 0xFF453A)
