@@ -14,7 +14,6 @@ package final class SessionEntry: LaunchScopeEntry {
     @NSManaged var appVersion: String?
     @NSManaged var buildNumber: String?
     @NSManaged var endDate: Date?
-    // Older sessions may have purged delivered events, so their total is unknown.
     @NSManaged var eventCount: NSNumber?
     @NSManaged var osVersion: String?
     @NSManaged var locale: String?
@@ -28,7 +27,6 @@ package final class SessionEntry: LaunchScopeEntry {
         }
         self.eventCount = NSNumber(value: eventCount.int64Value + 1)
 
-        // Completion and recovery send the total. Only late events need a correction.
         if endDate != nil {
             requeue()
         }

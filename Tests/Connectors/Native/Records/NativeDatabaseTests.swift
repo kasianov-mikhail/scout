@@ -389,7 +389,6 @@ struct SchemaBootstrapTests {
             #expect(session["event_count"] == count)
         }
 
-        // A client with the older catalog can publish it again between launches.
         try await stale.update()
         try await CatalogEntry.session.publish(into: store, registry: registry)
         let schema = try await registry.schema(for: SessionEntry.recordType)

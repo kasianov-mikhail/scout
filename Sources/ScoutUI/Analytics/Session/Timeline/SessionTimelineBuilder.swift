@@ -68,7 +68,6 @@ extension SessionTimeline {
         }
 
         rows.append(end.row)
-        // The inspector reads every event. Its rows omit undated events and include non-events.
         let count = info.endDate.flatMap { $0 >= start ? events.count : nil }
         self.init(info: info, rows: rows, closedSessionEventCount: count)
     }
