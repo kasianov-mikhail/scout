@@ -40,7 +40,7 @@ struct MetricHistogramChart: View {
                 HStack(alignment: .bottom, spacing: .space2) {
                     ForEach(counts.indices, id: \.self) { index in
                         RoundedRectangle(cornerRadius: .radiusBar)
-                            .fill(counts[index] > 0 ? Color.metricBar : Color.surfaceGrey)
+                            .fill(counts[index] > 0 ? Color.fillMetricBar : Color.surfaceGrey)
                             .frame(maxWidth: .infinity)
                             .frame(height: 96 * CGFloat(layout.fraction(counts[index])))
                     }
@@ -48,15 +48,15 @@ struct MetricHistogramChart: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
 
                 if let percentiles {
-                    marker(value: percentiles.p50, color: .fillAccent, title: "p50", layout: layout, width: proxy.size.width)
-                    marker(value: percentiles.p90, color: .metricTeal, title: "p90", layout: layout, width: proxy.size.width)
-                    marker(value: percentiles.p99, color: .hangText, title: "p99", layout: layout, width: proxy.size.width)
+                    marker(value: percentiles.p50, color: .fillAccent, textColor: .textLink, title: "p50", layout: layout, width: proxy.size.width)
+                    marker(value: percentiles.p90, color: .markerP90, textColor: .textP90, title: "p90", layout: layout, width: proxy.size.width)
+                    marker(value: percentiles.p99, color: .fillWarningStrong, textColor: .textWarning, title: "p99", layout: layout, width: proxy.size.width)
                 }
             }
         }
     }
 
-    private func marker(value: Double, color: Color, title: String, layout: MetricHistogramLayout, width: CGFloat) -> some View {
+    private func marker(value: Double, color: Color, textColor: Color, title: String, layout: MetricHistogramLayout, width: CGFloat) -> some View {
         let x = CGFloat(layout.position(value)) * width
 
         return ZStack(alignment: .topLeading) {
@@ -67,26 +67,18 @@ struct MetricHistogramChart: View {
                 .offset(x: x)
 
             Text(verbatim: title)
-                .font(.scoutLabelCaps)
-                .foregroundStyle(color)
+                .font(.sansLabelCaps)
+                .foregroundStyle(textColor)
                 .offset(x: min(x + 3, width - 26))
         }
     }
 
     private func axis(layout: MetricHistogramLayout) -> some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .topLeading) {
-                ForEach(layout.labelIndices, id: \.self) { index in
-                    Text(verbatim: layout.label(at: index, format: format))
-                        .font(.book(size: 9, design: .monospaced))
-                        .foregroundStyle(Color.textMuted)
-                        .position(
-                            x: (CGFloat(index) + 0.5) / CGFloat(bounds.count + 1) * proxy.size.width,
-                            y: 8
-                        )
-                }
-            }
+        let labels = layout.labelIndices.map { index in
+            MetricAxisLabel(text: layout.label(at: index, format: format), position: (Double(index) + 0.5) / Double(bounds.count + 1))
         }
+
+        return MetricAxisLabels(labels: labels, topInset: 0)
     }
 }
 
@@ -97,5 +89,5 @@ struct MetricHistogramChart: View {
         percentiles: .sample,
         format: .timer
     )
-    .padding(.horizontal, .gutter)
+    .padding(.horizontal, .spaceGutter)
 }

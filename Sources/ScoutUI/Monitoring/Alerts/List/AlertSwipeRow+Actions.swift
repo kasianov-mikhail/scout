@@ -11,14 +11,14 @@ extension AlertSwipeRow {
     var actions: some View {
         ZStack {
             if displayOffset > 0, let onMute {
-                actionButton(color: Color.textWarning, icon: "bell.slash", side: .trailing) {
+                actionButton(color: Color.fillWarningStrong, icon: "bell.slash", side: .trailing) {
                     perform(direction: 1, action: onMute)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             if displayOffset < 0 {
-                actionButton(color: Color.textDanger, icon: "trash", side: .leading) {
+                actionButton(color: Color.fillDangerStrong, icon: "trash", side: .leading) {
                     perform(direction: -1, action: onDelete)
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -33,7 +33,7 @@ extension AlertSwipeRow {
                 .frame(width: capsuleWidth, height: swipeActionSize)
                 .overlay(alignment: side.alignment) {
                     Image(systemName: icon)
-                        .font(.scoutBody)
+                        .font(.sansBody)
                         .foregroundStyle(Color.textOnFill)
                         .padding(side.iconPadding, 14)
                 }

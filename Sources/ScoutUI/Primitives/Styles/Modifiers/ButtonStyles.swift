@@ -7,15 +7,14 @@
 
 import SwiftUI
 
-/// The main action of a screen: accent fill, white label, 50 pt high.
 struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.scoutTitle)
+            .font(.sansTitle)
             .foregroundStyle(Color.textOnFill)
             .frame(maxWidth: .infinity)
-            .frame(height: .buttonHeight)
-            .background(Color.fillAccent, in: RoundedRectangle(cornerRadius: .radiusBlock))
+            .frame(height: .heightButton)
+            .background(Color.fillAction, in: RoundedRectangle(cornerRadius: .radiusBlock))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -24,10 +23,10 @@ struct PrimaryButtonStyle: ButtonStyle {
 struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.scoutTitle)
+            .font(.sansTitle)
             .foregroundStyle(Color.textPrimary)
             .frame(maxWidth: .infinity)
-            .frame(height: .buttonHeight)
+            .frame(height: .heightButton)
             .background(Color.surfaceGrey, in: RoundedRectangle(cornerRadius: .radiusBlock))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
@@ -37,13 +36,13 @@ struct SecondaryButtonStyle: ButtonStyle {
 struct OutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.scoutTitle)
+            .font(.sansTitle)
             .foregroundStyle(Color.textPrimary)
             .frame(maxWidth: .infinity)
-            .frame(height: .buttonHeight)
+            .frame(height: .heightButton)
             .overlay {
                 RoundedRectangle(cornerRadius: .radiusBlock)
-                    .stroke(Color.lineSeparator, lineWidth: .hairline)
+                    .stroke(Color.lineSeparator, lineWidth: .strokeHairline)
             }
             .opacity(configuration.isPressed ? 0.7 : 1)
     }

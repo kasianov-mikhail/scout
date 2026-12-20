@@ -30,13 +30,13 @@ extension SessionTimelineRowView {
     var railColor: Color {
         switch row.kind {
         case .gap:
-            Color.timelinePending
+            Color.surfaceBarIdle
         case .end(.unknown):
-            Color.timelineUnknown
+            Color.fillLevel
         case .end(.crash):
-            Color.timelineCrash
+            Color.fillDanger
         default:
-            Color.timelineSession
+            Color.fillSession
         }
     }
 
@@ -53,14 +53,14 @@ extension SessionTimelineRowView {
     var marker: some View {
         switch row.kind {
         case .start:
-            circle(6, color: .timelineSession)
+            circle(6, color: .fillSession)
                 .offset(x: 21, y: row.height / 2 - 3)
         case .event:
             if let level = row.level {
                 haloCircle(10, color: level.sessionColor)
                     .offset(x: 16, y: row.height / 2 - 8)
             } else {
-                ringCircle(12, color: .timelineSession)
+                ringCircle(12, color: .fillSession)
                     .offset(x: 18, y: row.height / 2 - 6)
             }
         case .screen:
@@ -73,18 +73,18 @@ extension SessionTimelineRowView {
             EmptyView()
         case .end(.live):
             ZStack {
-                Circle().fill(sessionLiveHalo).frame(width: 20, height: 20)
-                Circle().fill(sessionLive).frame(width: 12, height: 12)
+                Circle().fill(Color.tintSuccess).frame(width: 20, height: 20)
+                Circle().fill(Color.fillSuccess).frame(width: 12, height: 12)
             }
             .offset(x: 14, y: row.height / 2 - 10)
         case .end(.unknown):
-            ringCircle(12, color: .timelineUnknown)
+            ringCircle(12, color: .fillLevel)
                 .offset(x: 18, y: row.height / 2 - 6)
         case .end(.background):
-            circle(6, color: .timelineSession)
+            circle(6, color: .fillSession)
                 .offset(x: 21, y: row.height / 2 - 3)
         case .end(.crash):
-            circle(6, color: .timelineCrash)
+            circle(6, color: .fillDanger)
                 .offset(x: 21, y: row.height / 2 - 3)
         }
     }
@@ -92,10 +92,10 @@ extension SessionTimelineRowView {
     fileprivate var screenMarker: some View {
         ZStack {
             RoundedRectangle(cornerRadius: .radiusBadge)
-                .fill(Color.timelineBackground)
+                .fill(Color.surface)
                 .frame(width: 26, height: 26)
             RoundedRectangle(cornerRadius: .radiusBadge)
-                .fill(Color.timelineSession)
+                .fill(Color.fillSession)
                 .frame(width: 20, height: 20)
             Image(systemName: "iphone")
                 .font(.system(size: 9, weight: .semibold))
@@ -106,7 +106,7 @@ extension SessionTimelineRowView {
     fileprivate var incidentMarker: some View {
         ZStack {
             Circle()
-                .fill(Color.timelineBackground)
+                .fill(Color.surface)
                 .frame(width: 20, height: 20)
             Circle()
                 .strokeBorder(incidentColor, lineWidth: 2)
@@ -118,7 +118,7 @@ extension SessionTimelineRowView {
     }
 
     fileprivate var incidentColor: Color {
-        row.incident?.timelineColor ?? .clear
+        row.incident?.color ?? .clear
     }
 
     fileprivate func circle(_ size: CGFloat, color: Color) -> some View {
@@ -130,7 +130,7 @@ extension SessionTimelineRowView {
     fileprivate func haloCircle(_ size: CGFloat, color: Color) -> some View {
         ZStack {
             Circle()
-                .fill(Color.timelineBackground)
+                .fill(Color.surface)
                 .frame(width: size + 6, height: size + 6)
             Circle()
                 .fill(color)
@@ -141,13 +141,13 @@ extension SessionTimelineRowView {
     fileprivate func ringCircle(_ size: CGFloat, color: Color) -> some View {
         Circle()
             .strokeBorder(color, lineWidth: 2)
-            .background(Circle().fill(Color.timelineBackground))
+            .background(Circle().fill(Color.surface))
             .frame(width: size, height: size)
     }
 
     func chip(_ text: String, level: EventLevel) -> some View {
         Text(verbatim: text)
-            .font(.scoutBadge)
+            .font(.sansBadge)
             .tracking(0.3)
             .foregroundStyle(level.sessionChipInk)
             .badgeStyle(fill: level.sessionChipBackground)

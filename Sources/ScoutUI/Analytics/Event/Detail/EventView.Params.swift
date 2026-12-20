@@ -28,7 +28,7 @@ extension EventView {
                             isParamPresented = true
                         } label: {
                             Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                .font(.scoutRowStrong)
+                                .font(.sansRowStrong)
                                 .foregroundStyle(Color.textLink)
                                 .frame(width: 44, height: 44)
                                 .contentShape(.rect)
@@ -92,18 +92,17 @@ extension EventView {
                     ParamIcon(value: value)
 
                     Text(verbatim: item.key)
-                        .font(.scoutBody)
+                        .font(.sansBody)
                         .foregroundStyle(Color.textSecondary)
-                        .lineLimit(1)
-                        .fixedSize()
-                        .layoutPriority(1)
+                        .fadingLine()
 
                     Spacer(minLength: 0)
 
-                    FadingText(text: value.summary)
+                    Text(verbatim: value.summary)
+                        .font(.monoEventName)
                         .foregroundStyle(value.isContainer ? .secondary : .primary)
+                        .fadingLine(width: 48)
                 }
-                .lineLimit(1)
                 .frame(height: .rowRegular)
 
                 Separator()
@@ -132,27 +131,6 @@ extension EventView {
 
                 Separator()
             }
-        }
-    }
-
-    struct FadingText: View {
-        let text: String
-
-        var body: some View {
-            ViewThatFits(in: .horizontal) {
-                label
-
-                label
-                    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-                    .fadingEdge(width: 48)
-            }
-        }
-
-        private var label: some View {
-            Text(verbatim: text)
-                .font(.scoutEventName)
-                .lineLimit(1)
-                .fixedSize()
         }
     }
 }

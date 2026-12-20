@@ -52,14 +52,14 @@ extension ActivityView {
         private func skeletonMetric(_ period: ActivityPeriod) -> some View {
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: period.rawValue)
-                    .font(.scoutCaptionStrong)
+                    .font(.sansCaptionStrong)
                     .foregroundStyle(Color.textMuted)
 
                 SkeletonBar(width: 74, height: 20, delay: 0.08)
                     .frame(height: 33)
 
                 SkeletonBar(width: 28, height: 6, delay: 0.08)
-                    .matchingLineHeight(.scoutCaption)
+                    .matchingLineHeight(.sansCaption)
             }
             .padding(.bottom, .space12)
         }
@@ -71,7 +71,7 @@ extension ActivityView {
         private var stickiness: some View {
             HStack(spacing: .space4) {
                 Text(verbatim: "Stickiness")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
 
                 SkeletonBar(width: 28, height: 9, delay: 0.24)
@@ -95,7 +95,7 @@ extension ActivityView {
                     SkeletonBar(width: 28, height: 9, delay: delay)
                         .frame(width: 52, alignment: .trailing)
                 }
-                .frame(height: .rowTable)
+                .frame(height: .rowCompact)
 
                 if index < 7 {
                     Separator.dashed

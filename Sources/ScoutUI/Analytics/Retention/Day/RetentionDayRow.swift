@@ -15,7 +15,7 @@ struct RetentionDayRow: View {
         VStack(spacing: 0) {
             HStack(spacing: .space8) {
                 Text(verbatim: value.day.title)
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .frame(width: 52, alignment: .leading)
 
                 GeometryReader { proxy in
@@ -65,7 +65,7 @@ struct RetentionDayRow: View {
                 )
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

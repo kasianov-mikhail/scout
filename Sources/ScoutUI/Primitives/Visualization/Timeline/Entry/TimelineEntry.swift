@@ -48,13 +48,17 @@ struct TimelineEntry: Identifiable {
         var split: Split? = nil
     }
 
-    struct Label {
+    struct Label: View {
         let text: String
-        let size: CGFloat
-        let weight: Font.Weight
+        let font: Font
         let color: Color
-        var italic = false
-        var monospaced = false
+
+        var body: some View {
+            Text(verbatim: text)
+                .font(font)
+                .foregroundStyle(color)
+                .fadingLine()
+        }
     }
 
     let id: String

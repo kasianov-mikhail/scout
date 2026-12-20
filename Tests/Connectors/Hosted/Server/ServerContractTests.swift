@@ -236,14 +236,16 @@ struct ServerContractTests {
 
         try await database.write(record: session)
 
-        let counts = try await database.deviceCounts(
-            in: [
-                start..<start.addingTimeInterval(1),
-                start.addingTimeInterval(1)..<start.addingTimeInterval(2),
-            ]
-        )
+        struct Response: Decodable {
+            let counts: [Int]
+        }
 
-        #expect(counts == [1, 0])
+        let from = start.millisecondsSince1970
+        let ranges = "\(from)-\(from + 1000),\(from + 1000)-\(from + 2000)"
+        let endpoint = URL(string: "api/v1/metrics/device-counts?ranges=\(ranges)", relativeTo: database.url)
+        let response = try await database.get(from: endpoint, reason: "Malformed metrics URL", as: Response.self)
+
+        #expect(response.counts == [1, 0])
     }
 
     @Test("Sessions aggregate into a per-version series")

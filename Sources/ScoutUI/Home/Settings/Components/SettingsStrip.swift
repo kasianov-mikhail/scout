@@ -36,39 +36,29 @@ struct SettingsSegmentCell: View {
         detail != nil || state == .loading
     }
 
-    private var foreground: Color {
+    private func foreground(default color: Color) -> Color {
         if isSelected {
-            return .fillAccent
+            return .textLink
         }
         if state == .error {
             return .textDanger
         }
-        return .textPrimary
-    }
-
-    private var detailForeground: Color {
-        if isSelected {
-            return Color.fillAccent.opacity(0.75)
-        }
-        if state == .error {
-            return .textDanger
-        }
-        return Color.fillLevel
+        return color
     }
 
     var body: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: title)
-                    .font(isSelected ? .scoutRowStrong : .scoutRow)
-                    .foregroundStyle(foreground)
+                    .font(isSelected ? .sansRowStrong : .sansRow)
+                    .foregroundStyle(foreground(default: .textPrimary))
                     .lineLimit(1)
 
                 if hasDetail {
                     if let detail, state != .loading {
                         Text(verbatim: detail)
-                            .font(.scoutMicro)
-                            .foregroundStyle(detailForeground)
+                            .font(.sansMicro)
+                            .foregroundStyle(foreground(default: .textMuted))
                             .lineLimit(1)
                     } else {
                         SkeletonBar(width: 46, height: 7, delay: 0)
@@ -77,8 +67,9 @@ struct SettingsSegmentCell: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: hasDetail ? .rowSubtitle : .rowTable)
-            .padding(.horizontal, .space8)
+            .frame(height: hasDetail ? .rowSubtitle : .rowRegular)
+            .padding(.leading, .space12)
+            .padding(.trailing, .space8)
             .background(isSelected ? Color.surfaceSelected : Color.clear)
 
             if showsDivider {

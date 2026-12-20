@@ -46,15 +46,15 @@ private struct AlertSensitivityCell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: .space2) {
             Text(verbatim: title)
-                .font(isSelected ? .scoutRowStrong : .scoutRow)
-                .foregroundStyle(isSelected ? Color.fillAccent : Color.textPrimary)
+                .font(isSelected ? .sansRowStrong : .sansRow)
+                .foregroundStyle(isSelected ? Color.textLink : Color.textPrimary)
 
             Text(verbatim: detail)
-                .font(.scoutMicro)
-                .foregroundStyle(isSelected ? Color.textLink.opacity(0.75) : Color.textMuted)
+                .font(.sansMicro)
+                .foregroundStyle(isSelected ? Color.textLink : Color.textMuted)
                 .lineLimit(1)
         }
-        .padding(.vertical, .space10)
+        .frame(height: .rowSubtitle)
         .padding(.horizontal, .space8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(isSelected ? Color.surfaceSelected : Color.clear)
@@ -73,11 +73,11 @@ struct AlertThresholdCard: View {
             HStack(spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     Text(verbatim: value)
-                        .font(.scoutNumberS)
+                        .font(.roundedNumberS)
                         .monospacedDigit()
 
                     Text(verbatim: " \(unit)")
-                        .font(.scoutCaption)
+                        .font(.sansCaption)
                         .foregroundStyle(Color.textMuted)
                 }
                 .padding(.vertical, .space10)
@@ -87,7 +87,8 @@ struct AlertThresholdCard: View {
                 stepButton(symbol: "−", label: "Decrease", action: decrement)
                 stepButton(symbol: "+", label: "Increase", action: increment)
             }
-            .frame(height: 44)
+            .frame(height: .rowRegular)
+            .padding(.vertical, .strokeHairline)
         }
     }
 
@@ -97,14 +98,14 @@ struct AlertThresholdCard: View {
 
             Button(action: action) {
                 Text(verbatim: symbol)
-                    .font(.scoutRowStrong)
+                    .font(.sansRowStrong)
                     .foregroundStyle(Color.textLink)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.solid)
         }
-        .frame(width: 48, height: 44)
+        .frame(width: 48)
         .accessibilityLabel(Text(verbatim: label))
     }
 }

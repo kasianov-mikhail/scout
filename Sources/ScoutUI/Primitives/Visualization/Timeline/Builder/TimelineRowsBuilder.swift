@@ -11,7 +11,7 @@ import SwiftUI
 
 struct TimelineRowsBuilder {
     static let rowHeight: CGFloat = .rowRegular
-    static let compactHeight: CGFloat = .rowStep
+    static let compactHeight: CGFloat = .rowCompact
 
     private static let gapThreshold: TimeInterval = 10 * 60
 
@@ -75,21 +75,17 @@ extension TimelineRowsBuilder {
                 id: "gap-\(Int(end.timeIntervalSince1970))",
                 kind: .gap,
                 height: Self.compactHeight,
-                launch: TimelineEntry.Lane(color: .timelinePending, dashed: true, top: 0, bottom: 0),
+                launch: TimelineEntry.Lane(color: .surfaceBarIdle, dashed: true, top: 0, bottom: 0),
                 session: nil,
                 connector: nil,
                 marker: nil,
-                title: label(interval.timelineGap, size: 13, weight: .regular, color: .timelineMuted, italic: true),
+                title: .init(text: interval.timelineGap, font: .sansCaption.italic(), color: .textSecondary),
                 subtitle: nil,
                 time: nil,
                 chip: nil,
                 tint: nil
             )
         )
-    }
-
-    func label(_ text: String, size: CGFloat, weight: Font.Weight, color: Color, italic: Bool = false, monospaced: Bool = false) -> TimelineEntry.Label {
-        TimelineEntry.Label(text: text, size: size, weight: weight, color: color, italic: italic, monospaced: monospaced)
     }
 }
 

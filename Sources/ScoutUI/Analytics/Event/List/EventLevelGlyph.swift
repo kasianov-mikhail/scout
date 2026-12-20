@@ -42,7 +42,7 @@ struct EventLevelGlyph: View {
                 with: .color(style.level)
             )
         case .warning:
-            context.stroke(ring, with: .color(style.caution), style: StrokeStyle(lineWidth: .iconStroke, lineCap: .round))
+            context.stroke(ring, with: .color(style.caution), style: StrokeStyle(lineWidth: .strokeIcon, lineCap: .round))
             context.fill(
                 Path { path in
                     path.addArc(center: CGPoint(x: 10, y: 10), radius: 6.5, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: false)
@@ -71,9 +71,9 @@ struct EventLevelGlyph: View {
         static let row = Style(
             level: .fillLevel,
             caution: .textCaution,
-            warning: .textWarning,
-            danger: .textDanger,
-            ring: .iconStroke
+            warning: .fillWarningStrong,
+            danger: .fillDangerStrong,
+            ring: .strokeIcon
         )
 
         static let updates = Style(

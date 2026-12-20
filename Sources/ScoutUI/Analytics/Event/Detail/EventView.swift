@@ -28,11 +28,11 @@ struct EventView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 EventHeader(event: event, showsSeparator: event.sessionID != nil)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 if let sessionID = event.sessionID {
                     ContextSection(sessionID: sessionID, deviceID: event.deviceID, context: context)
-                        .padding(.horizontal, .gutter)
+                        .padding(.horizontal, .spaceGutter)
                         .loadingInk(isLoading: context.isLoading, delay: 0.05)
                 }
 
@@ -45,7 +45,7 @@ struct EventView: View {
                 }
 
                 TimelineSection(event: event)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
             }
         }
         .scrollIndicators(.hidden)
@@ -84,7 +84,7 @@ extension EventView {
             HStack(spacing: .space10) {
                 if let level = event.level {
                     Text(verbatim: level.description.uppercased())
-                        .font(.scoutBadge)
+                        .font(.sansBadge)
                         .tracking(0.3)
                         .foregroundStyle(level.badgeInk)
                         .badgeStyle(fill: level.badgeFill)
@@ -92,9 +92,9 @@ extension EventView {
 
                 if let date = event.date {
                     Text(verbatim: eventDateFormatter.string(from: date) + " UTC")
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .monospacedDigit()
-                        .foregroundStyle(Color.eventTimestamp)
+                        .foregroundStyle(Color.textSecondary)
                 }
             }
             .padding(.top, .space12)

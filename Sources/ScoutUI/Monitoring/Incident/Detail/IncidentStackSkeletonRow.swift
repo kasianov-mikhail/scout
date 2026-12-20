@@ -25,6 +25,6 @@ struct IncidentStackSkeletonRow: View {
 
             Spacer(minLength: 0)
         }
-        .frame(height: .codeStep)
+        .frame(height: .heightCodeLine)
     }
 }

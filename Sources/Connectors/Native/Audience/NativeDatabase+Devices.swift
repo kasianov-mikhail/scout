@@ -60,15 +60,10 @@ extension NativeDatabase: DeviceReader {
         )
     }
 
-    private func deviceModels(for sessions: [SeriesPoint], store: EntityStore) async throws -> [String: String] {
-        let devices = try await store.fetch(
-            entity: DeviceEntry.recordType,
-            uuids: Array(Set(sessions.filter(\.hasGroup).map(\.group)))
-        )
-        return devices.reduce(into: [:]) { models, record in
-            if let device: String = record["device_id"], let model: String = record["model"] {
-                models[device] = model
-            }
+    func deviceModels(for sessions: [SeriesPoint], store: EntityStore) async throws -> [String: String] {
+        let devices = Set(sessions.lazy.filter(\.hasGroup).map(\.group))
+        return try await deviceModelCache.models(for: devices) { missing in
+            try await store.fetch(entity: DeviceEntry.recordType, uuids: missing)
         }
     }
 }

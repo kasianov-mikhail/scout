@@ -23,13 +23,13 @@ struct NetworkLatencyChart: View {
                                 .frame(height: 64)
 
                             Rectangle()
-                                .fill(band.isSlow ? Color.networkSlow : Color.networkTrack)
+                                .fill(band.isSlow ? Color.fillNetworkSlow : Color.surfaceBarIdle)
                                 .frame(height: height(band))
                         }
                     }
 
                     Text(verbatim: band.label)
-                        .font(.scoutAxis)
+                        .font(.monoCaption)
                         .foregroundStyle(Color.textMuted)
                 }
                 .frame(maxWidth: .infinity)
@@ -58,24 +58,24 @@ struct NetworkPercentileRow: View {
 
     var body: some View {
         HStack(spacing: .space16) {
-            item(label: "p50", value: percentiles?.p50.duration ?? "—", color: .primary, weight: .regular)
-            item(label: "p90", value: percentiles?.p90.duration ?? "—", color: .primary, weight: .regular)
-            item(label: "p99", value: percentiles.map(\.p99.duration) ?? "—", color: percentiles.map(\.p99.networkP99Color) ?? Color.fillLevel, weight: percentiles.map(\.p99.networkP99Weight) ?? .regular)
+            item(label: "p50", value: percentiles?.p50.duration ?? "—", color: .primary, font: .monoValue)
+            item(label: "p90", value: percentiles?.p90.duration ?? "—", color: .primary, font: .monoValue)
+            item(label: "p99", value: percentiles.map(\.p99.duration) ?? "—", color: percentiles.map(\.p99.networkP99Color) ?? Color.textMuted, font: percentiles?.p99.networkP99Font ?? .monoValue)
         }
-        .font(.scoutCode)
+        .font(.monoCaption)
         .padding(.top, .space10)
     }
 
-    private func item(label: String, value: String, color: Color, weight: Font.Weight) -> some View {
+    private func item(label: String, value: String, color: Color, font: Font) -> some View {
         HStack(spacing: .space6) {
             Text(verbatim: label)
                 .foregroundStyle(Color.textMuted)
             if isLoading {
                 SkeletonBar(width: 34, height: 9, delay: 0.8)
-                    .matchingLineHeight(.scoutCode)
+                    .matchingLineHeight(font)
             } else {
                 Text(verbatim: value)
-                    .font(.weighted(size: 12, weight: weight, design: .monospaced))
+                    .font(font)
                     .foregroundStyle(color)
             }
         }

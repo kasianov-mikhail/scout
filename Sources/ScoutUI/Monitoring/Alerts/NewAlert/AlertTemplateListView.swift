@@ -18,11 +18,11 @@ struct AlertTemplateListView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: "What should Scout watch?")
-                        .font(.listTitle)
+                        .font(.sansHeadline)
                         .padding(.top, .space20)
 
                     Text(verbatim: "Pick a starting point. You can change everything on the next step.")
-                        .font(.scoutRow)
+                        .font(.sansRow)
                         .foregroundStyle(Color.textMuted)
                         .padding(.top, .space8)
                         .bottomSpacing(.space8, separator: Separator())
@@ -32,12 +32,16 @@ struct AlertTemplateListView: View {
                         let watch = AlertDraft.Watch.allCases[index]
 
                         NavigationLink(value: watch) {
-                            AlertTemplateRow(watch: watch, separator: index < AlertDraft.Watch.allCases.count - 1 ? Separator() : nil)
+                            AlertTemplateRow(watch: watch)
                         }
                         .buttonStyle(.solid)
+
+                        if index < AlertDraft.Watch.allCases.count - 1 {
+                            Separator()
+                        }
                     }
                 }
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
             }
             .scrollIndicators(.hidden)
             .background(Color.surface)
@@ -66,9 +70,8 @@ struct AlertTemplateListView: View {
     }
 }
 
-private struct AlertTemplateRow: View {
+struct AlertTemplateRow: View {
     let watch: AlertDraft.Watch
-    let separator: Separator?
 
     var body: some View {
         HStack(alignment: .top, spacing: .space12) {
@@ -80,17 +83,19 @@ private struct AlertTemplateRow: View {
 
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: watch.templateTitle)
-                    .font(.scoutTitle)
+                    .font(.sansTitle)
+                    .lineLimit(1)
 
                 Text(verbatim: watch.templateDetail)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
+                    .lineLimit(2)
+                    .lineSpacing(3)
                     .foregroundStyle(Color.textMuted)
             }
 
             Spacer(minLength: 0)
         }
-        .padding(.top, .space12)
-        .bottomSpacing(.space12, separator: separator)
+        .frame(height: .rowDetailed)
         .contentShape(Rectangle())
     }
 

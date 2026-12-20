@@ -17,6 +17,35 @@ import Testing
 
 @Suite("Native activity from visit gaps")
 struct NativeActivityTests {
+    @Test("The Home window retains rolling counts with fewer vector reads", arguments: [false, true])
+    func homeWindow(stamped: Bool) async throws {
+        var visits = (0..<402).map { Visit(device: $0 % 7, offset: $0, gap: $0 < 7 ? 30 : 7) }
+        // This device contributes to the first MAU only, 29 days after its visit.
+        visits.append(Visit(device: 8, offset: 336, gap: 30))
+        let records = visits.flatMap { visit in
+            stamped ? [visit.session(version: "2.0"), visit.gapRecord] : [visit.visitRecord]
+        }
+
+        let cloud = ScoutDBTesting.InMemoryDatabase()
+        let database = try await makeDatabase(cloud: cloud, records: records)
+        let recent = day(365)..<day(402)
+        let expected = ActivityPoint.points(visits: visits.map(\.datedID), in: recent)
+
+        cloud.resetRequests()
+        let full = try await database.activity(in: day(30)..<day(402))
+        let original = cloud.requests
+        #expect(full.suffix(37).map(\.values) == expected.map(\.values))
+
+        cloud.resetRequests()
+        let points = try await database.activity(in: recent)
+        #expect(points.map(\.values) == expected.map(\.values))
+        #expect(points.first?.mau == 8)
+        #expect(points.last?.mau == 7)
+        #expect(cloud.requests.records < original.records)
+        #expect(cloud.requests[.query] == 0)
+        #expect(cloud.requests[.continuation] == 0)
+    }
+
     @Test("Activity of devices that stamp gaps comes from the gap series alone")
     func stampedActivity() async throws {
         let visits = makeVisits()
@@ -40,7 +69,7 @@ struct NativeActivityTests {
         }
         let database = try await makeDatabase(cloud: ScoutDBTesting.InMemoryDatabase(), records: records)
 
-        for range in [day(0)..<day(90), day(20)..<day(60), day(70)..<day(90)] {
+        for range in [day(0)..<day(90), day(20)..<day(60), day(53)..<day(90), day(70)..<day(90)] {
             let expected = ActivityPoint.points(visits: visits.map(\.datedID), in: range)
 
             #expect(!expected.isEmpty)

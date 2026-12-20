@@ -22,14 +22,14 @@ struct IncidentTileView<Element: Incident>: View {
             headline
 
             Text(verbatim: tile.name)
-                .font(.scoutValue)
+                .font(.monoValue)
                 .foregroundStyle(Color.textPrimary)
-                .lineLimit(1)
+                .fadingLine(width: .space12)
 
             Text(verbatim: tile.subtitle)
-                .font(.scoutMonoCaption)
+                .font(.monoCaption)
                 .foregroundStyle(Color.textMuted)
-                .lineLimit(1)
+                .fadingLine(width: .space12)
 
             bars
                 .padding(.top, .space4)
@@ -45,8 +45,8 @@ struct IncidentTileView<Element: Incident>: View {
     private var headline: some View {
         HStack(alignment: .firstTextBaseline, spacing: .space8) {
             Text(verbatim: "\(tile.count)")
-                .font(.scoutNumberXL)
-                .foregroundStyle(tile.isAccented ? Element.kind.detailColor : Color.textPrimary)
+                .font(.roundedNumberXL)
+                .foregroundStyle(tile.isAccented ? Element.kind.textColor : Color.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
@@ -54,8 +54,8 @@ struct IncidentTileView<Element: Incident>: View {
 
             if let change = tile.changeLabel {
                 Text(verbatim: change)
-                    .font(.scoutCaptionStrong)
-                    .foregroundStyle(tile.isAccented ? Element.kind.detailColor : Color.fillLevel)
+                    .font(.sansCaptionStrong)
+                    .foregroundStyle(tile.isAccented ? Element.kind.textColor : Color.textMuted)
                     .lineLimit(1)
             }
         }
@@ -112,7 +112,7 @@ struct IncidentTileView<Element: Incident>: View {
                 )
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
     .navigationTitle(en: "Crashes")

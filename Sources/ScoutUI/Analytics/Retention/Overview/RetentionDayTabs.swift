@@ -30,7 +30,7 @@ struct RetentionDayTabs: View {
 
                 Rectangle()
                     .fill(Color.fillSuccess)
-                    .frame(height: .ruleThick)
+                    .frame(height: .strokeThick)
                     .clipShape(shape)
                     .padding(.horizontal, .space10)
             }
@@ -45,18 +45,18 @@ struct RetentionDayTabs: View {
 
         return VStack(alignment: .leading, spacing: .space2) {
             Text(verbatim: item.title)
-                .font(isActive ? .scoutCaptionStrong : .scoutCaption)
+                .font(isActive ? .sansCaptionStrong : .sansCaption)
                 .foregroundStyle(isActive ? Color.textPrimary : Color.textMuted)
 
             if let metric {
                 Text(verbatim: metric.rateLabel)
-                    .font(.scoutNumberM)
+                    .font(.roundedNumberM)
                     .monospacedDigit()
                     .frame(height: 26)
 
                 Text(verbatim: metric.pointsLabel)
-                    .font(.scoutFootnoteStrong)
-                    .foregroundStyle(metric.isRising ? Color.trendPositive : Color.textMuted)
+                    .font(.sansCaptionStrong)
+                    .foregroundStyle(metric.isRising ? Color.textSuccess : Color.textMuted)
                     .frame(height: 14)
             } else {
                 SkeletonBar(width: 46, height: 14, delay: 0.16)
@@ -75,13 +75,13 @@ struct RetentionDayTabs: View {
     ScrollView {
         LazyVStack(alignment: .leading, spacing: 0) {
             RetentionDayTabs(overview: RetentionOverview(cohorts: .samples), day: .constant(.day7))
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
                 .zIndex(1)
 
             SectionGap()
 
             RetentionDayTabs(overview: nil, day: .constant(.day7))
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
         }
     }
     .scrollIndicators(.hidden)

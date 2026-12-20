@@ -16,15 +16,15 @@ extension MetricsListView {
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 RangeStrip(selection: $range, ranges: MetricRange.allCases, title: \.title)
-                    .padding(.horizontal, -.gutter)
+                    .padding(.horizontal, -.spaceGutter)
 
                 SectionGap()
                     .padding(.top, .space12)
-                    .padding(.horizontal, -.gutter)
+                    .padding(.horizontal, -.spaceGutter)
 
                 grid
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "Loading"))
         }
@@ -46,13 +46,13 @@ extension MetricsListView {
 
             return MetricTileLayout(isLeading: isLeading) {
                 SkeletonBar(width: nameWidth, height: 9, delay: delay)
-                    .matchingLineHeight(.scoutCode)
+                    .matchingLineHeight(.monoValue)
 
                 HStack(spacing: .space6) {
                     SkeletonBar(width: 74, height: 20, delay: delay)
-                        .matchingLineHeight(.scoutNumberM)
+                        .matchingLineHeight(.roundedNumberM)
                     SkeletonBar(width: 28, height: 6, delay: delay)
-                        .matchingLineHeight(.scoutFootnote)
+                        .matchingLineHeight(.sansMicro)
                 }
 
                 SkeletonBar(height: 28, delay: delay, cornerRadius: .radiusBadge, fill: .surfaceGrey)

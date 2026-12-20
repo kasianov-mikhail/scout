@@ -20,8 +20,8 @@ struct RangeStrip<Value: Hashable>: View {
                     selection = range
                 } label: {
                     Text(verbatim: title(range))
-                        .font(.scoutNumberL)
-                        .foregroundStyle(range == selection ? Color.textPrimary : Color.pending)
+                        .font(.roundedNumberL)
+                        .foregroundStyle(range == selection ? Color.textPrimary : Color.textPeriod)
                 }
                 .buttonStyle(.solid)
                 .accessibilityAddTraits(range == selection ? .isSelected : [])

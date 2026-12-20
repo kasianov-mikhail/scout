@@ -14,6 +14,56 @@ import Testing
 @MainActor
 @Suite("Incident tiles provider")
 struct IncidentTilesProviderTests {
+    @Test("Hang tiles show peak duration without reading backtraces or symbols")
+    func hangSymbols() async throws {
+        let database = DatabaseStub()
+        let peak = Hang.stub(name: "Layout", duration: 9)
+        database.add(peak.record, Hang.stub(name: "Layout", duration: 2).record, Hang.stub(name: "Save").record)
+        let stub = BacktraceStub()
+        try database.add(stub.makeBacktrace(incident: peak.id), stub.makeSymbols())
+        let provider = IncidentTilesProvider<Hang>()
+
+        for _ in 0..<2 {
+            let tiles = try await provider.fetch(in: database)
+            #expect(tiles.map(\.name) == ["Layout", "Save"])
+            #expect(tiles.map(\.count) == [2, 1])
+            #expect(tiles.first?.subtitle == "Severe · up to 9.0 s")
+            #expect(database.readCount(of: BacktraceRecord.recordType) == 0)
+            #expect(database.readCount(of: BundledSymbols.fileType) == 0)
+        }
+    }
+
+    @Test("Hang tiles skip backtraces for both an empty feed and a full page with a cursor", arguments: [0, defaultRecordPageSize + 1])
+    func hangPages(count: Int) async throws {
+        let database = DatabaseStub()
+        for _ in 0..<count {
+            database.add(Hang.stub().record)
+        }
+
+        let tiles = try await IncidentTilesProvider<Hang>().fetch(in: database)
+        #expect(tiles.map(\.count) == (count == 0 ? [] : [defaultRecordPageSize]))
+        #expect(database.readCount(of: Hang.recordType) == 1)
+        #expect(database.readCount(of: BacktraceRecord.recordType) == 0)
+        #expect(database.readCount(of: BundledSymbols.fileType) == 0)
+    }
+
+    @Test("Crash and resource tiles show the symbol from the backtrace")
+    func symbolSubtitles() async throws {
+        func check<Element: RecordDecodable & Incident>(_ incident: Element) async throws {
+            let database = DatabaseStub()
+            let stub = BacktraceStub()
+            try database.add(incident.record, stub.makeBacktrace(incident: incident.id), stub.makeSymbols())
+
+            let tiles = try await IncidentTilesProvider<Element>().fetch(in: database)
+            #expect(tiles.map(\.subtitle) == ["main"])
+            #expect(database.readCount(of: BacktraceRecord.recordType) == 1)
+            #expect(database.readCount(of: BundledSymbols.fileType) == 1)
+        }
+
+        try await check(Crash.stub())
+        try await check(ResourceException.sample)
+    }
+
     @Test("The list falls back to the loaded page when the index is missing")
     func missingIndex() async throws {
         let database = DatabaseStub()

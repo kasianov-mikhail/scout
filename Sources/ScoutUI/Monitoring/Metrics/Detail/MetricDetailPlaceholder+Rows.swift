@@ -24,7 +24,7 @@ extension MetricDetailPlaceholder {
         return VStack(spacing: 0) {
             HStack(spacing: .space8) {
                 Text(verbatim: range.rowLabel(date: date))
-                    .font(.scoutValue)
+                    .font(.monoValue)
                     .monospacedDigit()
                     .foregroundStyle(Color.textMuted)
                     .frame(width: 56, alignment: .leading)
@@ -35,7 +35,7 @@ extension MetricDetailPlaceholder {
 
                     if isCurrent {
                         Text(verbatim: "so far")
-                            .font(.scoutFootnote)
+                            .font(.sansMicro)
                             .foregroundStyle(Color.textMuted)
                             .frame(width: 34, alignment: .leading)
                     }
@@ -52,7 +52,7 @@ extension MetricDetailPlaceholder {
                         .frame(width: 48, alignment: .trailing)
                 }
             }
-            .frame(height: .rowTable)
+            .frame(height: .rowCompact)
 
             if index < dates.count - 1 {
                 Separator.dashed

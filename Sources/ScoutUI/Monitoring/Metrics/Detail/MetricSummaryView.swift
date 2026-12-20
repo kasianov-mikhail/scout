@@ -15,18 +15,18 @@ struct MetricSummaryView: View {
         VStack(alignment: .leading, spacing: .space2) {
             HStack(alignment: .firstTextBaseline, spacing: .space8) {
                 Text(verbatim: summary.value)
-                    .font(.scoutNumberXL)
+                    .font(.roundedNumberXL)
                     .monospacedDigit()
 
                 Text(verbatim: summary.unit)
-                    .font(.scoutRow)
+                    .font(.sansRow)
                     .foregroundStyle(Color.textMuted)
                     .lineLimit(1)
             }
 
             if let detail = summary.detail {
                 Text(verbatim: detail)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(summary.tone.color)
             }
         }
@@ -39,11 +39,11 @@ extension MetricTone {
     var color: Color {
         switch self {
         case .positive:
-            .trendPositive
+            .textSuccess
         case .neutral:
-            Color.fillLevel
+            Color.textMuted
         case .warning:
-            .hangText
+            .textWarning
         }
     }
 }
@@ -60,7 +60,7 @@ extension MetricTone {
                 )
             )
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

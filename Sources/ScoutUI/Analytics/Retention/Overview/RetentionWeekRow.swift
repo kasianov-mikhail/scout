@@ -16,7 +16,7 @@ struct RetentionWeekRow: View {
         VStack(spacing: 0) {
             HStack(spacing: .space8) {
                 Text(verbatim: week.label)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .frame(width: 52, alignment: .leading)
 
                 RetentionBar(week: week, maxInstalls: maxInstalls)
@@ -25,7 +25,7 @@ struct RetentionWeekRow: View {
                     .frame(width: 76, alignment: .trailing)
             }
             .lineLimit(1)
-            .frame(height: .rowTable)
+            .frame(height: .rowRegular)
 
             if showsDivider {
                 Separator.dashed
@@ -41,7 +41,7 @@ struct RetentionWeekRow: View {
                 RetentionWeekRow(week: week, maxInstalls: [RetentionWeek].samples.maxInstalls, showsDivider: week.kept != nil)
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

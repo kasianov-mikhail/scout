@@ -52,10 +52,10 @@ struct DeviceDetailView: View {
             subtitle(detail.summary)
                 .padding(.top, .space4)
                 .bottomSpacing(.space12, separator: Separator())
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             stats(detail)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             SessionsSection(detail: detail, deviceID: provider.device.id)
 
@@ -77,7 +77,7 @@ struct DeviceDetailView: View {
                 DeviceActivityChart(points: detail.activity, showsCounts: detail.range != .month)
 
                 Text(verbatim: detail.activityCaption)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space12)
             }
@@ -89,7 +89,7 @@ struct DeviceDetailView: View {
                 UsageGrid(usage: detail.usage)
 
                 Text(verbatim: detail.usageCaption)
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .padding(.top, .space12)
             }
@@ -98,7 +98,7 @@ struct DeviceDetailView: View {
 
     private func subtitle(_ summary: DeviceSummary) -> some View {
         Text(verbatim: "\(summary.modelName) · \(summary.osVersion) · seen \(summary.lastSeen.relativeString)")
-            .font(.scoutRow)
+            .font(.sansRow)
             .foregroundStyle(Color.textMuted)
             .lineLimit(2)
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -24,12 +24,12 @@ struct MetricDistributionDetailView<H: QuantileHistogram>: View {
         self.telemetry = telemetry
         self._range = range
         self._quantile = State(wrappedValue: telemetry == .timer ? .p90 : .p50)
-        self._provider = StateObject(wrappedValue: MetricDistributionProvider(result, name: name, categories: categories))
+        self._provider = StateObject(wrappedValue: MetricDistributionProvider(result, name: name, categories: categories, range: range.wrappedValue))
     }
 
     var body: some View {
         Group {
-            if let error = provider.error {
+            if case .failure(let error) = result {
                 ErrorView(error: error) {
                     await provider.fetchAgain(in: database)
                 }
@@ -45,7 +45,7 @@ struct MetricDistributionDetailView<H: QuantileHistogram>: View {
                 }
             } else {
                 ScrollView {
-                    if case .success(let distribution) = provider.result {
+                    if case .success(let distribution) = result {
                         content(distribution)
                             .transition(.opacity)
                     } else {
@@ -56,13 +56,19 @@ struct MetricDistributionDetailView<H: QuantileHistogram>: View {
                 .scrollIndicators(.hidden)
             }
         }
-        .animation(.easeOut(duration: 0.2), value: provider.isLoading)
-        .loadingInk(isLoading: provider.isLoading)
-        .fetchTask([provider])
+        .animation(.easeOut(duration: 0.2), value: result == nil)
+        .loadingInk(isLoading: result == nil)
+        .task(id: range) { [range] in
+            await provider.load(range, in: database)
+        }
+    }
+
+    private var result: ProviderResult<MetricDistribution<H>>? {
+        provider.range == range ? provider.result : nil
     }
 
     private var isEmpty: Bool {
-        guard case .success(let distribution) = provider.result else {
+        guard case .success(let distribution) = result else {
             return false
         }
         return distribution.histogram(range: range, now: Date()).total == 0
@@ -88,24 +94,24 @@ struct MetricDistributionDetailView<H: QuantileHistogram>: View {
                 selection: $quantile
             )
             .padding(.top, .space4)
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
 
             Text(verbatim: "\(samples.formatted(.number.locale(Locale(identifier: "en_US")))) samples · change \(range.headlineComparison)")
-                .font(.scoutCaption)
+                .font(.sansCaption)
                 .foregroundStyle(Color.textMuted)
                 .padding(.top, .space8)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             MetricChart(buckets: buckets, style: .line(filled: true), format: format)
                 .padding(.top, .space16)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             MetricAxisLabels(labels: range.axisLabels(now: now))
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             MetricLegend(title: range.previousTitle, note: nil)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             Section {
                 Header(title: "Distribution", note: distributionCaption)

@@ -23,7 +23,6 @@ extension HomeActivitySection {
                     values: HomeActivitySelection.allCases,
                     isSelected: { _ in false },
                     isLoading: true,
-                    spacing: 0,
                     onSelect: nil
                 ) { kind, _ in
                     metric(kind: kind)
@@ -42,7 +41,7 @@ extension HomeActivitySection {
         private var stickiness: some View {
             HStack(spacing: .space4) {
                 Text(verbatim: "Stickiness")
-                    .font(.scoutCaption)
+                    .font(.sansCaption)
                     .foregroundStyle(Color.textMuted)
                     .lineLimit(1)
 
@@ -55,14 +54,14 @@ extension HomeActivitySection {
         private func metric(kind: HomeActivitySelection) -> some View {
             VStack(alignment: .leading, spacing: .space2) {
                 Text(verbatim: kind.title.uppercased())
-                    .font(.scoutCaptionStrong)
+                    .font(.sansCaptionStrong)
                     .foregroundStyle(Color.textMuted)
 
                 SkeletonBar(width: 74, height: 17, delay: 0.4)
                     .frame(height: 34)
 
                 SkeletonBar(width: 46, height: 8, delay: 0.48)
-                    .matchingLineHeight(.scoutCaption)
+                    .matchingLineHeight(.sansCaption)
             }
             .padding(.bottom, .space10)
         }

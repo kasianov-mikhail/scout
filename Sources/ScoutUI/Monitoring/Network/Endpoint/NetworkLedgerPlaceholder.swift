@@ -18,7 +18,7 @@ struct NetworkLedgerPlaceholder: View {
             NetworkEndpointHeader.Placeholder()
 
             SectionGap()
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             NetworkLedgerHeader(primary: primary)
 
@@ -26,7 +26,7 @@ struct NetworkLedgerPlaceholder: View {
                 NetworkLedgerRowView.Placeholder(index: index, showsDivider: index < 13)
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "Loading"))
     }

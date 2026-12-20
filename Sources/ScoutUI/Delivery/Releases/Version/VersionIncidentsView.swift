@@ -35,13 +35,13 @@ struct VersionIncidentsView<Element: RecordDecodable & Incident, Destination: Vi
                         PaginationFooter {
                             await provider.fetchMore(cursor: cursor, in: database)
                         }
-                        .padding(.horizontal, .gutter)
+                        .padding(.horizontal, .spaceGutter)
                     }
                 } else if let error = provider.error {
                     ErrorRow(description: error.localizedDescription) {
                         await provider.fetchAgain(in: database)
                     }
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                 } else {
                     RingIndicator()
                         .frame(maxWidth: .infinity)
@@ -85,10 +85,9 @@ private struct IncidentIssuesSection<Element: Incident, Destination: View>: View
             } label: {
                 HStack(spacing: .space8) {
                     Text(verbatim: group.name)
-                        .font(.scoutEventName)
-                        .lineLimit(1)
+                        .font(.monoEventName)
+                        .fadingLine()
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .fadingEdge(width: 28)
 
                     CountBadge(
                         count: group.count,

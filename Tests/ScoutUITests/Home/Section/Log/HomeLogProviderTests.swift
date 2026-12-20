@@ -36,6 +36,23 @@ struct HomeLogProviderTests {
         #expect(span.points { $0 == Crash.recordType }.total == 2)
         #expect(span.metricCount == 2)
         #expect(database.seriesReadCount == 4)
+        #expect(database.deviceReadCount == 0)
+    }
+
+    @Test("Empty telemetry loads and refreshes without reading devices")
+    func emptyTelemetry() async throws {
+        let database = DatabaseStub()
+        let provider = HomeLogProvider(period: .today)
+
+        await provider.fetchIfNeeded(in: database)
+        await provider.fetchIfNeeded(in: database)
+        #expect(database.seriesReadCount == 4)
+        #expect(database.deviceReadCount == 0)
+
+        await provider.fetchLatest(in: database)
+        #expect(try provider.result?.get().series.isEmpty == true)
+        #expect(database.seriesReadCount == 8)
+        #expect(database.deviceReadCount == 0)
     }
 
     @Test("Fetch reads crashes but not sessions from the lifecycle counters")
@@ -143,7 +160,7 @@ struct HomeLogProviderTests {
 
     @Test("A failed fetch clears the report of the period")
     func failureClearsReport() {
-        let provider = HomeLogProvider(acrossAllPeriods: LogSnapshot(series: [], deviceCounts: []))
+        let provider = HomeLogProvider(acrossAllPeriods: LogSnapshot(series: []))
         #expect(provider.report != nil)
 
         provider.result = .failure(LogFailure())
