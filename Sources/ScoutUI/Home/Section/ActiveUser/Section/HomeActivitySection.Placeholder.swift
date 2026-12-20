@@ -23,7 +23,6 @@ extension HomeActivitySection {
                     values: HomeActivitySelection.allCases,
                     isSelected: { _ in false },
                     isLoading: true,
-                    spacing: 0,
                     onSelect: nil
                 ) { kind, _ in
                     metric(kind: kind)

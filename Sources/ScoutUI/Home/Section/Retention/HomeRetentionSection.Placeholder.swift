@@ -20,7 +20,7 @@ extension HomeRetentionSection {
 
                 SkeletonBar(width: 194, height: 8, delay: 1.52)
                     .matchingLineHeight(.sansCaption)
-                    .padding(.top, .space4)
+                    .padding(.top, .space10)
             }
         }
 

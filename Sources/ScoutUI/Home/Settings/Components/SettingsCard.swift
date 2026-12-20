@@ -35,6 +35,7 @@ struct SettingsReadoutRow: View {
     var caption: String? = nil
     var captionSkeletonWidth: CGFloat? = nil
     var skeletonWidth: CGFloat = 74
+    var horizontalPadding: CGFloat = .space8
 
     var body: some View {
         HStack(alignment: value == nil ? .center : .firstTextBaseline, spacing: .space4) {
@@ -57,7 +58,7 @@ struct SettingsReadoutRow: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, .space8)
+        .padding(.horizontal, horizontalPadding)
         .frame(height: .rowRegular)
     }
 }
