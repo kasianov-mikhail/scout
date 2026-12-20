@@ -86,28 +86,11 @@ struct EntityCatalogTests {
 
     @Test("Definitions exist for every syncable record type")
     func coverage() {
-        let entities = [
-            EventEntry.recordType,
-            SessionEntry.recordType,
-            VisitEntry.recordType,
-            VisitGapEntry.recordType,
-            LaunchEntry.recordType,
-            InstallEntry.recordType,
-            DeviceEntry.recordType,
-            VersionEntry.recordType,
-            FirstSeenEntry.recordType,
-            RetentionMarkEntry.recordType,
-            CrashEntry.recordType,
-            ScreenEntry.recordType,
-            ConditionEntry.recordType,
-            BacktraceEntry.recordType,
-            BundledSymbols.indexType,
-            BundledSymbols.fileType,
-            IntMetricsEntry.recordType,
-            DoubleMetricsEntry.recordType,
-        ]
-        for entity in entities {
-            #expect(CatalogEntry.entries.first { $0.entity == entity } != nil)
+        let delivered = SyncableEntry.deliverableTypes.map { $0.recordType }
+        let symbols = [BundledSymbols.indexType, BundledSymbols.fileType]
+
+        for entity in delivered + symbols {
+            #expect(CatalogEntry.entries.contains { $0.entity == entity })
         }
     }
 
