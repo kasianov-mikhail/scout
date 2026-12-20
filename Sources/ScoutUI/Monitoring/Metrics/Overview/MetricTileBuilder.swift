@@ -27,8 +27,8 @@ extension MetricTileBuilder {
         var tiles: [MetricTile] = []
         tiles += sumTiles(series: intSeries, telemetry: .counter)
         tiles += sumTiles(series: floatingSeries, telemetry: .floatingCounter)
-        tiles += distributionTiles(type: LatencyHistogram.self, telemetry: .timer)
-        tiles += distributionTiles(type: RecorderHistogram.self, telemetry: .recorder)
+        tiles += distributionTiles(type: LatencyHistogram.self)
+        tiles += distributionTiles(type: RecorderHistogram.self)
         tiles += meterTiles
 
         return tiles.sorted { lhs, rhs in
@@ -62,7 +62,7 @@ extension MetricTileBuilder {
             .filter { $0.value > 0 }
     }
 
-    private func distributionTiles<H: QuantileHistogram>(type: H.Type, telemetry: Telemetry.Export) -> [MetricTile] {
+    private func distributionTiles<H: TelemetryHistogram>(type: H.Type) -> [MetricTile] {
         let series = intSeries.filter { item in
             guard let category = item.category else {
                 return false
@@ -83,7 +83,7 @@ extension MetricTileBuilder {
 
             return MetricTile(
                 name: name,
-                telemetry: telemetry,
+                telemetry: H.telemetry,
                 value: combined.percentile(0.5) ?? 0,
                 series: values
             )

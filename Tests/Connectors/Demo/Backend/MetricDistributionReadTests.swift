@@ -28,7 +28,7 @@ struct MetricDistributionReadTests {
         try await checkReads(RecorderHistogram.self, categories: RecorderBuckets.categories)
     }
 
-    private func checkReads<H: QuantileHistogram>(_ type: H.Type, categories: [String]) async throws {
+    private func checkReads<H: TelemetryHistogram>(_ type: H.Type, categories: [String]) async throws {
         let cloud = ScoutDBTesting.InMemoryDatabase()
         let registry = SchemaRegistry(database: cloud)
         let store = EntityStore(database: cloud, registry: registry)
@@ -46,7 +46,7 @@ struct MetricDistributionReadTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let cache = RecordCache(storage: RecordCacheStorage(directory: directory))
         let database = CachingDatabase(base: native, scope: "test", cache: cache, now: { [now] in now }, types: [])
-        let provider = MetricDistributionProvider<H>(name: name, categories: categories, range: .today, now: { now })
+        let provider = MetricDistributionProvider<H>(name: name, range: .today, now: { now })
 
         cloud.resetRequests()
         await provider.load(.today, in: database)

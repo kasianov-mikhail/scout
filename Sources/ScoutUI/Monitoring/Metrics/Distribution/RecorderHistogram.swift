@@ -12,14 +12,16 @@ import Scout
 struct RecorderHistogram: Equatable {
     var counts: [Int]
 
-    static let bucketCount = RecorderBuckets.categories.count
+    static let bucketCount = categories.count
 
     init() {
         counts = Array(repeating: 0, count: Self.bucketCount)
     }
 }
 
-extension RecorderHistogram: QuantileHistogram {
+extension RecorderHistogram: TelemetryHistogram {
+    static let telemetry = Telemetry.Export.recorder
+    static let categories = RecorderBuckets.categories
     static let bounds = RecorderBuckets.bounds.map(Double.init)
 
     static func bucketIndex(of category: String) -> Int? {

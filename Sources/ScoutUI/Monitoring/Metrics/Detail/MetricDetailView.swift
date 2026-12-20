@@ -33,19 +33,9 @@ struct MetricDetailView: View {
         case .floatingCounter, .meter:
             MetricSeriesDetailView<Double>(name: name, telemetry: telemetry, range: $range)
         case .timer:
-            MetricDistributionDetailView<LatencyHistogram>(
-                name: name,
-                telemetry: telemetry,
-                categories: LatencyBuckets.categories,
-                range: $range
-            )
+            MetricDistributionDetailView<LatencyHistogram>(name: name, range: $range)
         case .recorder:
-            MetricDistributionDetailView<RecorderHistogram>(
-                name: name,
-                telemetry: telemetry,
-                categories: RecorderBuckets.categories,
-                range: $range
-            )
+            MetricDistributionDetailView<RecorderHistogram>(name: name, range: $range)
         }
     }
 }

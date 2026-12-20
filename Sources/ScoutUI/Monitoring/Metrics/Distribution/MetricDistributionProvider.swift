@@ -10,17 +10,15 @@ import Foundation
 import Scout
 
 @MainActor
-final class MetricDistributionProvider<H: QuantileHistogram>: ObservableObject, SeriesProvider {
+final class MetricDistributionProvider<H: TelemetryHistogram>: ObservableObject, SeriesProvider {
     @Published var result: ProviderResult<MetricDistribution<H>>?
     private(set) var range: MetricRange
 
     private let name: String
-    private let categories: [String]
     private let now: () -> Date
 
-    init(_ result: ProviderResult<Output>? = nil, name: String, categories: [String], range: MetricRange = .today, now: @escaping () -> Date = Date.init) {
+    init(_ result: ProviderResult<Output>? = nil, name: String, range: MetricRange = .today, now: @escaping () -> Date = Date.init) {
         self.name = name
-        self.categories = categories
         self.result = result
         self.range = range
         self.now = now
@@ -47,7 +45,7 @@ final class MetricDistributionProvider<H: QuantileHistogram>: ObservableObject, 
 
         let query = MetricDistributionQuery(
             name: name,
-            categories: categories,
+            categories: H.categories,
             bucket: selection.bucket,
             range: previous.lowerBound..<min(current.upperBound, timestamp.startOfDay.addingDay())
         )
@@ -60,4 +58,9 @@ final class MetricDistributionProvider<H: QuantileHistogram>: ObservableObject, 
 
         return MetricDistribution(series: series)
     }
+}
+
+protocol TelemetryHistogram: QuantileHistogram {
+    static var telemetry: Telemetry.Export { get }
+    static var categories: [String] { get }
 }

@@ -42,9 +42,7 @@ import Testing
     }
 
     @Test func timerDistributionLightsUp() async throws {
-        let distribution = try await MetricDistributionProvider<LatencyHistogram>(
-            name: DemoMetrics.timers[0], categories: LatencyBuckets.categories
-        ).fetch(in: database)
+        let distribution = try await MetricDistributionProvider<LatencyHistogram>(name: DemoMetrics.timers[0]).fetch(in: database)
         #expect(!distribution.isEmpty)
     }
 
