@@ -25,12 +25,8 @@ struct NetworkView: View {
             .loadingInk(isLoading: provider.isLoading)
             .navigationTitle(en: "Network")
             .inlineNavigationTitle(divider: nil)
-            .task(id: provider.query) {
-                await provider.fetchIfNeeded(in: database)
-            }
-            .onChange(of: range) { newValue in
-                provider.result = nil
-                provider.query = NetworkQuery(range: newValue)
+            .task(id: range) {
+                await provider.follow(range, in: database)
             }
     }
 
@@ -93,7 +89,7 @@ struct NetworkView: View {
 
             ForEach(endpoints) { endpoint in
                 NavigationLink {
-                    NetworkEndpointView(name: endpoint.name, initialRange: range)
+                    NetworkEndpointView(name: endpoint.name, initialRange: range, overview: provider)
                 } label: {
                     NetworkEndpointRow(endpoint: endpoint, maxRequests: maxRequests)
                 }
