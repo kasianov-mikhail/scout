@@ -88,24 +88,24 @@ struct MetricDistributionDetailView<H: QuantileHistogram>: View {
                 selection: $quantile
             )
             .padding(.top, .space4)
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
 
             Text(verbatim: "\(samples.formatted(.number.locale(Locale(identifier: "en_US")))) samples · change \(range.headlineComparison)")
                 .font(.sansCaption)
                 .foregroundStyle(Color.textMuted)
                 .padding(.top, .space8)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             MetricChart(buckets: buckets, style: .line(filled: true), format: format)
                 .padding(.top, .space16)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             MetricAxisLabels(labels: range.axisLabels(now: now))
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             MetricLegend(title: range.previousTitle, note: nil)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             Section {
                 Header(title: "Distribution", note: distributionCaption)

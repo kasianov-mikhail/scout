@@ -69,7 +69,7 @@ struct SessionOverviewContent: View {
                         }
 
                         Separator()
-                            .padding(.horizontal, .gutter)
+                            .padding(.horizontal, .spaceGutter)
 
                         dayStatistics(day: day)
                     }
@@ -111,6 +111,6 @@ struct SessionOverviewContent: View {
                 .frame(height: .rowRegular)
                 .zoomSource("dayStatistics", in: zoom)
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
 }

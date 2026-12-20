@@ -75,13 +75,13 @@ struct RetentionDayTabs: View {
     ScrollView {
         LazyVStack(alignment: .leading, spacing: 0) {
             RetentionDayTabs(overview: RetentionOverview(cohorts: .samples), day: .constant(.day7))
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
                 .zIndex(1)
 
             SectionGap()
 
             RetentionDayTabs(overview: nil, day: .constant(.day7))
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
         }
     }
     .scrollIndicators(.hidden)

@@ -68,7 +68,7 @@ struct DemoStartView: View {
                     .padding(.top, 14)
             }
             .padding(.top, 98)
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
 
             Spacer(minLength: 0)
 
@@ -88,7 +88,7 @@ struct DemoStartView: View {
                 }
                 .buttonStyle(.solid)
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .padding(.bottom, 30)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

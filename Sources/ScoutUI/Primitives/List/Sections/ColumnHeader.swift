@@ -49,7 +49,7 @@ extension View {
             }
             .columnHeaderStyle(topPadding: 12)
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

@@ -19,7 +19,7 @@ extension SessionTimelineView {
                     }
 
                     Separator()
-                        .padding(.horizontal, .gutter)
+                        .padding(.horizontal, .spaceGutter)
 
                     Section {
                         chips
@@ -31,7 +31,7 @@ extension SessionTimelineView {
                     } content: {
                         ForEach(rows.indices, id: \.self) { index in
                             SessionSkeletonRowView(row: rows[index], delay: Double(index) * 0.08 + 0.24)
-                                .padding(.horizontal, -.gutter)
+                                .padding(.horizontal, -.spaceGutter)
                         }
                     }
                 }

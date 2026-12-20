@@ -27,7 +27,7 @@ struct ConnectionRow: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .frame(height: .rowRegular)
 
             .background {
@@ -47,8 +47,8 @@ struct ConnectionRow: View {
         ConnectionRow(connection: [Connection].samples[0], isActive: true, action: {})
 
         Separator()
-            .padding(.leading, .gutter + .space16 + .space8)
-            .padding(.trailing, .gutter)
+            .padding(.leading, .spaceGutter + .space16 + .space8)
+            .padding(.trailing, .spaceGutter)
 
         ConnectionRow(connection: [Connection].samples[1], isActive: false, action: {})
     }

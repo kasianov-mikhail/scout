@@ -37,7 +37,7 @@ struct EventRow: View {
                             .frame(width: 68, alignment: .trailing)
                     }
                 }
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
                 .frame(height: .rowRegular)
                 .contentShape(.rect)
             }
@@ -61,7 +61,7 @@ private let eventTimeFormatter = DateFormatter(format: "HH:mm:ss")
                     EventRow(event: event)
                 }
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
         .scrollIndicators(.hidden)
         .navigationTitle(en: "Events")

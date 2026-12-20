@@ -29,7 +29,7 @@ struct TimelineRow: View {
             if entry.showsSeparator {
                 Separator(color: .lineSubtle)
                     .padding(.leading, 72)
-                    .padding(.trailing, .gutter)
+                    .padding(.trailing, .spaceGutter)
             }
         }
         .background(alignment: .topLeading) {
@@ -70,7 +70,7 @@ struct TimelineRow: View {
             }
         }
         .padding(.leading, 72)
-        .padding(.trailing, .gutter)
+        .padding(.trailing, .spaceGutter)
         .frame(height: entry.height)
     }
 

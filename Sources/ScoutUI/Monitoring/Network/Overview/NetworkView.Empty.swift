@@ -20,11 +20,11 @@ extension NetworkView {
                 SectionGap()
 
                 previewRows
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 message
                     .padding(.top, .space24)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
             }
         }
 

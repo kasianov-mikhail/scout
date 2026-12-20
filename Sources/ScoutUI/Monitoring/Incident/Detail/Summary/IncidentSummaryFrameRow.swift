@@ -26,6 +26,6 @@ struct IncidentSummaryFrameRow: View {
         .font(frame.isApp ? .monoValueStrong : .monoValue)
         .foregroundStyle(frame.isApp ? Color.textPrimary : Color.textMuted)
         .lineLimit(1)
-        .frame(height: .codeStep)
+        .frame(height: .heightCodeLine)
     }
 }

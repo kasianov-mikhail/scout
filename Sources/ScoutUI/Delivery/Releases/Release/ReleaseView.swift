@@ -53,7 +53,7 @@ struct ReleaseView: View {
             ReleaseHero(detail: detail)
             ReleaseGrid(detail: detail)
             hangRate(detail.hangRate)
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
         }
     }
 

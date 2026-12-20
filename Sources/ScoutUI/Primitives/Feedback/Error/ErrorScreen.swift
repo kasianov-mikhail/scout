@@ -17,7 +17,7 @@ struct ErrorScreen<Content: View, Actions: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 actions()
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
                     .padding(.top, .space10)
                     .background(Color.surface)
             }

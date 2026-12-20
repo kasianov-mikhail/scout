@@ -110,7 +110,7 @@ struct BackendDetailView: View {
                     .padding(.top, 26)
                 }
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
         .scrollIndicators(.hidden)
         .hapticFeedback(.success, trigger: copyCount)

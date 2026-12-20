@@ -57,7 +57,7 @@ struct ErrorRow: View {
             ErrorRow(description: "The request timed out.") {}
             ErrorRow(description: "A much longer error description that explains what exactly went wrong while loading.") {}
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

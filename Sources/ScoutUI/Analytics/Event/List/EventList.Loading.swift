@@ -55,7 +55,7 @@ extension EventList {
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .frame(maxWidth: .infinity)
             .background {
                 LinearGradient(

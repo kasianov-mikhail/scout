@@ -20,7 +20,7 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
             }
 
             Separator()
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             Section {
                 cards

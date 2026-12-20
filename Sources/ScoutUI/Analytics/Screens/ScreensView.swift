@@ -19,11 +19,11 @@ struct ScreensView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 RangeStrip(selection: $period, ranges: [.today, .yesterday, .week, .month], title: \.title)
-                    .padding(.horizontal, -.gutter)
+                    .padding(.horizontal, -.spaceGutter)
 
                 content
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
         .scrollIndicators(.hidden)
         .navigationTitle(en: "Screens")
@@ -66,7 +66,7 @@ struct ScreensView: View {
                 .padding(.bottom, .space12)
 
             SectionGap()
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             HStack(spacing: .space8) {
                 ColumnHeader(title: "VIEWS ↓", color: .textLink)

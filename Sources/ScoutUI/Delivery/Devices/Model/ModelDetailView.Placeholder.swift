@@ -21,7 +21,7 @@ extension ModelDetailView {
                     .matchingLineHeight(.sansRow)
                     .padding(.top, .space4)
                     .padding(.bottom, .space12)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 Section(rowEdges: .bottom) {
                     Header(title: "OS Versions")

@@ -17,11 +17,11 @@ extension MetricsListView {
                     .padding(.top, .space12)
 
                 previewGrid
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
 
                 message
                     .padding(.top, .space12)
-                    .padding(.horizontal, .gutter)
+                    .padding(.horizontal, .spaceGutter)
             }
         }
 

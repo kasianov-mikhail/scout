@@ -18,7 +18,7 @@ extension AlertListView {
                     message
                         .padding(.top, .space20)
                 }
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
             }
             .scrollIndicators(.hidden)
         }

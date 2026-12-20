@@ -83,7 +83,7 @@ private struct ReleaseRing: View {
                     ReleaseRow(release: release, isLast: index == releases.count - 1)
                 }
             }
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
         }
         .scrollIndicators(.hidden)
         .navigationTitle(en: "Releases")

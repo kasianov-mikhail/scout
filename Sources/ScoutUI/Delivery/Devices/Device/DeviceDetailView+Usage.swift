@@ -44,7 +44,7 @@ struct UsageGrid: View {
             }
             .font(.monoCaption)
             .foregroundStyle(Color.textMuted)
-            .padding(.leading, .gutter)
+            .padding(.leading, .spaceGutter)
             .padding(.top, .space2)
         }
         .accessibilityElement(children: .ignore)

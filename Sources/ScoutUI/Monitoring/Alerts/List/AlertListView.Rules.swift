@@ -51,10 +51,10 @@ extension AlertListView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if provider.notificationsDenied, statuses.contains(where: \.rule.notifies) {
                     NotificationsDeniedRow()
-                        .padding(.horizontal, .gutter)
+                        .padding(.horizontal, .spaceGutter)
 
                     Separator()
-                        .padding(.horizontal, .gutter)
+                        .padding(.horizontal, .spaceGutter)
                 }
 
                 Section {
@@ -90,7 +90,7 @@ extension AlertListView {
                                 selected = status
                             }
                         )
-                        .padding(.horizontal, -.gutter)
+                        .padding(.horizontal, -.spaceGutter)
 
                         if index < statuses.count - 1 {
                             Separator()

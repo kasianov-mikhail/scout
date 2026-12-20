@@ -100,12 +100,12 @@ struct NetworkEndpointView: View {
 
         return LazyVStack(alignment: .leading, spacing: 0) {
             RangeStrip(selection: $range, ranges: ranges, title: \.detailTitle)
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             NetworkEndpointHeader(endpoint: endpoint, descriptor: range.descriptor)
 
             SectionGap()
-                .padding(.horizontal, -.gutter)
+                .padding(.horizontal, -.spaceGutter)
 
             NetworkLedgerHeader(primary: component.networkTitle)
 
@@ -124,7 +124,7 @@ struct NetworkEndpointView: View {
                 .buttonStyle(.solid)
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
 
     @ViewBuilder

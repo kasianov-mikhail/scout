@@ -23,7 +23,7 @@ struct ListTitle: View {
         LazyVStack(alignment: .leading, spacing: 0) {
             ListTitle(title: "Today")
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

@@ -65,7 +65,7 @@ struct RetentionDayRow: View {
                 )
             }
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
     }
     .scrollIndicators(.hidden)
 }

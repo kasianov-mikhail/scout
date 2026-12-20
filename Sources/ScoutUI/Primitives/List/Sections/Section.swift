@@ -22,14 +22,14 @@ struct Section<HeaderContent: View, Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             if let header {
                 SectionGap()
-                header.padding(.horizontal, .gutter)
+                header.padding(.horizontal, .spaceGutter)
             }
 
             VStack(alignment: .leading, spacing: 0) {
                 content
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, .gutter)
+            .padding(.horizontal, .spaceGutter)
             .padding(.top, rowEdges.contains(.top) ? 0 : .space12)
             .padding(.bottom, bottomPadding)
         }

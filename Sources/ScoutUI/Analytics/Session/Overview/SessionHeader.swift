@@ -17,7 +17,7 @@ struct SessionHeader: View {
             }
 
             Separator()
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
 
             Section {
                 chips

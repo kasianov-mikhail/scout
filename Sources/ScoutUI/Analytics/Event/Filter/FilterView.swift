@@ -26,7 +26,7 @@ struct FilterView: View {
                     FilterPeriodView(draft: draft)
                     FilterContextView(draft: draft)
                 }
-                .padding(.horizontal, .gutter)
+                .padding(.horizontal, .spaceGutter)
                 .padding(.top, .space22)
                 .padding(.bottom, .space16)
             }
@@ -53,7 +53,7 @@ struct FilterView: View {
             }
             .buttonStyle(.solid)
         }
-        .padding(.horizontal, .gutter)
+        .padding(.horizontal, .spaceGutter)
         .background(Color.surface)
     }
 
