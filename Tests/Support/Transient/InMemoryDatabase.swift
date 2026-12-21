@@ -25,8 +25,7 @@ final class InMemoryDatabase: DatabaseReader, DatabaseWriter, @unchecked Sendabl
     var writeErrors: [Error] = []
     var beforeWrite: (() async -> Void)?
 
-    /// Rejects a batch carrying any matching record, the way a backend refuses a
-    /// single malformed one while accepting everything sent alongside it.
+    /// A matching record rejects the entire batch before any records are stored.
     var reject: ((Record) -> Bool)?
 
     private(set) var writeCount = 0
