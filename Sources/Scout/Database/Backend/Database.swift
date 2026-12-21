@@ -11,11 +11,6 @@ package typealias Database = DatabaseReader & DatabaseWriter
 
 package typealias DatabaseReader = SeriesReader & AudienceReader & DeviceReader & IncidentReader & RecordReader
 
-package protocol DatabaseWriter: Sendable {
-    func write(record: Record) async throws
-    func write(records: [Record]) async throws
-}
-
 package protocol SeriesReader: Sendable {
     func eventSeries(matching query: EventSeriesQuery) async throws -> [MetricSeries]
     func eventSeries(matching query: EventSeriesBatchQuery) async throws -> [MetricSeries]
@@ -35,17 +30,6 @@ package protocol DeviceReader: Sendable {
 
 package protocol IncidentReader: Sendable {
     func incidentIndex(recordType: String, in range: Range<Date>) async throws -> IncidentIndex?
-}
-
-package protocol RecordReader: Sendable {
-    func read(matching query: RecordQuery, fields: [String]?, limit: Int) async throws -> RecordChunk
-    func lookup(recordName: String, fields: [String]?) async throws -> Record
-}
-
-extension RecordReader {
-    package func read(matching query: RecordQuery, fields: [String]?) async throws -> RecordChunk {
-        try await read(matching: query, fields: fields, limit: defaultRecordPageSize)
-    }
 }
 
 package struct RecordNotFoundError: LocalizedError {

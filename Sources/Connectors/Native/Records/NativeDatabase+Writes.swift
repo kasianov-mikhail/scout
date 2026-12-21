@@ -10,10 +10,6 @@ import Scout
 import ScoutDB
 
 extension NativeDatabase: DatabaseWriter {
-    func write(record: Record) async throws {
-        try await write(records: [record])
-    }
-
     func write(records: [Record]) async throws {
         let store = try await resolve()
         for (entity, group) in Dictionary(grouping: records, by: \.recordType) {
