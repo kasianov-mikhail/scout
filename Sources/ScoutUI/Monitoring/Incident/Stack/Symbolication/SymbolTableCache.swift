@@ -10,6 +10,11 @@ import Scout
 import SymbolTable
 
 actor SymbolTableCache {
+    private struct Miss: Hashable {
+        let backendID: String
+        let image: UUID
+    }
+
     static let shared = SymbolTableCache(capacity: 4, missLifetime: 300, now: Date.init)
 
     private let capacity: Int
@@ -17,7 +22,7 @@ actor SymbolTableCache {
     private let now: @Sendable () -> Date
     private var tables: [UUID: SymbolTable] = [:]
     private var recent: [UUID] = []
-    private var missing: [UUID: Date] = [:]
+    private var missing: [Miss: Date] = [:]
 
     init(capacity: Int, missLifetime: TimeInterval, now: @escaping @Sendable () -> Date) {
         self.capacity = capacity
@@ -26,14 +31,20 @@ actor SymbolTableCache {
     }
 
     func tables(uuids: [UUID], database: RecordReader) async -> [UUID: SymbolTable] {
+        let backendID = database.backendID
         let requested = Set(uuids)
         let date = now()
         missing = missing.filter { $0.value > date }
 
         var found = tables.filter { requested.contains($0.key) }
-        let unknown = Array(requested.subtracting(found.keys).subtracting(missing.keys))
+        let unknown = requested.subtracting(found.keys).filter { uuid in
+            guard let backendID else {
+                return true
+            }
+            return missing[Miss(backendID: backendID, image: uuid)] == nil
+        }
 
-        let loaded = await unknown.readInMembershipChunks { chunk in
+        let loaded = await Array(unknown).readInMembershipChunks { chunk in
             LoadedTables(requested: chunk, found: try await database.symbolTables(uuids: chunk))
         }
 
@@ -42,8 +53,11 @@ actor SymbolTableCache {
             switch result {
             case .success(let result):
                 found.merge(result.found) { $1 }
+                guard let backendID else {
+                    continue
+                }
                 for uuid in Set(result.requested).subtracting(result.found.keys) {
-                    missing[uuid] = expiry
+                    missing[Miss(backendID: backendID, image: uuid)] = expiry
                 }
             case .failure(let error):
                 print("Failed to load symbol tables: \(error)")
