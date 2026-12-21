@@ -15,6 +15,30 @@ struct IncidentTile<Element: Incident>: Identifiable {
     let previous: Int?
     let range: Range<Date>
 
+    let bars: [Int]
+    let todayCount: Int
+
+    init(tally: IncidentTally, records: [Element], symbol: String?, previous: Int?, range: Range<Date>, hours: [Date: Int]? = nil) {
+        self.tally = tally
+        self.records = records
+        self.symbol = symbol
+        self.previous = previous
+        self.range = range
+
+        let points: [ChartPoint<Int>]
+        if let hours, hours.values.reduce(0, +) == tally.count {
+            points = hours.map { ChartPoint(date: $0.key, value: $0.value) }
+        } else {
+            points = records.compactMap { record in
+                record.date.map { ChartPoint(date: $0, value: 1) }
+            }
+        }
+
+        let today = range.upperBound.addingDay(-1)
+        self.bars = MiniChartSeries(points: points, range: range, aggregation: .total).values
+        self.todayCount = points.filter { $0.date >= today }.reduce(0) { $0 + $1.value }
+    }
+
     var id: String {
         tally.fingerprint
     }
@@ -64,21 +88,6 @@ extension IncidentTile {
         }
     }
 
-    var bars: [Int] {
-        let points = records.compactMap { record -> ChartPoint<Int>? in
-            guard let date = record.date else {
-                return nil
-            }
-            return ChartPoint(date: date, value: 1)
-        }
-        return MiniChartSeries(points: points, range: range, aggregation: .total).values
-    }
-
-    var todayCount: Int {
-        let today = range.upperBound.addingDay(-1)
-        return records.filter { ($0.date ?? .distantPast) >= today }.count
-    }
-
     private var hangSubtitle: String {
         guard let peak = records.compactMap({ $0 as? Hang }).max(by: { $0.duration < $1.duration }) else {
             return "Hang"
@@ -97,6 +106,7 @@ extension IncidentTile {
         let loaded = Dictionary(grouping: records.filter { !legacyIDs.contains($0.id) }, by: \.fingerprint)
         let unkeyed = Dictionary(grouping: legacy, by: \.fingerprint)
 
+        var hourlyCounts = current?.hourlyCounts ?? [:]
         var tallies: [String: IncidentTally] = [:]
         for tally in current?.tallies ?? [] {
             tallies[tally.fingerprint] = tally
@@ -111,11 +121,20 @@ extension IncidentTile {
             let pageCount = loaded[fingerprint]?.count ?? 0
             let legacyCount = unkeyed[fingerprint]?.count ?? 0
             if let tally = tallies[fingerprint] {
+                var count = max(tally.count, pageCount) + legacyCount
+                if current?.isPartial == true, var hours = hourlyCounts[fingerprint] {
+                    // A loaded incident may already be included in the keyed count for its hour.
+                    let dates = group.compactMap { $0.date?.startOfHour }
+                    hours.merge(Dictionary(grouping: dates, by: { $0 }).mapValues(\.count), uniquingKeysWith: max)
+                    hourlyCounts[fingerprint] = hours
+                    count = hours.values.reduce(0, +)
+                }
+
                 tallies[fingerprint] = IncidentTally(
                     fingerprint: fingerprint,
                     name: tally.name.isEmpty ? name : tally.name,
-                    count: max(tally.count, pageCount) + legacyCount,
-                    firstHour: tally.firstHour
+                    count: count,
+                    firstHour: current?.isPartial == true ? min(first.startOfHour, tally.firstHour) : tally.firstHour
                 )
             } else {
                 tallies[fingerprint] = IncidentTally(
@@ -151,7 +170,8 @@ extension IncidentTile {
                 records: records,
                 symbol: symbol(for: records, keys: keys),
                 previous: previousCounts.map { $0[tally.fingerprint] ?? 0 },
-                range: range
+                range: range,
+                hours: hourlyCounts[tally.fingerprint]
             )
         }
         .sorted()

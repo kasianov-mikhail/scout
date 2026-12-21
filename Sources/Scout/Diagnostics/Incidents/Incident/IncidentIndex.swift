@@ -10,12 +10,15 @@ import Foundation
 package struct IncidentIndex: Equatable, Sendable {
     package let tallies: [IncidentTally]
 
+    package let hourlyCounts: [String: [Date: Int]]
+
     package let unkeyed: Range<Date>?
 
     package let isPartial: Bool
 
-    package init(tallies: [IncidentTally], unkeyed: Range<Date>?, isPartial: Bool = false) {
+    package init(tallies: [IncidentTally], unkeyed: Range<Date>?, isPartial: Bool = false, hourlyCounts: [String: [Date: Int]] = [:]) {
         self.tallies = tallies
+        self.hourlyCounts = hourlyCounts
         self.unkeyed = unkeyed
         self.isPartial = isPartial
     }
