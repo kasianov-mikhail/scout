@@ -18,7 +18,7 @@ extension RecordQuery {
     }
 
     private var dateField: String {
-        switch recordType.recordType {
+        switch recordType {
         case SessionEntry.recordType, LaunchEntry.recordType:
             "start_date"
         default:

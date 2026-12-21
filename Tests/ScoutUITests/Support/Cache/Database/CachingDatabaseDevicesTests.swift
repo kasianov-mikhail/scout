@@ -54,6 +54,32 @@ struct CachingDatabaseDevicesTests {
         return base
     }
 
+    @Test("Last seen includes late sessions as the window slides")
+    func latestSessions() async throws {
+        let base = SpyDatabase()
+        let database = CachingDatabase(base: base, scope: "test", cache: try makeRecordCache(), now: { now }, types: [])
+        let start = now.startOfDay.addingDay(-29)
+        let end = now.startOfDay.addingDay()
+        let recent = now.startOfDay
+
+        base.deviceSessions = [
+            makeSession(device: active, date: start, system: "17"),
+            makeSession(device: active, date: recent, system: "18"),
+            makeSession(device: quiet, date: start.addingDay(), system: "17"),
+            makeSession(device: lapsed, date: start, system: "17"),
+        ]
+
+        let first = try await database.deviceCountsByLastDay(in: start..<end)
+        #expect(first == [recent: 1, start.addingDay(): 1, start: 1])
+        #expect(base.deviceRanges == [start..<end])
+        base.deviceSessions.append(makeSession(device: lapsed, date: start.addingDay(2), system: "17"))
+        base.resetDeviceRanges()
+
+        let next = try await database.deviceCountsByLastDay(in: start.addingDay()..<end.addingDay())
+        #expect(next == [recent: 1, start.addingDay(): 1, start.addingDay(2): 1])
+        #expect(base.deviceRanges == [start.addingDay()..<end.addingDay()])
+    }
+
     @Test("A repeated device request reads frozen weeks from the cache and fetches only the live edges")
     func devicesFetchesEdgesOnly() async throws {
         let base = makeBase()

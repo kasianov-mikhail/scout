@@ -53,7 +53,7 @@ struct ActivityProviderTests {
         #expect(base.activityRanges == [start..<end, today.startOfWeek.addingWeek(-1)..<end])
     }
 
-    @Test("Only an empty recent window needs the last MAU from the rest of the original history", arguments: [false, true])
+    @Test("Quiet windows skip earlier activity even when older data exists", arguments: [false, true])
     func quietPeriod(hasHistory: Bool) async throws {
         let today = Date().startOfDay
         let history = today.trailingYear
@@ -69,11 +69,11 @@ struct ActivityProviderTests {
 
         for _ in 0..<2 {
             let points = try await ActivityProvider().fetch(in: database)
-            #expect(points.map(\.mau) == (hasHistory ? [2] : []))
+            #expect(points.isEmpty)
             #expect(ActivitySeries(points: points, metric: .monthly, now: today).maximum == 0)
         }
 
-        #expect(base.activityRanges == [start..<history.upperBound, history.lowerBound..<start, today.startOfWeek.addingWeek(-1)..<history.upperBound])
+        #expect(base.activityRanges == [start..<history.upperBound, today.startOfWeek.addingWeek(-1)..<history.upperBound])
     }
 
     @Test("Returns the native series from a Scout server unchanged")

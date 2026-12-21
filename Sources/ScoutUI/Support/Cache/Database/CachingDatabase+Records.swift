@@ -9,6 +9,8 @@ import Foundation
 import Scout
 
 extension CachingDatabase: RecordReader {
+    var backendID: String? { scope }
+
     func lookup(recordName: String, fields: [String]?) async throws -> Record {
         let fingerprint = lookupFingerprint(recordName: recordName, fields: fields)
 

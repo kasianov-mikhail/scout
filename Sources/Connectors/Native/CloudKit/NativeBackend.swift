@@ -27,6 +27,21 @@ struct NativeDatabase: Sendable {
     }
 }
 
+extension NativeDatabase.Storage {
+    init(cloud: any CloudDatabase) {
+        let registry = SchemaRegistry(database: cloud)
+        self.init(store: EntityStore(database: cloud, registry: registry), registry: registry, cloud: cloud)
+    }
+
+    func prepare(checkAccess: AccessCheck) async throws {
+        async let schemas: Void = registry.prefetchSchemas(for: CatalogEntry.entries.map(\.entity))
+        try await checkAccess()
+        try await schemas
+        try Task.checkCancellation()
+        try await CatalogEntry.publishAll(into: store, registry: registry)
+    }
+}
+
 extension Backend {
     struct UnidentifiedContainerError: LocalizedError {
         let errorDescription: String? = "The CloudKit container carries no identifier"
@@ -37,16 +52,13 @@ extension Backend {
             throw UnidentifiedContainerError()
         }
 
-        let cloud = container.publicCloudDatabase
-        let registry = SchemaRegistry(database: cloud)
-        let store = EntityStore(database: cloud, registry: registry)
-        let storage = NativeDatabase.Storage(store: store, registry: registry, cloud: cloud)
+        let checkAccess: AccessCheck = { try await container.accountStatus().verify() }
+        let storage = NativeDatabase.Storage(cloud: container.publicCloudDatabase)
 
         let database = NativeDatabase {
             do {
                 return try await stores.value(id: id) {
-                    try await container.accountStatus().verify()
-                    try await CatalogEntry.publishAll(into: store, registry: registry)
+                    try await storage.prepare(checkAccess: checkAccess)
                     return storage
                 }
             } catch is Backend.AccountError {
@@ -68,7 +80,7 @@ extension Backend {
                     $0.domain == CKErrorDomain && $0.code == CKError.serviceUnavailable.rawValue
                 }
             },
-            checkAccess: { try await container.accountStatus().verify() }
+            checkAccess: checkAccess
         )
     }
 }

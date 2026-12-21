@@ -23,9 +23,7 @@ struct VisitGapFoldTests {
                 SeriesPoint(group: "3", date: day(3, hour: 9), value: 1),
                 SeriesPoint(group: "10", date: day(10, hour: 9), value: 1),
                 SeriesPoint(group: "30", date: day(10, hour: 12), value: 1),
-            ],
-            versions: [],
-            sessions: []
+            ]
         )
 
         let points = fold.points(in: day(0)..<day(11))
@@ -36,95 +34,23 @@ struct VisitGapFoldTests {
         #expect(points.last.map(\.values) == [day(10).millisecondsSince1970, 3, 3, 4])
     }
 
-    @Test("A window with a day that has no gaps is left to the device series")
-    func gaplessDaysAreUnstamped() {
-        let fold = VisitGapFold(
-            gaps: dailyGaps(days: -29...20) + dailyGaps(days: 22...60),
-            versions: [],
-            sessions: []
-        )
+    @Test("Quiet days keep rolling counts until each window expires")
+    func quietDays() {
+        let fold = VisitGapFold(gaps: [SeriesPoint(group: "30", date: day(0), value: 1)])
+        let points = fold.points(in: day(1)..<day(31))
 
-        #expect(fold.unstampedSpans(in: day(0)..<day(60)) == [day(21)..<day(51)])
-        #expect(fold.points(in: day(0)..<day(60)).count == 30)
+        #expect(points.count == 29)
+        #expect(points.first?.values == [day(1).millisecondsSince1970, 0, 1, 1])
+        #expect(points.last?.values == [day(29).millisecondsSince1970, 0, 0, 1])
     }
 
-    @Test("Only sessions of a version with no gaps in the read leave their windows unstamped")
-    func unstampedSpans() {
-        let fold = VisitGapFold(
-            gaps: dailyGaps(days: -29...99),
-            versions: [SeriesPoint(group: "2.0", date: day(5), value: 1)],
-            sessions: [
-                SeriesPoint(group: "||2.0", date: day(5), value: 1),
-                SeriesPoint(group: "||1.0", date: day(5), value: 1),
-                SeriesPoint(group: "||2.0", date: day(90), value: 1),
-            ]
-        )
+    @Test("A missing previous visit cannot make a longer window smaller")
+    func incompleteChain() {
+        let fold = VisitGapFold(gaps: [SeriesPoint(group: "1", date: day(0), value: 2)])
+        let points = fold.points(in: day(0)..<day(1, hour: 6))
 
-        #expect(fold.unstampedSpans(in: day(0)..<day(100)) == [day(5)..<day(35)])
-        #expect(fold.points(in: day(0)..<day(100)).count == 70)
-    }
-
-    @Test("A window stays stamped while old versions hold at most 1% of its sessions")
-    func legacyShareBoundary() {
-        let atLimit = VisitGapFold(
-            gaps: dailyGaps(days: -29...99),
-            versions: [SeriesPoint(group: "2.0", date: day(5), value: 1)],
-            sessions: [
-                SeriesPoint(group: "||2.0", date: day(5), value: 99),
-                SeriesPoint(group: "||1.0", date: day(5), value: 1),
-            ]
-        )
-        let overLimit = VisitGapFold(
-            gaps: dailyGaps(days: -29...99),
-            versions: [SeriesPoint(group: "2.0", date: day(5), value: 1)],
-            sessions: [
-                SeriesPoint(group: "||2.0", date: day(5), value: 98),
-                SeriesPoint(group: "||1.0", date: day(5), value: 2),
-            ]
-        )
-
-        #expect(atLimit.unstampedSpans(in: day(0)..<day(100)).isEmpty)
-        #expect(overLimit.unstampedSpans(in: day(0)..<day(100)) == [day(5)..<day(35)])
-    }
-
-    @Test("A rare device on an old version leaves the year stamped")
-    func rareLegacyDevice() {
-        let fold = VisitGapFold(
-            gaps: dailyGaps(days: -29...364),
-            versions: [SeriesPoint(group: "2.0", date: day(0), value: 1)],
-            sessions: (-29...364).flatMap { index in
-                [SeriesPoint(group: "||2.0", date: day(index), value: 200)]
-                    + (index.isMultiple(of: 60) ? [SeriesPoint(group: "||1.0", date: day(index), value: 1)] : [])
-            }
-        )
-
-        #expect(fold.unstampedSpans(in: day(0)..<day(365)).isEmpty)
-        #expect(fold.points(in: day(0)..<day(365)).count == 365)
-    }
-
-    @Test("Spans closer than a window apart merge into one read")
-    func mergesCloseSpans() {
-        let fold = VisitGapFold(
-            gaps: dailyGaps(days: -29...99),
-            versions: [],
-            sessions: [
-                SeriesPoint(group: "||1.0", date: day(5), value: 1),
-                SeriesPoint(group: "||1.0", date: day(50), value: 1),
-            ]
-        )
-
-        #expect(fold.unstampedSpans(in: day(0)..<day(100)) == [day(5)..<day(80)])
-    }
-
-    @Test("A span ends at the upper bound of the range")
-    func spanEndsAtRangeUpperBound() {
-        let fold = VisitGapFold(
-            gaps: dailyGaps(days: -29...99),
-            versions: [],
-            sessions: [SeriesPoint(group: "||1.0", date: day(2), value: 1)]
-        )
-
-        #expect(fold.unstampedSpans(in: day(0)..<day(4, hour: 6)) == [day(2)..<day(4, hour: 6)])
+        #expect(points.first?.values == [day(0).millisecondsSince1970, 2, 2, 2])
+        #expect(points.last?.values == [day(1).millisecondsSince1970, 0, 2, 2])
     }
 }
 

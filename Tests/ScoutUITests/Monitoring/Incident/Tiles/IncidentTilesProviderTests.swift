@@ -103,7 +103,7 @@ struct IncidentTilesProviderTests {
 
     @Test("Crash and resource tiles show the symbol from the backtrace")
     func symbolSubtitles() async throws {
-        func check<Element: RecordDecodable & Incident>(_ incident: Element) async throws {
+        func check<Element: RecordDecodable & RecordEncodable & Incident>(_ incident: Element) async throws {
             let database = DatabaseStub()
             let stub = BacktraceStub()
             try database.add(incident.record, stub.makeBacktrace(incident: incident.id), stub.makeSymbols())

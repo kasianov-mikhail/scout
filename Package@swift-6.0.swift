@@ -39,7 +39,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/apple/swift-log.git", "1.11.0"..<"1.12.0"),
         .package(url: "https://github.com/apple/swift-metrics.git", "2.4.0"..<"2.9.0"),
-        .package(url: "https://github.com/kasianov-mikhail/scout-db.git", from: "0.5.3"),
+        .package(url: "https://github.com/kasianov-mikhail/scout-db.git", from: "0.5.4"),
     ],
     targets: [
         .target(

@@ -17,7 +17,7 @@ import Testing
 
 @Suite("Native audience reads match the raw record scan")
 struct NativeAudienceParityTests {
-    @Test("Activity from visit vectors matches the raw visit scan", arguments: [false, true])
+    @Test("Activity from gap vectors matches the raw visit scan", arguments: [false, true])
     func activity(legacy: Bool) async throws {
         let audience = try await AudienceStore(legacy: legacy)
 
@@ -101,7 +101,7 @@ extension CatalogEntry {
         return CatalogEntry(
             entity: entity,
             fields: fields.filter { !metadata.contains($0.name) },
-            aggregates: entity == VisitEntry.recordType ? [] : aggregates.filter { !$0.isInstallKeyed },
+            aggregates: entity == VisitGapEntry.recordType ? [] : aggregates.filter { !$0.isInstallKeyed },
             derive: derive
         )
     }
@@ -131,6 +131,7 @@ private func makeAudienceRecords() -> [Record] {
 
     for index in 0..<12 {
         let device = "device-\(index)"
+        var previous: Int?
         let installDay = (index * 3) % 20
         let reinstallDay = index.isMultiple(of: 5) ? 40 : 70
         let spans = [("\(device)-a", installDay..<reinstallDay), ("\(device)-b", reinstallDay..<70)]
@@ -145,6 +146,12 @@ private func makeAudienceRecords() -> [Record] {
 
                 records.append(makeSession(id: "\(install)-\(current)", install: install, device: device, start: start, os: os))
                 records.append(makeVisit(device: device, date: start))
+
+                var gap = Record(recordType: VisitGapEntry.recordType, recordID: "\(device)-\(current)")
+                gap["date"] = start
+                gap["gap"] = String(previous.map { min(current - $0, VisitGapEntry.cap) } ?? VisitGapEntry.cap)
+                records.append(gap)
+                previous = current
 
                 if current.isMultiple(of: 4) {
                     records.append(makeSession(id: "\(install)-\(current)-late", install: install, device: device, start: day(current, hour: 23), os: os))

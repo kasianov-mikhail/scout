@@ -137,7 +137,7 @@ struct IncidentProviderTests {
     }
 }
 
-private final class PagedIncidentDatabase: DatabaseReader, @unchecked Sendable {
+private final class PagedIncidentDatabase: RecordReader, @unchecked Sendable {
     let payload: Data
     private let pageSize: Int
     private var crashes: [Record]
@@ -193,13 +193,13 @@ private final class PagedIncidentDatabase: DatabaseReader, @unchecked Sendable {
     }
 
     func read(matching query: RecordQuery, fields: [String]?, limit: Int) async throws -> RecordChunk {
-        if query.recordType.recordType == BacktraceRecord.recordType {
+        if query.recordType == BacktraceRecord.recordType {
             if case .strings(let values) = query.filters.first?.value {
                 backtraceLookups.append(values)
             }
             return RecordChunk(records: backtraces.matching(query), cursor: nil)
         }
-        if query.recordType.recordType == BundledSymbols.fileType {
+        if query.recordType == BundledSymbols.fileType {
             return RecordChunk(records: [symbols].matching(query), cursor: nil)
         }
         return RecordChunk(page: crashes, limit: pageSize)
@@ -207,18 +207,6 @@ private final class PagedIncidentDatabase: DatabaseReader, @unchecked Sendable {
 
     func lookup(recordName: String, fields: [String]?) async throws -> Record {
         throw RecordNotFoundError()
-    }
-
-    func eventSeries(matching query: EventSeriesQuery) async throws -> [MetricSeries] { [] }
-    func lifecycleSeries(matching query: LifecycleSeriesQuery) async throws -> [MetricSeries] { [] }
-    func metricSeries(matching query: MetricSeriesQuery) async throws -> [MetricSeries] { [] }
-    func activity(in range: Range<Date>) async throws -> [ActivityPoint] { [] }
-    func retention(in range: Range<Date>) async throws -> [RetentionCohort] { [] }
-    func devices(in range: Range<Date>) async throws -> [DeviceActivity] { [] }
-
-    func incidentIndex(recordType: String, in range: Range<Date>) async throws -> IncidentIndex? {
-        Issue.record("The incident list must not read the index")
-        return nil
     }
 }
 

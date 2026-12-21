@@ -15,7 +15,7 @@ extension NativeDatabase: RecordReader {
         guard let uuids = query.uuids else {
             return try await store.page(matching: query, fields: fields, limit: limit, after: nil)
         }
-        let records = try await store.fetch(entity: query.recordType.recordType, uuids: uuids)
+        let records = try await store.fetch(entity: query.recordType, uuids: uuids)
         return RecordChunk(records: records.map(Record.init(entityRecord:)), cursor: nil)
     }
 

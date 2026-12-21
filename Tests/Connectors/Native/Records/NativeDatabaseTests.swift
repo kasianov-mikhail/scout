@@ -239,6 +239,55 @@ struct NativeDatabaseTests {
         #expect(record["model"] == "iPhone16,1")
     }
 
+    @Test("Home moves each returning device to its last visit day without reading sessions")
+    func lastVisitDays() async throws {
+        let cloud = ScoutDBTesting.InMemoryDatabase()
+        let reader = NativeDatabase.inMemory(cloud: cloud)
+        let start = TestDate.reference
+        let window = start..<start.addingDay(30)
+
+        try await reader.write(records: [
+            makeGap(device: "a", day: 0, gap: 30),
+            makeGap(device: "a", day: 29, gap: 29),
+            makeGap(device: "b", day: 0, gap: 30),
+            makeGap(device: "b", day: 2, gap: 2),
+            makeGap(device: "b", day: 29, gap: 27),
+            makeGap(device: "c", day: 0, gap: 1),
+            makeGap(device: "c", day: 30, gap: 30),
+            makeSessionRecord(id: "legacy", device: UUID().uuidString, day: 5),
+        ])
+        cloud.resetRequests()
+
+        let database: any DeviceReader = reader
+        let counts = try await database.deviceCountsByLastDay(in: window)
+        #expect(counts == [start: 1, start.addingDay(29): 2])
+        #expect(cloud.requests[.query] == 0)
+        #expect(cloud.requests[.fetch] == 3)
+    }
+
+    @Test("Missing gaps never trigger a session read or a negative device count")
+    func missingVisits() async throws {
+        let cloud = ScoutDBTesting.InMemoryDatabase()
+        let reader = NativeDatabase.inMemory(cloud: cloud)
+        let start = TestDate.reference
+        let window = start..<start.addingDay(30)
+        try await reader.write(record: makeSessionRecord(id: "s", device: UUID().uuidString, day: 3))
+        cloud.resetRequests()
+
+        // The first read checks the missing index head again before creating it.
+        #expect(try await reader.deviceCountsByLastDay(in: window).isEmpty)
+        #expect(cloud.requests[.fetch] == 2)
+        #expect(cloud.requests[.conditionalSave] == 1)
+        #expect(cloud.requests[.query] == 0)
+
+        try await reader.write(records: (0..<401).map { makeGap(device: "d-\($0)", day: 4, gap: 1) })
+        cloud.resetRequests()
+        let counts = try await reader.deviceCountsByLastDay(in: window)
+        #expect(counts == [start.addingDay(4): 401])
+        #expect(cloud.requests[.fetch] == 3)
+        #expect(cloud.requests[.query] == 0)
+    }
+
     @Test("Devices carry the model of a device first seen long before the range")
     func deviceModelBeforeRange() async throws {
         var device = makeDeviceRecord(id: "a", model: "iPhone16,1")
@@ -268,11 +317,11 @@ struct NativeDatabaseTests {
         #expect(devices.map(\.model) == ["iPhone16,1", nil])
     }
 
-    @Test("Activity derives DAU, WAU, and MAU from visit markers")
+    @Test("Activity derives DAU, WAU, and MAU from visit gaps")
     func activity() async throws {
-        try await database.write(record: makeVisitRecord(device: "a", day: 0))
-        try await database.write(record: makeVisitRecord(device: "b", day: 0))
-        try await database.write(record: makeVisitRecord(device: "a", day: 1))
+        try await database.write(record: makeGap(device: "a", day: 0, gap: 30))
+        try await database.write(record: makeGap(device: "b", day: 0, gap: 30))
+        try await database.write(record: makeGap(device: "a", day: 1, gap: 1))
 
         let range = TestDate.reference..<TestDate.reference.addingTimeInterval(2 * .day)
         let points = try await database.activity(in: range)
@@ -284,7 +333,7 @@ struct NativeDatabaseTests {
         #expect(points.last?.mau == 2)
     }
 
-    @Test("Activity reads visit markers only, not sessions")
+    @Test("Activity ignores sessions without visit gaps")
     func activityIgnoresSessions() async throws {
         try await database.write(record: makeSessionRecord(id: "s-1", device: "a", day: 0))
 
@@ -444,11 +493,11 @@ func makeDeviceRecord(id: String, model: String) -> Record {
     return record
 }
 
-func makeVisitRecord(device: String, day: Int) -> Record {
-    var record = Record(recordType: VisitEntry.recordType, recordID: "\(device)-\(day)")
-    record["date"] = TestDate.reference.addingTimeInterval(TimeInterval(day) * .day + .hour)
+private func makeGap(device: String, day: Int, gap: Int) -> Record {
+    var record = Record(recordType: VisitGapEntry.recordType, recordID: "\(device)-\(day)")
+    record["date"] = TestDate.reference.addingDay(day).addingTimeInterval(.hour)
     record["device_id"] = device
-    record["install_id"] = "install-\(device)"
+    record["gap"] = String(gap)
     return record
 }
 

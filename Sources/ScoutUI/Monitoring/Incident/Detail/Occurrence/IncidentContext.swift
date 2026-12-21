@@ -71,8 +71,8 @@ final class IncidentContextProvider: ObservableObject, RecordProvider {
     private let deviceID: UUID?
     private let eventCount: Int?
 
-    convenience init(_ incident: some Incident, eventCount: Int?) {
-        self.init(sessionID: incident.sessionID, deviceID: incident.deviceID, eventCount: eventCount)
+    convenience init(_ context: some SessionContext, eventCount: Int?) {
+        self.init(sessionID: context.sessionID, deviceID: context.deviceID, eventCount: eventCount)
     }
 
     init(_ result: ProviderResult<IncidentContext>? = nil, sessionID: UUID?, deviceID: UUID?, eventCount: Int? = nil) {

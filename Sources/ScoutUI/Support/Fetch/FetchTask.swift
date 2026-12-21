@@ -11,7 +11,6 @@ import SwiftUI
 @MainActor
 protocol Refreshable {
     func fetchLatest(in database: DatabaseReader) async
-    func fetchAgain(in database: DatabaseReader) async
 }
 
 extension View {

@@ -32,6 +32,10 @@ final class IncidentTilesProvider<Element: RecordDecodable & Incident>: Observab
     }
 
     func fetch(in database: DatabaseReader) async throws -> [IncidentTile<Element>] {
+        try await fetch(in: database as IncidentReader & RecordReader)
+    }
+
+    func fetch(in database: IncidentReader & RecordReader) async throws -> [IncidentTile<Element>] {
         let now = Date()
         let current = range.range(now: now)
         let previous = range.previousRange(now: now)
@@ -88,7 +92,7 @@ final class IncidentTilesProvider<Element: RecordDecodable & Incident>: Observab
         }
     }
 
-    private func legacyRecords(in database: DatabaseReader, index: IncidentIndex?, range: Range<Date>) async throws -> [Element] {
+    private func legacyRecords(in database: RecordReader, index: IncidentIndex?, range: Range<Date>) async throws -> [Element] {
         guard let bounds = index?.unkeyedRange(in: range) else {
             return []
         }
@@ -110,7 +114,7 @@ extension IncidentIndex {
 }
 
 extension IncidentProvider {
-    fileprivate func fetchTileDetails(in database: DatabaseReader, range: Range<Date>) async {
+    fileprivate func fetchTileDetails(in database: RecordReader, range: Range<Date>) async {
         if Element.kind == .hang {
             await fetchLatest(matching: Element.query(in: range), in: database)
         } else {

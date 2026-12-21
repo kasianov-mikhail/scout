@@ -10,13 +10,13 @@ import SwiftUI
 
 @MainActor
 final class DevicesProvider: ObservableObject, DeviceProvider {
-    @Published var result: ProviderResult<[DeviceSummary]>?
+    @Published var result: ProviderResult<[Date: Int]>?
 
     init(_ result: ProviderResult<Output>? = nil) {
         self.result = result
     }
 
-    func fetch(in database: DeviceReader) async throws -> [DeviceSummary] {
-        try await database.devices(in: Date().trailingYear).compactMap(DeviceSummary.init(activity:))
+    nonisolated func fetch(in database: DeviceReader) async throws -> [Date: Int] {
+        try await database.deviceCountsByLastDay(in: ActiveUsers.range)
     }
 }

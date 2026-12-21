@@ -9,14 +9,19 @@ import Foundation
 import Scout
 
 extension ActiveUsers {
-    init(activity: [ActivityPoint], sessions: [ChartPoint<Int>], devices: [DeviceSummary]) {
-        let end = Date().startOfDay
-        let start = end.addingDay(-29)
-        let range = start..<end.addingDay()
+    static var range: Range<Date> {
+        let today = Date().startOfDay
+        return today.addingDay(-29)..<today.addingDay()
+    }
+
+    init(activity: [ActivityPoint], sessions: [ChartPoint<Int>], devices: [Date: Int]) {
+        let range = Self.range
+        let start = range.lowerBound
+        let end = range.upperBound.addingDay(-1)
 
         let dau = Array(activity.points(on: .daily).bucket(in: range, component: .day).reversed()).map(\.value)
         let sessionCounts = Array(sessions.bucket(in: range, component: .day).reversed()).map(\.value)
-        let deviceSeries = deviceCounts(devices, start: start)
+        let deviceSeries = (0..<30).map { devices[start.addingDay($0), default: 0] }
 
         self.init(
             metrics: [
@@ -31,14 +36,5 @@ extension ActiveUsers {
             newDevicesToday: false,
             devicesThisWeek: deviceSeries.suffix(7).reduce(0, +)
         )
-    }
-}
-
-private func deviceCounts(_ devices: [DeviceSummary], start: Date) -> [Int] {
-    (0..<30).map { index in
-        let day = start.addingDay(index)
-        let next = day.addingDay()
-
-        return devices.count { $0.lastSeen >= day && $0.lastSeen < next }
     }
 }

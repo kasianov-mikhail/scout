@@ -24,13 +24,6 @@ struct BacktraceRecord: RecordDecodable {
         self.incidentID = incidentID
         self.payload = payload
     }
-
-    var record: Record {
-        var record = Record(recordType: Self.recordType, recordID: id)
-        record["incident_id"] = incidentID
-        record["backtrace"] = payload
-        return record
-    }
 }
 
 struct IncompleteBacktraceError: Error {

@@ -14,8 +14,7 @@ import ScoutDBTesting
 extension NativeDatabase {
     // The store resolves a schema by reading its published descriptor, so a
     // suite has to publish the catalog before it can write anything.
-    static func inMemory() -> NativeDatabase {
-        let cloud = InMemoryDatabase()
+    static func inMemory(cloud: InMemoryDatabase = InMemoryDatabase()) -> NativeDatabase {
         let registry = SchemaRegistry(database: cloud)
         let store = EntityStore(database: cloud, registry: registry)
 

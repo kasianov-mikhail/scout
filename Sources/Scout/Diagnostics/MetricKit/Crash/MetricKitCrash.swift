@@ -64,16 +64,7 @@ extension MetricKitCrash {
     }
 
     var id: UUID {
-        UUID(
-            digesting: [
-                name,
-                reason ?? "",
-                appVersion ?? "",
-                processID.map(String.init) ?? "",
-                String(window.start.timeIntervalSince1970),
-                String(window.end.timeIntervalSince1970),
-            ] + stackTrace
-        )
+        reportID(name, reason ?? "")
     }
 }
 
