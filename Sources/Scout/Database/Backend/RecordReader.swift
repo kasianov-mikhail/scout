@@ -6,11 +6,17 @@
 // https://opensource.org/licenses/MIT.
 
 package protocol RecordReader: Sendable {
+    var allowsSessionEventScan: Bool { get }
+
     func read(matching query: RecordQuery, fields: [String]?, limit: Int) async throws -> RecordChunk
     func lookup(recordName: String, fields: [String]?) async throws -> Record
 }
 
 extension RecordReader {
+    package var allowsSessionEventScan: Bool {
+        true
+    }
+
     package func read(matching query: RecordQuery, fields: [String]?) async throws -> RecordChunk {
         try await read(matching: query, fields: fields, limit: defaultRecordPageSize)
     }

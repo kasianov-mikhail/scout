@@ -75,6 +75,18 @@ struct SessionEventCountTests {
         #expect(await database.pages == 3)
     }
 
+    @Test(arguments: [false, true], [nil, 12] as [Int?])
+    func contextWithoutScanning(closed: Bool, snapshot: Int?) async throws {
+        let database = SessionDatabase(total: 1_201, allowsSessionEventScan: false, closed: closed)
+        let event = EventContextProvider(sessionID: database.id, deviceID: nil, eventCount: snapshot)
+        let incident = IncidentContextProvider(sessionID: database.id, deviceID: nil, eventCount: snapshot)
+        let expected = closed ? snapshot : nil
+
+        #expect(try await event.fetch(in: database).eventCount == expected)
+        #expect(try await incident.fetch(in: database).eventCount == expected)
+        #expect(await database.pages == 0)
+    }
+
     @Test func failedContinuation() async throws {
         let database = SessionDatabase(total: 801, failContinuation: true)
         let event = EventContextProvider(sessionID: database.id, deviceID: nil)
@@ -117,6 +129,7 @@ struct SessionEventCountTests {
 private struct ReadFailure: Error {}
 
 private actor SessionDatabase: RecordReader {
+    let allowsSessionEventScan: Bool
     let id = UUID()
     let continuationStarted = Gate()
     private let closed: Bool
@@ -127,7 +140,8 @@ private actor SessionDatabase: RecordReader {
     private(set) var pages = 0
     private(set) var lookups = 0
 
-    init(total: Int, closed: Bool = false, storedCount: Int? = nil, failContinuation: Bool = false, gate: Gate? = nil) {
+    init(total: Int, allowsSessionEventScan: Bool = true, closed: Bool = false, storedCount: Int? = nil, failContinuation: Bool = false, gate: Gate? = nil) {
+        self.allowsSessionEventScan = allowsSessionEventScan
         self.total = total
         self.closed = closed
         self.storedCount = storedCount

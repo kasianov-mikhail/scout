@@ -103,6 +103,10 @@ final class IncidentContextProvider: ObservableObject, RecordProvider {
             return context
         }
 
+        guard database.allowsSessionEventScan else {
+            return context
+        }
+
         partial = context
         do {
             context.eventCount = try await database.sessionEventCount(sessionID)

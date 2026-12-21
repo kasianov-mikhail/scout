@@ -9,6 +9,10 @@ import Foundation
 import Scout
 
 extension NativeDatabase: RecordReader {
+    var allowsSessionEventScan: Bool {
+        false
+    }
+
     func read(matching query: RecordQuery, fields: [String]?, limit: Int) async throws -> RecordChunk {
         let store = try await resolve()
 
