@@ -19,7 +19,7 @@ struct NativeEventScanner {
             let points = try await events.series(
                 metric: .sum,
                 group: "name",
-                range: query.bucket.start(of: query.range.lowerBound)..<query.range.upperBound
+                range: query.readRange
             )
 
             var totals = SeriesTotals()

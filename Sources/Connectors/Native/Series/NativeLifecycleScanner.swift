@@ -17,14 +17,13 @@ struct NativeLifecycleScanner {
 
     var series: [MetricSeries] {
         get async throws {
-            let range = query.bucket.start(of: query.range.lowerBound)..<query.range.upperBound
             let source = LifecycleSource(name: query.name)
 
             let read = SeriesRead(
                 entity: source.entity,
                 field: source.field,
                 group: CatalogEntry.lifecycleKey,
-                range: range
+                range: query.readRange
             )
 
             let points = try await flights.points(read: read) { [store] in
