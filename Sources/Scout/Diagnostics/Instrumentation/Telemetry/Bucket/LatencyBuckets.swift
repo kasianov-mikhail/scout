@@ -19,10 +19,8 @@ package enum LatencyBuckets {
 
     static func category(for seconds: TimeInterval) -> String {
         let milliseconds = seconds * 1_000
-        guard let bound = boundsMilliseconds.first(where: { milliseconds <= Double($0) }) else {
-            return categoryPrefix + overflowSuffix
-        }
-        return categoryPrefix + String(bound)
+        let index = boundsMilliseconds.firstIndex { milliseconds <= Double($0) }
+        return categories[index ?? boundsMilliseconds.count]
     }
 
     package static func index(of category: String) -> Int? {
