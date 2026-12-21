@@ -17,14 +17,12 @@ import Testing
 
 @Suite("Native activity from visit gaps")
 struct NativeActivityTests {
-    @Test("The Home window retains rolling counts with fewer vector reads", arguments: [false, true])
-    func homeWindow(stamped: Bool) async throws {
+    @Test("The Home window retains rolling counts with fewer vector reads")
+    func homeWindow() async throws {
         var visits = (0..<402).map { Visit(device: $0 % 7, offset: $0, gap: $0 < 7 ? 30 : 7) }
         // This device contributes to the first MAU only, 29 days after its visit.
         visits.append(Visit(device: 8, offset: 336, gap: 30))
-        let records = visits.flatMap { visit in
-            stamped ? [visit.session(version: "2.0"), visit.gapRecord] : [visit.visitRecord]
-        }
+        let records = visits.map(\.gapRecord)
 
         let cloud = ScoutDBTesting.InMemoryDatabase()
         let database = try await makeDatabase(cloud: cloud, records: records)
@@ -59,67 +57,33 @@ struct NativeActivityTests {
         }
     }
 
-    @Test("Activity falls back to device visits while an old version still reports")
+    @Test("Only visits with gaps contribute during an SDK upgrade")
     func mixedActivity() async throws {
         let visits = makeVisits()
-        let records = visits.flatMap { visit in
-            let isStamped = visit.offset >= visit.upgradeDay
-            let session = visit.session(version: isStamped ? "2.0" : "1.0")
-            return isStamped ? [visit.visitRecord, session, visit.upgradedGapRecord(visits: visits)] : [visit.visitRecord, session]
-        }
-        let database = try await makeDatabase(cloud: ScoutDBTesting.InMemoryDatabase(), records: records)
-
-        for range in [day(0)..<day(90), day(20)..<day(60), day(53)..<day(90), day(70)..<day(90)] {
-            let expected = ActivityPoint.points(visits: visits.map(\.datedID), in: range)
-
-            #expect(!expected.isEmpty)
-            #expect(try await database.activity(in: range).map(\.values) == expected.map(\.values))
-        }
-    }
-
-    @Test("Stamped days inside a merged fallback span get one point each")
-    func mergedSpanActivity() async throws {
-        let visits = makeVisits()
-        let legacy = [30, 75].map { Visit(device: 10, offset: $0, gap: 1) }
-        let records = visits.flatMap { [$0.visitRecord, $0.session(version: "2.0"), $0.gapRecord] } + legacy.flatMap { [$0.visitRecord, $0.session(version: "1.0")] }
-        let database = try await makeDatabase(cloud: ScoutDBTesting.InMemoryDatabase(), records: records)
-
-        for range in [day(0)..<day(90), day(30)..<day(90)] {
-            let expected = ActivityPoint.points(visits: (visits + legacy).map(\.datedID), in: range)
-
-            #expect(!expected.isEmpty)
-            #expect(try await database.activity(in: range).map(\.values) == expected.map(\.values))
-        }
-    }
-
-    @Test("Sessions are read only from the first day with visit gaps")
-    func sessionReadStartsAtFirstGap() async throws {
-        let stamped = try await requests(legacyDays: 0..<0, gapDays: 60..<90)
-        let early = try await requests(legacyDays: 0..<50, gapDays: 60..<90)
-
-        #expect(early.total == stamped.total)
-        #expect(early.records == stamped.records)
-    }
-
-    @Test("Without visit gaps no session is read")
-    func sessionReadSkippedWithoutGaps() async throws {
-        let empty = try await requests(legacyDays: 0..<0, gapDays: 0..<0)
-        let sessions = try await requests(legacyDays: 0..<90, gapDays: 0..<0)
-
-        #expect(sessions.total == empty.total)
-        #expect(sessions.records == empty.records)
-    }
-
-    private func requests(legacyDays: Range<Int>, gapDays: Range<Int>) async throws -> RequestTally {
-        let legacy = legacyDays.map { Visit(device: 0, offset: $0, gap: 1).session(version: "1.0") }
-        let stamped = gapDays.map { Visit(device: 1, offset: $0, gap: 1) }.flatMap { [$0.session(version: "2.0"), $0.gapRecord] }
-
+        let stamped = visits.filter { $0.offset >= $0.upgradeDay }
+        let records = visits.flatMap { [$0.visitRecord, $0.session(version: $0.offset < $0.upgradeDay ? "1.0" : "2.0")] }
+        let gaps = stamped.map { $0.upgradedGapRecord(visits: visits) }
         let cloud = ScoutDBTesting.InMemoryDatabase()
-        let database = try await makeDatabase(cloud: cloud, records: legacy + stamped)
+        let database = try await makeDatabase(cloud: cloud, records: records + gaps)
+
+        let range = day(0)..<day(90)
+        let expected = ActivityPoint.points(visits: stamped.map(\.datedID), in: range)
+        cloud.resetRequests()
+        let points = try await database.activity(in: range)
+
+        #expect(points.map(\.values) == expected.map(\.values))
+        #expect(cloud.requests.total == 3)
+    }
+
+    @Test("Visits and sessions cannot fill an empty gap series")
+    func missingGaps() async throws {
+        let visit = Visit(device: 0, offset: 0, gap: 30)
+        let cloud = ScoutDBTesting.InMemoryDatabase()
+        let database = try await makeDatabase(cloud: cloud, records: [visit.visitRecord, visit.session(version: "1.0")])
 
         cloud.resetRequests()
-        _ = try await database.activity(in: day(70)..<day(90))
-        return cloud.requests
+        #expect(try await database.activity(in: day(0)..<day(1)).isEmpty)
+        #expect(cloud.requests.total == 3)
     }
 }
 

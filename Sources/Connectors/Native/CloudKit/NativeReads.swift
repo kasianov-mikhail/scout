@@ -13,7 +13,7 @@ import ScoutDB
 extension EntityStore {
     func page(matching query: RecordQuery, fields: [String]?, limit: Int, after cursor: FieldCursor?) async throws -> RecordChunk {
         let sort = query.primarySort
-        let entity = query.recordType.recordType
+        let entity = query.recordType
 
         let page = try await query.filters.reduce(self.query(entity)) { $0.filter($1) }
             .sort(sort.field, sort.ascending ? .forward : .reverse)

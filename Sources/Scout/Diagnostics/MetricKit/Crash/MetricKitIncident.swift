@@ -16,6 +16,19 @@ protocol MetricKitIncident: IncidentContent, Sendable {
 }
 
 extension MetricKitIncident {
+    func reportID(_ subject: String, _ detail: String) -> UUID {
+        UUID(
+            digesting: [
+                subject,
+                detail,
+                appVersion ?? "",
+                processID.map(String.init) ?? "",
+                String(window.start.timeIntervalSince1970),
+                String(window.end.timeIntervalSince1970),
+            ] + stackTrace
+        )
+    }
+
     var stackTrace: [String] {
         frames.stackTrace
     }

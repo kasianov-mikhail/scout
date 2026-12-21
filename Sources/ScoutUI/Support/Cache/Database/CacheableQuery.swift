@@ -11,20 +11,41 @@ protocol CacheableQuery: SeriesQuery {
     var fingerprint: String { get }
 }
 
+extension CacheableQuery {
+    fileprivate func key(_ kind: String, _ fields: [String?]) -> String {
+        let dimensions = fields.map { field in
+            field.map { "\($0.utf8.count):\($0)" } ?? "-"
+        }
+        return "\(kind)|\(bucket.rawValue)|" + dimensions.joined()
+    }
+}
+
 extension EventSeriesQuery: CacheableQuery {
     var fingerprint: String {
-        "\(name ?? "*")|*|*|\(bucket.rawValue)|*|event|sum"
+        key("event", [name])
+    }
+}
+
+extension EventSeriesBatchQuery: CacheableQuery {
+    var fingerprint: String {
+        key("events", names.sorted())
     }
 }
 
 extension LifecycleSeriesQuery: CacheableQuery {
     var fingerprint: String {
-        "\(name)|*|*|\(bucket.rawValue)|\(byVersion ? "version" : "*")|lifecycle|sum"
+        key("lifecycle", [name, byVersion ? "version" : nil])
     }
 }
 
 extension MetricSeriesQuery: CacheableQuery {
     var fingerprint: String {
-        "\(name ?? "*")|\(category ?? "*")|\(values?.rawValue ?? "*")|\(bucket.rawValue)|*|metric|\(reduce.rawValue)"
+        key("metric", [name, category, values?.rawValue, reduce.rawValue])
+    }
+}
+
+extension MetricDistributionQuery: CacheableQuery {
+    var fingerprint: String {
+        key("distribution", [name] + categories)
     }
 }

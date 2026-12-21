@@ -70,11 +70,11 @@ final class EventContextProvider: ObservableObject, RecordProvider {
         let sessionID = self.sessionID
         let deviceID = self.deviceID
 
-        async let model = Self.model(deviceID, in: database)
+        async let model = database.deviceModel(for: deviceID)
         let record = try await database.lookup(recordName: sessionID.uuidString, fields: sessionFields)
 
         let info = SessionInfo(
-            model: try await model,
+            model: await model,
             osVersion: record["os_version"],
             appVersion: record["app_version"],
             buildNumber: record["build_number"],
@@ -89,16 +89,6 @@ final class EventContextProvider: ObservableObject, RecordProvider {
 
         partial = EventContext(info: info, eventCount: nil)
         return EventContext(info: info, eventCount: try await database.sessionEventCount(sessionID))
-    }
-
-    nonisolated private static func model(_ deviceID: UUID?, in database: RecordReader) async throws -> String? {
-        guard let deviceID else {
-            return nil
-        }
-        guard let device = try? await database.lookup(recordName: deviceID.uuidString, fields: ["model"]) else {
-            return nil
-        }
-        return device["model"]
     }
 }
 

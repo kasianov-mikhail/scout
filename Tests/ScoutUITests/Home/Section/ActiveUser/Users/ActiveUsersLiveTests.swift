@@ -17,7 +17,7 @@ struct ActiveUsersLiveTests {
         let users = ActiveUsers(
             activity: ActivityPoint.samples,
             sessions: ChartPoint<Int>.samples,
-            devices: DeviceSummary.samples
+            devices: [Date().startOfDay: 2]
         )
 
         #expect(users.metrics.map(\.kind) == [.dau, .sessions, .devices])
@@ -25,7 +25,8 @@ struct ActiveUsersLiveTests {
         #expect(users.metrics.allSatisfy { $0.series.last == $0.value })
         #expect(users.medianSession == nil)
         #expect(!users.newDevicesToday)
-        #expect(users.devicesThisWeek > 0)
+        #expect(users.devicesThisWeek == 2)
+        #expect(users.metric(.devices)?.series == Array(repeating: 0, count: 29) + [2])
     }
 
     @Test("Ratios read from the latest values")
@@ -37,7 +38,7 @@ struct ActiveUsersLiveTests {
         let users = ActiveUsers(
             activity: ActivityPoint.samples,
             sessions: sessions,
-            devices: DeviceSummary.samples
+            devices: [Date().startOfDay: 2]
         )
 
         #expect(users.stickiness > 0)
@@ -46,7 +47,7 @@ struct ActiveUsersLiveTests {
 
     @Test("No activity makes the section empty")
     func empty() {
-        let users = ActiveUsers(activity: [], sessions: [], devices: [])
+        let users = ActiveUsers(activity: [], sessions: [], devices: [:])
 
         #expect(users.isEmpty)
         #expect(!ActiveUsers.sample.isEmpty)

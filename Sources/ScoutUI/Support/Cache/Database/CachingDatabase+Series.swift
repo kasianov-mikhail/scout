@@ -37,7 +37,7 @@ extension CachingDatabase: SeriesReader {
             return try await fetch(query)
         }
 
-        let fingerprint = [scope, "series", query.fingerprint].joined(separator: "|")
+        let fingerprint = [scope, "series-v2", query.fingerprint].joined(separator: "|")
         let cached = await cachedSpan(for: fingerprint, in: lower..<frozenUpper)
         let cachedUpper = cached.map { query.bucket.start(of: $0.upper) } ?? lower
         let records = cached?.records.filter { $0.isDated(before: cachedUpper) } ?? []
@@ -59,19 +59,6 @@ extension CachingDatabase: SeriesReader {
         }
 
         return MetricSeries.combined(cached: records, fetched: fetched)
-    }
-}
-
-extension EventSeriesBatchQuery: CacheableQuery {
-    var fingerprint: String {
-        let keys = names.sorted().map { "\($0.utf8.count):\($0)" }.joined()
-        return "events|\(bucket.rawValue)|\(keys)"
-    }
-}
-
-extension MetricDistributionQuery: CacheableQuery {
-    var fingerprint: String {
-        "distribution|\(bucket.rawValue)|\(categories.joined(separator: ","))|\(name)"
     }
 }
 

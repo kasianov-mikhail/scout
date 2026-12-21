@@ -19,14 +19,14 @@ struct HomeSnapshot {
 }
 
 extension HomeSnapshot {
-    init?(alerts: ProviderResult<[AlertStatus]>?, activity: ProviderResult<[ActivityPoint]>?, sessions: ProviderResult<[ChartPoint<Int>]>?, releases: ProviderResult<[ReleaseHealth]>?, retention: ProviderResult<[RetentionCohort]>?, devices: ProviderResult<[DeviceSummary]>?, report: [LogCategory: Trend]?) {
+    init?(alerts: ProviderResult<[AlertStatus]>?, activity: ProviderResult<[ActivityPoint]>?, sessions: ProviderResult<[ChartPoint<Int>]>?, releases: ProviderResult<[ReleaseHealth]>?, retention: ProviderResult<[RetentionCohort]>?, devices: ProviderResult<[Date: Int]>?, report: [LogCategory: Trend]?) {
         guard case .success(let statuses)? = alerts, case .success(let points)? = activity else {
             return nil
         }
         guard case .success(let sessionPoints)? = sessions, case .success(let releaseList)? = releases else {
             return nil
         }
-        guard case .success(let cohorts)? = retention, case .success(let deviceList)? = devices else {
+        guard case .success(let cohorts)? = retention, case .success(let deviceCounts)? = devices else {
             return nil
         }
         guard let report else {
@@ -35,7 +35,7 @@ extension HomeSnapshot {
 
         self.init(
             alerts: AlertHistory(statuses: statuses),
-            users: ActiveUsers(activity: points, sessions: sessionPoints, devices: deviceList),
+            users: ActiveUsers(activity: points, sessions: sessionPoints, devices: deviceCounts),
             telemetry: [TelemetryItem](report: report, resources: releaseList),
             releases: ReleaseAdoption(releases: releaseList),
             retention: [RetentionWeek](cohorts: cohorts)

@@ -10,7 +10,7 @@ import Scout
 import SwiftUI
 
 @MainActor
-final class EventProvider: FeedProvider<Event>, Refreshable {
+final class EventProvider: FeedProvider<Event> {
     private(set) var filter: EventQuery
 
     init(_ records: [Event]? = nil, filter: EventQuery = EventQuery()) {
@@ -29,11 +29,7 @@ final class EventProvider: FeedProvider<Event>, Refreshable {
         return await fetchLatest(matching: query(for: filter.criteria), in: database)
     }
 
-    func fetchLatest(in database: DatabaseReader) async {
-        await fetchLatest(for: filter, in: database)
-    }
-
-    func fetchAgain(in database: DatabaseReader) async {
+    func fetchAgain(in database: RecordReader) async {
         await fetch(for: filter, in: database)
     }
 

@@ -8,13 +8,13 @@
 import Foundation
 
 package struct RecordQuery: Sendable {
-    package let recordType: any RecordDecodable.Type
+    package let recordType: String
 
     package var filters: [Filter] = []
     package var sort: [Sort] = []
 
     package init(recordType: any RecordDecodable.Type, filters: [Filter] = [], sort: [Sort] = []) {
-        self.recordType = recordType
+        self.recordType = recordType.recordType
         self.filters = filters
         self.sort = sort
     }
@@ -30,7 +30,8 @@ package struct RecordQuery: Sendable {
     }
 }
 
-package protocol RecordDecodable: Sendable, Equatable, RecordEncodable {
+package protocol RecordDecodable: Sendable, Equatable {
+    static var recordType: String { get }
     static var desiredKeys: [String] { get }
 
     init(record: Record) throws

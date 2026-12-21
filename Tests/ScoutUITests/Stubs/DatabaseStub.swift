@@ -57,7 +57,7 @@ final class DatabaseStub: DatabaseReader, @unchecked Sendable {
     func queries(of recordType: String) -> [RecordQuery] {
         lock.lock()
         defer { lock.unlock() }
-        return queries.filter { $0.recordType.recordType == recordType }
+        return queries.filter { $0.recordType == recordType }
     }
 
     var seriesReadCount: Int {
@@ -91,10 +91,10 @@ final class DatabaseStub: DatabaseReader, @unchecked Sendable {
     private func chunk(matching query: RecordQuery, limit: Int) -> RecordChunk {
         lock.lock()
         defer { lock.unlock() }
-        counts[query.recordType.recordType, default: 0] += 1
+        counts[query.recordType, default: 0] += 1
         queries.append(query)
 
-        return RecordChunk(page: (storage[query.recordType.recordType] ?? []).matching(query), limit: limit)
+        return RecordChunk(page: (storage[query.recordType] ?? []).matching(query), limit: limit)
     }
 
     func eventSeries(matching query: EventSeriesQuery) async throws -> [MetricSeries] {

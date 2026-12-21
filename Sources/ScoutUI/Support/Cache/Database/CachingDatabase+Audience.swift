@@ -17,7 +17,7 @@ extension CachingDatabase: AudienceReader {
             return try await base.activity(in: range)
         }
 
-        let fingerprint = [scope, "activity"].joined(separator: "|")
+        let fingerprint = [scope, "activity", "v2"].joined(separator: "|")
         let cached = await cachedSpan(for: fingerprint, in: lower..<frozenUpper)
         let cachedUpper = cached?.upper ?? lower
         let points = cached?.records.compactMap(ActivityPoint.init(record:)) ?? []

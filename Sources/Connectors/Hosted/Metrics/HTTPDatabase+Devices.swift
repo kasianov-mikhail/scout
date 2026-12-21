@@ -10,15 +10,8 @@ import Scout
 
 extension HTTPDatabase: DeviceReader {
     func devices(in range: Range<Date>) async throws -> [DeviceActivity] {
-        let endpoint = URL(string: "api/v1/metrics/devices?" + range.queryParameters, relativeTo: url)
-
-        return try await get(
-            from: endpoint,
-            reason: "Malformed metrics URL",
-            as: DevicesResponse.self
-        )
-        .devices
-        .map(DeviceActivity.init(device:))
+        let response = try await getMetric("devices", in: range, as: DevicesResponse.self)
+        return response.devices.map(DeviceActivity.init(device:))
     }
 
     fileprivate struct DevicesResponse: Decodable {

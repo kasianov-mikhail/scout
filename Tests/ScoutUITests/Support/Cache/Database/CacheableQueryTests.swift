@@ -14,7 +14,23 @@ import Testing
 struct CacheableQueryTests {
     let range = Date(timeIntervalSince1970: 0)..<Date(timeIntervalSince1970: 1)
 
-    @Test("Metric series fingerprint spell out every metric dimension")
+    @Test("Metric names and categories retain their boundaries")
+    func metricBoundaries() {
+        let first = MetricSeriesQuery(name: "a|b", category: "c", range: range)
+        let second = MetricSeriesQuery(name: "a", category: "b|c", range: range)
+
+        #expect(first.fingerprint != second.fingerprint)
+    }
+
+    @Test("Distribution categories retain embedded commas")
+    func distributionCategories() {
+        let one = MetricDistributionQuery(name: "duration", categories: ["a,b"], bucket: .hour, range: range)
+        let two = MetricDistributionQuery(name: "duration", categories: ["a", "b"], bucket: .hour, range: range)
+
+        #expect(one.fingerprint != two.fingerprint)
+    }
+
+    @Test("Metric series fingerprints spell out every metric dimension")
     func metricFingerprint() {
         let query = MetricSeriesQuery(
             name: "Session",
@@ -25,23 +41,23 @@ struct CacheableQueryTests {
             range: range
         )
 
-        #expect(query.fingerprint == "Session|http_status|int|hour|*|metric|last")
+        #expect(query.fingerprint == "metric|hour|7:Session11:http_status3:int4:last")
     }
 
-    @Test("Lifecycle series fingerprint spell out the counter and the version split")
+    @Test("Lifecycle series fingerprints spell out the counter and the version split")
     func lifecycleFingerprint() {
         let query = LifecycleSeriesQuery(name: Session.recordType, bucket: .hour, byVersion: true, range: range)
 
-        #expect(query.fingerprint == "Session|*|*|hour|version|lifecycle|sum")
+        #expect(query.fingerprint == "lifecycle|hour|7:Session7:version")
     }
 
-    @Test("Series fingerprint ignore the range and fill absent dimensions with a wildcard")
-    func wildcards() {
+    @Test("Event keys ignore the range and distinguish absent and empty names")
+    func eventNames() {
         let query = EventSeriesQuery(range: range)
         var shifted = query
         shifted.range = Date(timeIntervalSince1970: 5)..<Date(timeIntervalSince1970: 9)
 
-        #expect(query.fingerprint == "*|*|*|day|*|event|sum")
+        #expect(query.fingerprint != EventSeriesQuery(name: "", range: range).fingerprint)
         #expect(query.fingerprint == shifted.fingerprint)
     }
 }
