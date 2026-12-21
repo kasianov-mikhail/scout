@@ -9,15 +9,9 @@ import Foundation
 import Scout
 import SymbolTable
 
-protocol ScopedRecordReader: RecordReader {
-    var scope: String { get }
-}
-
-extension CachingDatabase: ScopedRecordReader {}
-
 actor SymbolTableCache {
     private struct Miss: Hashable {
-        let scope: String
+        let backendID: String
         let image: UUID
     }
 
@@ -37,17 +31,17 @@ actor SymbolTableCache {
     }
 
     func tables(uuids: [UUID], database: RecordReader) async -> [UUID: SymbolTable] {
-        let scope = (database as? ScopedRecordReader)?.scope
+        let backendID = database.backendID
         let requested = Set(uuids)
         let date = now()
         missing = missing.filter { $0.value > date }
 
         var found = tables.filter { requested.contains($0.key) }
         let unknown = requested.subtracting(found.keys).filter { uuid in
-            guard let scope else {
+            guard let backendID else {
                 return true
             }
-            return missing[Miss(scope: scope, image: uuid)] == nil
+            return missing[Miss(backendID: backendID, image: uuid)] == nil
         }
 
         let loaded = await Array(unknown).readInMembershipChunks { chunk in
@@ -59,11 +53,11 @@ actor SymbolTableCache {
             switch result {
             case .success(let result):
                 found.merge(result.found) { $1 }
-                guard let scope else {
+                guard let backendID else {
                     continue
                 }
                 for uuid in Set(result.requested).subtracting(result.found.keys) {
-                    missing[Miss(scope: scope, image: uuid)] = expiry
+                    missing[Miss(backendID: backendID, image: uuid)] = expiry
                 }
             case .failure(let error):
                 print("Failed to load symbol tables: \(error)")

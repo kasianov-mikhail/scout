@@ -33,8 +33,13 @@ struct SymbolTableCacheTests {
     @Test("A missing table on one backend can be loaded from another")
     func separateBackends() async throws {
         let image = UUID()
-        let empty = CountingDatabase(records: [], failing: nil)
-        let other = CountingDatabase(records: [try makeRecord(image: image)], failing: nil, scope: "other")
+        let firstBase = SpyDatabase()
+        let secondBase = SpyDatabase()
+        secondBase.records = [try makeRecord(image: image)]
+
+        let records = try makeRecordCache()
+        let empty = CachingDatabase(base: firstBase, scope: "first", cache: records, now: Date.init, types: [])
+        let other = CachingDatabase(base: secondBase, scope: "other", cache: records, now: Date.init, types: [])
         let cache = SymbolTableCache(capacity: 1, missLifetime: 60, now: Date.init)
 
         let first = await cache.tables(uuids: [image], database: empty)
@@ -46,8 +51,8 @@ struct SymbolTableCacheTests {
         #expect(repeatMiss.isEmpty)
         #expect(loaded == [image: makeTable(image: image)])
         #expect(shared == loaded)
-        #expect(empty.reads == 1)
-        #expect(other.reads == 1)
+        #expect(firstBase.queries.count == 1)
+        #expect(secondBase.queries.count == 1)
     }
 
     @Test("Tables load in one read per 250 images, and missing ones are not asked for again")
@@ -161,8 +166,8 @@ struct SymbolTableCacheTests {
     }
 }
 
-private final class CountingDatabase: ScopedRecordReader, @unchecked Sendable {
-    let scope: String
+private final class CountingDatabase: RecordReader, @unchecked Sendable {
+    let backendID: String? = "test"
     let records: [Record]
     private let lock = NSLock()
     private var count = 0
@@ -177,8 +182,7 @@ private final class CountingDatabase: ScopedRecordReader, @unchecked Sendable {
         set { lock.withLock { failingImage = newValue } }
     }
 
-    init(records: [Record], failing: UUID?, scope: String = "test") {
-        self.scope = scope
+    init(records: [Record], failing: UUID?) {
         self.records = records
         self.failingImage = failing
     }
