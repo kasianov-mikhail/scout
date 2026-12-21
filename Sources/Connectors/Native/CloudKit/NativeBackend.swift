@@ -15,7 +15,6 @@ struct NativeDatabase: Sendable {
     struct Storage: Sendable {
         let store: EntityStore
         let registry: SchemaRegistry
-        var cloud: (any CloudDatabase)? = nil
     }
 
     let resolveStorage: @Sendable () async throws -> Storage
@@ -30,7 +29,7 @@ struct NativeDatabase: Sendable {
 extension NativeDatabase.Storage {
     init(cloud: any CloudDatabase) {
         let registry = SchemaRegistry(database: cloud)
-        self.init(store: EntityStore(database: cloud, registry: registry), registry: registry, cloud: cloud)
+        self.init(store: EntityStore(database: cloud, registry: registry), registry: registry)
     }
 
     func prepare(checkAccess: AccessCheck) async throws {

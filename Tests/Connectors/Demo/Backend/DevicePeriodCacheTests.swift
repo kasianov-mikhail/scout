@@ -24,7 +24,7 @@ struct DevicePeriodCacheTests {
         let registry = SchemaRegistry(database: cloud)
         let store = EntityStore(database: cloud, registry: registry)
         try await CatalogEntry.publishAll(into: store, registry: registry)
-        let storage = NativeDatabase.Storage(store: store, registry: registry, cloud: cloud)
+        let storage = NativeDatabase.Storage(store: store, registry: registry)
         base = NativeDatabase { storage }
     }
 
@@ -73,13 +73,12 @@ struct DevicePeriodCacheTests {
         }
     }
 
-    @Test("Late sessions and crashes invalidate both periods, including crashes across the Monday boundary", arguments: [sunday, thursday])
+    @Test("Daily validation picks up late sessions and crashes in both periods, including crashes across the Monday boundary", arguments: [sunday, thursday])
     func lateWrites(now: Date) async throws {
         let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let cache = RecordCache(storage: RecordCacheStorage(directory: directory))
-        let database = CachingDatabase(base: base, scope: "test", cache: cache, now: { now }, types: [])
-
+        var checkDate = now
         let monday = now.startOfDay.addingDay(now == Self.sunday ? -13 : -10)
         let device = UUID().uuidString
         let other = UUID().uuidString
@@ -94,6 +93,10 @@ struct DevicePeriodCacheTests {
         }
 
         func check() async throws {
+            let date = checkDate
+            checkDate = date.addingDay()
+            let database = CachingDatabase(base: base, scope: "test", cache: cache, now: { date }, types: [])
+
             for period in [IncidentRange.year, .month] {
                 let range = period.range(now: now)
                 let expected = try await base.devices(in: range)
@@ -127,66 +130,8 @@ struct DevicePeriodCacheTests {
         try await check()
     }
 
-    @Test("The lifecycle check fetches only newly discovered indexes and vectors after the first batch")
-    func historyBatches() async throws {
-        let start = Self.thursday.startOfWeek.addingWeek(-4).addingDay()
-        let range = start..<start.addingWeek(2)
-        let id = UUID().uuidString
-        var names: [String] = []
-
-        func check(requests: Int, sessions: Int, crashes: Int) async throws {
-            cloud.resetRequests()
-            let history = try await base.deviceHistory(in: range, prefetching: names)
-            #expect(cloud.requests.total == requests)
-            #expect(cloud.requests[.fetch] == requests)
-            names = history.recordNames
-
-            func count(_ type: String) -> Int {
-                history.series.filter { $0.name == type }.flatMap(\.points).reduce(0) { $0 + Int($1.value) }
-            }
-            #expect(count(SessionEntry.recordType) == sessions)
-            #expect(count(CrashEntry.recordType) == crashes)
-        }
-
-        func makeSession(_ version: Int, at date: Date) -> Record {
-            var record = Record(recordType: SessionEntry.recordType, recordID: UUID().uuidString)
-            record["session_id"] = record.recordID
-            record["device_id"] = id
-            record["app_version"] = String(version)
-            record["start_date"] = date
-            return record
-        }
-
-        try await base.write(record: makeSession(1, at: start))
-        _ = try await base.deviceHistory(in: range, prefetching: [])
-        try await check(requests: 4, sessions: 1, crashes: 0)
-        try await check(requests: 1, sessions: 1, crashes: 0)
-        try await base.write(record: makeSession(1, at: start))
-        try await check(requests: 1, sessions: 2, crashes: 0)
-
-        try await base.write(record: makeSession(2, at: start))
-        try await check(requests: 2, sessions: 3, crashes: 0)
-        try await base.write(record: makeSession(2, at: start.addingWeek()))
-        try await check(requests: 3, sessions: 4, crashes: 0)
-
-        var crash = Record(recordType: CrashEntry.recordType, recordID: UUID().uuidString)
-        crash["device_id"] = id
-        crash["date"] = start
-        try await base.write(record: crash)
-        try await check(requests: 3, sessions: 4, crashes: 1)
-
-        names = []
-        try await check(requests: 6, sessions: 4, crashes: 1)
-        try await check(requests: 1, sessions: 4, crashes: 1)
-
-        try await base.write(records: (3...400).map { makeSession($0, at: start) })
-        names = try await base.deviceHistory(in: range, prefetching: []).recordNames
-        #expect(names.count > 400)
-        try await check(requests: 2, sessions: 402, crashes: 1)
-    }
-
-    @Test("An unavailable lifecycle check falls back to fresh history")
-    func failedCheck() async throws {
+    @Test("Frozen history skips remote reads for one day and retries a failed validation")
+    func dailyCheck() async throws {
         let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let cache = RecordCache(storage: RecordCacheStorage(directory: directory))
@@ -203,10 +148,24 @@ struct DevicePeriodCacheTests {
         let expected = try await base.devices(in: range)
 
         cloud.resetRequests()
+        let warm = CachingDatabase(base: base, scope: "test", cache: cache, now: { Self.thursday.addingDay().addingTimeInterval(-1) }, types: [])
+        #expect(try await warm.devices(in: range).isEmpty)
+        #expect(cloud.requests.total == 0)
+
+        let expired = CachingDatabase(base: base, scope: "test", cache: cache, now: { Self.thursday.addingDay() }, types: [])
         cloud.errors = [URLError(.timedOut)]
-        #expect(try await database.devices(in: range) == expected)
+        #expect(try await expired.devices(in: range) == expected)
         #expect(cloud.requests.failures == 1)
-        #expect(try await database.devices(in: range) == expected)
+        #expect(try await expired.devices(in: range) == expected)
+
+        let next = CachingDatabase(base: base, scope: "test", cache: cache, now: { Self.thursday.addingDay(2) }, types: [])
+        cloud.resetRequests()
+        #expect(try await next.devices(in: range) == expected)
+        #expect(cloud.requests.total > 0)
+
+        cloud.resetRequests()
+        #expect(try await next.devices(in: range) == expected)
+        #expect(cloud.requests.total == 0)
     }
 
     private func seedDevices(now: Date) async throws {

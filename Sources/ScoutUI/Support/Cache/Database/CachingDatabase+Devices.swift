@@ -5,6 +5,7 @@
 // license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
 
+import CoreData
 import CryptoKit
 import Foundation
 import Scout
@@ -43,21 +44,18 @@ extension CachingDatabase: DeviceReader {
         return try await base.devices(in: range)
     }
 
-    private func deviceHistory(in range: Range<Date>, prefetching recordNames: [String]) async throws -> DeviceHistory {
-        if let reader = base as? any DeviceSliceReader {
-            return try await reader.deviceHistory(in: range, prefetching: recordNames)
-        }
-        return try await DeviceHistory(range: range, read: base.lifecycleSeries)
-    }
-
     private func frozenDevices(in frozen: Range<Date>, period: IncidentRange?) async throws -> [DeviceActivity] {
         let fingerprint = [scope, "devices", period?.rawValue].compactMap { $0 }.joined(separator: "|")
         let span = await cache.deviceSpan(for: fingerprint, in: frozen)
-        let recordNames: [String] = span?.deviceMarker?["record_names"] ?? []
-        let history: DeviceHistory
+        let checkedAt = now()
+        let reuseHistory = base is any DeviceSliceReader
+        if reuseHistory, let span, span.upper == frozen.upperBound, span.isFresh(at: checkedAt) {
+            return span.records.compactMap(DeviceActivity.init(record:))
+        }
 
+        let history: DeviceHistory
         do {
-            history = try await deviceHistory(in: frozen, prefetching: recordNames)
+            history = try await DeviceHistory(range: frozen, read: base.lifecycleSeries)
         } catch {
             try Task.checkCancellation()
             return try await deviceSlice(in: frozen)
@@ -67,7 +65,11 @@ extension CachingDatabase: DeviceReader {
         let cachedUpper = cached?.upper ?? frozen.lowerBound
         let devices = cached?.records.compactMap(DeviceActivity.init(record:)) ?? []
 
-        guard cachedUpper < frozen.upperBound || recordNames != history.recordNames else {
+        if cachedUpper == frozen.upperBound {
+            if reuseHistory, let marker = cached?.deviceMarker {
+                await cache.renew(marker, for: fingerprint, at: checkedAt)
+            }
+
             return devices
         }
 
@@ -75,13 +77,38 @@ extension CachingDatabase: DeviceReader {
         let merged = [DeviceActivity](merging: [devices, fetched])
 
         var marker = try history.marker(for: frozen)
-        marker["record_names"] = history.recordNames
+        if reuseHistory {
+            marker["checked_at"] = checkedAt
+        }
         await cache.replace([marker] + merged.map(\.record), for: fingerprint, covering: frozen)
         return merged
     }
 }
 
 extension RecordCache {
+    fileprivate func renew(_ marker: Record, for fingerprint: String, at date: Date) {
+        guard let context, let start: Date = marker["date"] else {
+            return
+        }
+
+        do {
+            try context.performAndWait {
+                let request = CachedRecord.request(fingerprint: fingerprint, in: start..<start.addingTimeInterval(1))
+                for row in try context.fetch(request) where try JSONDecoder().decode(Record.self, from: row.payload) == marker {
+                    var updated = marker
+                    updated["checked_at"] = date
+                    row.payload = try JSONEncoder().encode(updated)
+                    row.size = Int64(row.payload.count)
+                    try context.save()
+                    return
+                }
+            }
+        } catch {
+            context.performAndWait { context.rollback() }
+            print("Failed to refresh the device history timestamp: \(error)")
+        }
+    }
+
     fileprivate func deviceSpan(for fingerprint: String, in frozen: Range<Date>) -> CoveredSpan? {
         guard let covered = coveredRange(for: fingerprint) else {
             return nil
@@ -97,6 +124,13 @@ extension RecordCache {
 }
 
 extension CoveredSpan {
+    fileprivate func isFresh(at date: Date) -> Bool {
+        guard let checked: Date = deviceMarker?["checked_at"] else {
+            return false
+        }
+        return checked <= date && date < checked.addingDay()
+    }
+
     fileprivate var deviceMarker: Record? {
         records.first { $0.recordType == "DeviceHistory" }
     }
@@ -109,6 +143,7 @@ extension DeviceHistory {
         }
 
         stored.fields["record_names"] = nil
+        stored.fields["checked_at"] = nil
         let expected = try marker(for: lower..<span.upper)
         return stored == expected ? span : nil
     }
