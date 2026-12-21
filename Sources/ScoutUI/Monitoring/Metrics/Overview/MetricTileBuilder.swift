@@ -51,7 +51,7 @@ extension MetricTileBuilder {
         return
             groups
             .map { name, group in
-                let points = group.flatMap(\.points).map { ChartPoint<Double>(date: $0.date, value: $0.value) }
+                let points = group.flatMap(\.points)
                 return MetricTile(
                     name: name,
                     telemetry: telemetry,
@@ -94,7 +94,7 @@ extension MetricTileBuilder {
         let groups = Dictionary(grouping: meterSeries.filter { $0.category == Telemetry.Export.meter.rawValue }, by: \.name)
 
         return groups.compactMap { name, group in
-            let points = group.flatMap(\.points).map { ChartPoint<Double>(date: $0.date, value: $0.value) }
+            let points = group.flatMap(\.points)
 
             guard points.contains(where: { window.contains($0.date) }) else {
                 return nil
@@ -109,3 +109,5 @@ extension MetricTileBuilder {
         }
     }
 }
+
+extension MetricSeriesPoint: ChartSeries {}
