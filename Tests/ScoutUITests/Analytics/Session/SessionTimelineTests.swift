@@ -58,6 +58,29 @@ struct SessionTimelineTests {
         )
     }
 
+    @MainActor
+    @Test("Event and session details tolerate missing device records", arguments: [true, false])
+    func deviceModel(available: Bool) async throws {
+        let sessionID = UUID()
+        let deviceID = UUID()
+        let database = DatabaseStub()
+        database.add(Record(recordType: Session.recordType, recordID: sessionID.uuidString))
+
+        if available {
+            var device = Record(recordType: Device.recordType, recordID: deviceID.uuidString)
+            device["model"] = "iPhone16,1"
+            database.add(device)
+        }
+
+        let event = try await EventContextProvider(sessionID: sessionID, deviceID: deviceID).fetch(in: database)
+        let timeline = try await SessionTimelineProvider(sessionID: sessionID, deviceID: deviceID).fetch(in: database)
+        let expected = available ? "iPhone16,1" : nil
+
+        #expect(event.info.model == expected)
+        #expect(timeline.info.model == expected)
+        #expect(database.lookupCount(for: deviceID.uuidString) == 2)
+    }
+
     @Test("rows start with the session and end with the background")
     func background() {
         let rows = timeline(endDate: at(732)).rows

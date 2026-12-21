@@ -30,7 +30,8 @@ package struct RecordQuery: Sendable {
     }
 }
 
-package protocol RecordDecodable: Sendable, Equatable, RecordEncodable {
+package protocol RecordDecodable: Sendable, Equatable {
+    static var recordType: String { get }
     static var desiredKeys: [String] { get }
 
     init(record: Record) throws
