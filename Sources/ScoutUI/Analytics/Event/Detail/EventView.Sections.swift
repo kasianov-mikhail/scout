@@ -17,13 +17,7 @@ extension EventView {
             NavigationLink {
                 Timeline(deviceID: deviceID, focus: TimelineFocus(event: event))
             } label: {
-                Text(verbatim: "Show in timeline")
-                    .font(.sansRowStrong)
-                    .foregroundStyle(Color.textLink)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .frame(height: .rowSubtitle)
-                    .contentShape(.rect)
+                SectionLinkLabel(title: "Show in timeline")
             }
             .buttonStyle(.solid)
         }

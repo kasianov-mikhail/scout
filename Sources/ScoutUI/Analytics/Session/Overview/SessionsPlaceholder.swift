@@ -54,7 +54,7 @@ struct SessionsPlaceholder: View {
 
             SkeletonBar(width: 128, height: 8, delay: 0.2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: .rowRegular)
+                .frame(height: .rowSubtitle)
                 .padding(.horizontal, .spaceGutter)
         }
         .accessibilityElement(children: .ignore)
