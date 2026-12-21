@@ -22,11 +22,8 @@ final class RailLane: ObservableObject {
     @Published var isLoading = false
 
     private var cursor: RecordCursor?
-
     private var generation = Epoch()
-
     private var isFetching = false
-
     private var waiters: [CheckedContinuation<Void, Never>] = []
 
     func reset(anchor: Date?) {
@@ -37,19 +34,21 @@ final class RailLane: ObservableObject {
         isLoading = false
     }
 
-    func loadMore(in database: RecordReader) async throws -> (sessions: [Session], events: [Event]) {
+    func loadMore(in database: RecordReader, focusSessionID: UUID? = nil) async throws -> (sessions: [Session], events: [Event]) {
         let generation = generation
+        var isCancelled: Bool { Task.isCancelled || generation != self.generation }
 
         while isFetching {
             await withCheckedContinuation { waiters.append($0) }
         }
 
-        guard generation == self.generation, cursor != nil || !pendingInstalls.isEmpty else {
+        guard !isCancelled, cursor != nil || !pendingInstalls.isEmpty else {
             throw CancellationError()
         }
 
         isFetching = true
         isLoading = true
+
         defer {
             isFetching = false
             let parked = waiters
@@ -61,35 +60,56 @@ final class RailLane: ObservableObject {
             }
         }
 
-        let sessionChunk = try await chunk(in: database)
+        do {
+            let sessionChunk = try await chunk(in: database, focusSessionID: focusSessionID)
+            guard !isCancelled else {
+                throw CancellationError()
+            }
 
-        guard generation == self.generation else {
+            let sessions = try sessionChunk.records.map(Session.init)
+            let events = try await Event.fetch(sessionIDs: sessions.compactMap(\.sessionID), in: database)
+            guard !isCancelled else {
+                throw CancellationError()
+            }
+
+            cursor = sessionChunk.cursor
+            if cursor == nil {
+                pendingInstalls = []
+            }
+
+            return (sessions, events)
+        } catch _ where isCancelled {
             throw CancellationError()
         }
-
-        let sessions = try sessionChunk.records.map(Session.init)
-
-        let events = try await Event.fetch(sessionIDs: sessions.compactMap(\.sessionID), in: database)
-
-        guard generation == self.generation else {
-            throw CancellationError()
-        }
-
-        if let newCursor = sessionChunk.cursor {
-            cursor = newCursor
-        } else {
-            cursor = nil
-            pendingInstalls = []
-        }
-
-        return (sessions, events)
     }
 
-    private func chunk(in database: RecordReader) async throws -> RecordChunk {
-        guard let cursor else {
-            return try await Session.fetchChunk(
-                installIDs: pendingInstalls, anchor: anchorDate, ascending: ascending, limit: 25, in: database)
+    private func chunk(in database: RecordReader, focusSessionID: UUID?) async throws -> RecordChunk {
+        if let cursor {
+            return try await cursor.next()
         }
-        return try await cursor.next()
+
+        let page = try await Session.fetchChunk(
+            installIDs: pendingInstalls,
+            anchor: anchorDate,
+            ascending: ascending,
+            limit: 25,
+            in: database
+        )
+
+        let focusIndex = focusSessionID.flatMap { id in
+            page.records.firstIndex { $0["session_id"] == id.uuidString }
+        }
+        let count = max(12, (focusIndex ?? -1) + 1)
+
+        guard page.records.count > count else {
+            return page
+        }
+
+        let remainder = RecordChunk(
+            records: Array(page.records.dropFirst(count)),
+            cursor: page.cursor
+        )
+
+        return RecordChunk(records: Array(page.records.prefix(count)), cursor: RecordCursor { remainder })
     }
 }

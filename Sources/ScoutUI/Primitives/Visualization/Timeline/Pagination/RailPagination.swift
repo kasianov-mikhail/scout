@@ -17,28 +17,22 @@ struct RailPagination: View {
     @Environment(\.isScrollSettled) var isSettled
 
     var body: some View {
-        if lane.pendingInstalls.isEmpty {
-            EmptyView()
-        } else if lane.isLoading {
+        if lane.isLoading {
             RingIndicator(size: 22).frame(height: 68).frame(maxWidth: .infinity)
-        } else {
-            Color.clear.frame(height: 1).background {
-                GeometryReader { geo in
-                    let frame = geo.frame(in: .global)
+        } else if !lane.pendingInstalls.isEmpty {
+            GeometryReader { geo in
+                let visible = isSettled && viewport.intersects(geo.frame(in: .global))
 
-                    Color.clear
-                        .onAppear { loadIfVisible(frame) }
-                        .onChange(of: frame.minY) { _ in loadIfVisible(frame) }
-                        .onChange(of: isSettled) { _ in loadIfVisible(frame) }
-                }
+                Color.clear
+                    .onAppear { loadIfVisible(visible) }
+                    .onChange(of: visible) { loadIfVisible($0) }
             }
+            .frame(height: 68)
         }
     }
 
-    private func loadIfVisible(_ frame: CGRect) {
-        let visible = frame.maxY > viewport.minY && frame.minY < viewport.maxY
-
-        guard isSettled, visible, !lane.isLoading else {
+    private func loadIfVisible(_ visible: Bool) {
+        guard visible, !lane.isLoading else {
             return
         }
 

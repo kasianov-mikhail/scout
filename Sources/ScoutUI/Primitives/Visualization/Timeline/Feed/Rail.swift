@@ -20,6 +20,7 @@ struct InstallRoot {
 struct LaunchRoot {
     let launch: Launch
     let sessions: [SessionRoot]
+    var isSynthetic = false
 }
 
 struct SessionRoot {

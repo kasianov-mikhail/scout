@@ -72,6 +72,35 @@ struct RailLaneTests {
         #expect(!lane.isLoading)
     }
 
+    @Test("A failed read only reports an error for the current page", arguments: [false, true])
+    func pageFailure(reset: Bool) async {
+        let database = makeDatabase()
+        let blocked = Gate()
+        let started = Gate()
+        database.gate = blocked
+        database.failure = RecordNotFoundError()
+
+        let lane = RailLane(ascending: true)
+        lane.pendingInstalls = [installID]
+        let load = Task {
+            started.open()
+            return try await lane.loadMore(in: database)
+        }
+
+        await started.wait()
+        if reset {
+            lane.reset(anchor: nil)
+        }
+        blocked.open()
+
+        if reset {
+            await #expect(throws: CancellationError.self) { try await load.value }
+        } else {
+            await #expect(throws: RecordNotFoundError.self) { try await load.value }
+        }
+        #expect(!lane.isLoading)
+    }
+
     @Test("Concurrent loads are serialized instead of racing the cursor")
     func testSerializedLoads() async {
         let database = makeDatabase()

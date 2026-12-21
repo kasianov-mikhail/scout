@@ -12,24 +12,25 @@ struct TimelineFocus {
     let id: String
     let date: Date?
     let installID: UUID?
+    let sessionID: UUID?
     let kind: IncidentKind?
 }
 
 extension TimelineFocus {
     init(event: Event) {
-        self.init(id: event.id, date: event.date, installID: event.installID, kind: nil)
+        self.init(id: event.id, date: event.date, installID: event.installID, sessionID: event.sessionID, kind: nil)
     }
 
     init(crash: Crash) {
-        self.init(id: crash.id, date: crash.date, installID: nil, kind: IncidentKind.crash)
+        self.init(id: crash.id, date: crash.date, installID: nil, sessionID: crash.sessionID, kind: IncidentKind.crash)
     }
 
     init(hang: Hang) {
-        self.init(id: hang.id, date: hang.date, installID: nil, kind: IncidentKind.hang)
+        self.init(id: hang.id, date: hang.date, installID: nil, sessionID: hang.sessionID, kind: IncidentKind.hang)
     }
 
     init(resource: ResourceException) {
-        self.init(id: resource.id, date: resource.date, installID: nil, kind: IncidentKind.resource)
+        self.init(id: resource.id, date: resource.date, installID: nil, sessionID: resource.sessionID, kind: IncidentKind.resource)
     }
 }
 
