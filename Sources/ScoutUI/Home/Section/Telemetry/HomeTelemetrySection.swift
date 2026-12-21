@@ -16,6 +16,8 @@ struct HomeTelemetrySection: View {
     let items: [TelemetryItem]
     @Binding private var path: NavigationPath
 
+    @StateObject private var provider = MetricsListProvider()
+
     init(items: [TelemetryItem], path: Binding<NavigationPath>) {
         self.items = items
         self._path = path
@@ -44,15 +46,15 @@ struct HomeTelemetrySection: View {
         .navigationDestination(for: TelemetryItem.Kind.self) { kind in
             switch kind {
             case .events:
-                LogDestination(category: .events)
+                AnalyticsView()
             case .crashes:
-                LogDestination(category: .crashes)
+                CrashListView()
             case .metrics:
-                LogDestination(category: .metrics)
+                MetricsListView(provider: provider)
             case .hangs:
-                LogDestination(category: .hangs)
+                HangListView()
             case .network:
-                LogDestination(category: .network)
+                NetworkView()
             case .resources:
                 ResourceListView()
             }
