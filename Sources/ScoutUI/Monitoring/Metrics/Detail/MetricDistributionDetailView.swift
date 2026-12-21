@@ -77,11 +77,10 @@ struct MetricDistributionDetailView<H: QuantileHistogram>: View {
     private func content(_ distribution: MetricDistribution<H>) -> some View {
         let now = Date()
         let format = MetricValueFormat(telemetry: telemetry)
-        let summary = distribution.summary(range: range, now: now)
-        let previous = distribution.previousSummary(range: range, now: now)
-        let samples = distribution.histogram(range: range, now: now).total
-        let buckets = distribution.buckets(range: range, quantile: quantile, now: now)
         let histogram = distribution.histogram(range: range, now: now)
+        let summary = histogram.summary
+        let previous = distribution.previousSummary(range: range, now: now)
+        let buckets = distribution.buckets(range: range, quantile: quantile, now: now)
 
         return LazyVStack(alignment: .leading, spacing: 0) {
             RangeStrip(selection: $range, ranges: MetricRange.allCases, title: \.title)
@@ -96,7 +95,7 @@ struct MetricDistributionDetailView<H: QuantileHistogram>: View {
             .padding(.top, .space4)
             .padding(.horizontal, .spaceGutter)
 
-            Text(verbatim: "\(samples.formatted(.number.locale(Locale(identifier: "en_US")))) samples · change \(range.headlineComparison)")
+            Text(verbatim: "\(histogram.total.formatted(.number.locale(Locale(identifier: "en_US")))) samples · change \(range.headlineComparison)")
                 .font(.sansCaption)
                 .foregroundStyle(Color.textMuted)
                 .padding(.top, .space8)
