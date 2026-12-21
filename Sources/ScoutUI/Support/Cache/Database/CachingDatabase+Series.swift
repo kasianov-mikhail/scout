@@ -13,6 +13,10 @@ extension CachingDatabase: SeriesReader {
         try await series(matching: query, fetch: base.eventSeries)
     }
 
+    func eventSeries(matching query: EventSeriesBatchQuery) async throws -> [MetricSeries] {
+        try await series(matching: query, fetch: base.eventSeries)
+    }
+
     func lifecycleSeries(matching query: LifecycleSeriesQuery) async throws -> [MetricSeries] {
         try await series(matching: query, fetch: base.lifecycleSeries)
     }
@@ -55,6 +59,13 @@ extension CachingDatabase: SeriesReader {
         }
 
         return MetricSeries.combined(cached: records, fetched: fetched)
+    }
+}
+
+extension EventSeriesBatchQuery: CacheableQuery {
+    var fingerprint: String {
+        let keys = names.sorted().map { "\($0.utf8.count):\($0)" }.joined()
+        return "events|\(bucket.rawValue)|\(keys)"
     }
 }
 
