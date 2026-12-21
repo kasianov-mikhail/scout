@@ -64,12 +64,12 @@ struct DateEntryCleanupTests {
         #expect(try context.fetchAll(EventEntry.self).count == 1)
     }
 
-    @Test("Keeps a synced old launch still referenced by another record")
+    @Test("Keeps a closed old launch referenced by a recent session")
     func keepsReferencedLaunch() throws {
         let old = Date(timeIntervalSinceNow: -8 * 86400)
-        let launch = LaunchEntry.stub(date: old, in: context)
-        let session = SessionEntry.stub(date: old, launch: launch, in: context)
-        EventEntry.stub(name: "child", session: session, in: context)
+        let recent = Date(timeIntervalSinceNow: -60)
+        let launch = LaunchEntry.stub(date: old, endDate: recent, in: context)
+        SessionEntry.stub(date: recent, endDate: recent, launch: launch, in: context)
         try context.save()
 
         try DateEntry.cleanup(backends: [], in: context)
