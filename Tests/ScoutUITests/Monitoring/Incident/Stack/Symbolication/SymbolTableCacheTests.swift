@@ -15,6 +15,41 @@ import Testing
 
 @Suite("SymbolTableCache")
 struct SymbolTableCacheTests {
+    @Test("Readers without a backend identifier retry a missing image")
+    func unscopedReader() async throws {
+        let image = UUID()
+        let database = DatabaseStub()
+        let cache = SymbolTableCache(capacity: 1, missLifetime: 60, now: Date.init)
+
+        let first = await cache.tables(uuids: [image], database: database)
+        try database.add(makeRecord(image: image))
+        let second = await cache.tables(uuids: [image], database: database)
+
+        #expect(first.isEmpty)
+        #expect(second == [image: makeTable(image: image)])
+        #expect(database.readCount(of: BundledSymbols.fileType) == 2)
+    }
+
+    @Test("A missing table on one backend can be loaded from another")
+    func separateBackends() async throws {
+        let image = UUID()
+        let empty = CountingDatabase(records: [], failing: nil)
+        let other = CountingDatabase(records: [try makeRecord(image: image)], failing: nil, scope: "other")
+        let cache = SymbolTableCache(capacity: 1, missLifetime: 60, now: Date.init)
+
+        let first = await cache.tables(uuids: [image], database: empty)
+        let repeatMiss = await cache.tables(uuids: [image], database: empty)
+        let loaded = await cache.tables(uuids: [image], database: other)
+        let shared = await cache.tables(uuids: [image], database: empty)
+
+        #expect(first.isEmpty)
+        #expect(repeatMiss.isEmpty)
+        #expect(loaded == [image: makeTable(image: image)])
+        #expect(shared == loaded)
+        #expect(empty.reads == 1)
+        #expect(other.reads == 1)
+    }
+
     @Test("Tables load in one read per 250 images, and missing ones are not asked for again")
     func loading() async throws {
         let app = UUID()
@@ -126,7 +161,8 @@ struct SymbolTableCacheTests {
     }
 }
 
-private final class CountingDatabase: RecordReader, @unchecked Sendable {
+private final class CountingDatabase: ScopedRecordReader, @unchecked Sendable {
+    let scope: String
     let records: [Record]
     private let lock = NSLock()
     private var count = 0
@@ -141,7 +177,8 @@ private final class CountingDatabase: RecordReader, @unchecked Sendable {
         set { lock.withLock { failingImage = newValue } }
     }
 
-    init(records: [Record], failing: UUID?) {
+    init(records: [Record], failing: UUID?, scope: String = "test") {
+        self.scope = scope
         self.records = records
         self.failingImage = failing
     }
