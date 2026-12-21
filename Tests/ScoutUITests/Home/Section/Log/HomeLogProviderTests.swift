@@ -28,7 +28,7 @@ struct HomeLogProviderTests {
         let provider = HomeLogProvider()
         provider.period = .today
         await provider.fetchIfNeeded(in: database)
-        let result = try #require(try provider.result?.get().series)
+        let result = try #require(try provider.result?.get())
 
         let span = SeriesSpan(series: result, range: allTime)
 
@@ -50,7 +50,7 @@ struct HomeLogProviderTests {
         #expect(database.deviceReadCount == 0)
 
         await provider.fetchLatest(in: database)
-        #expect(try provider.result?.get().series.isEmpty == true)
+        #expect(try provider.result?.get().isEmpty == true)
         #expect(database.seriesReadCount == 8)
         #expect(database.deviceReadCount == 0)
     }
@@ -67,7 +67,7 @@ struct HomeLogProviderTests {
         let provider = HomeLogProvider()
         provider.period = .today
         await provider.fetchIfNeeded(in: database)
-        let result = try #require(try provider.result?.get().series)
+        let result = try #require(try provider.result?.get())
 
         #expect(Set(result.map(\.name)) == ["login", "Crash"])
     }
@@ -84,7 +84,7 @@ struct HomeLogProviderTests {
         let provider = HomeLogProvider()
         provider.period = .today
         await provider.fetchIfNeeded(in: database)
-        let result = try #require(try provider.result?.get().series)
+        let result = try #require(try provider.result?.get())
 
         #expect(Set(result.map(\.name)) == ["login"])
     }
@@ -101,11 +101,11 @@ struct HomeLogProviderTests {
         let provider = HomeLogProvider()
         provider.period = .month
         await provider.fetchIfNeeded(in: database)
-        let month = try #require(try provider.result?.get().series)
+        let month = try #require(try provider.result?.get())
 
         provider.period = .year
         await provider.fetchIfNeeded(in: database)
-        let year = try #require(try provider.result?.get().series)
+        let year = try #require(try provider.result?.get())
 
         #expect(Set(month.map(\.name)) == ["recent", "previous"])
         #expect(Set(year.map(\.name)) == ["recent", "previous", "old"])
@@ -160,7 +160,7 @@ struct HomeLogProviderTests {
 
     @Test("A failed fetch clears the report of the period")
     func failureClearsReport() {
-        let provider = HomeLogProvider(acrossAllPeriods: LogSnapshot(series: []))
+        let provider = HomeLogProvider(acrossAllPeriods: [])
         #expect(provider.report != nil)
 
         provider.result = .failure(LogFailure())
