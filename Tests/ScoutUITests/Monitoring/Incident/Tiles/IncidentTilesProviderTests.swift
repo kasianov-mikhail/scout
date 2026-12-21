@@ -42,7 +42,6 @@ struct IncidentTilesProviderTests {
 
         let tiles = try await IncidentTilesProvider<Hang>().fetch(in: database)
         #expect(tiles.map(\.count) == (count == 0 ? [] : [defaultRecordPageSize]))
-        #expect(tiles.first?.tally.isPartial == (count == 0 ? nil : true))
         #expect(database.readCount(of: Hang.recordType) == 1)
         #expect(database.readCount(of: BacktraceRecord.recordType) == 0)
         #expect(database.readCount(of: BundledSymbols.fileType) == 0)

@@ -63,7 +63,6 @@ final class IncidentTilesProvider<Element: RecordDecodable & Incident>: Observab
         return IncidentTile.tiles(
             records: feed.records ?? [],
             legacy: legacy,
-            hasMore: feed.cursor != nil,
             keys: feed.keys,
             current: index,
             previous: canCompare ? prior : nil,

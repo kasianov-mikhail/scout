@@ -44,7 +44,7 @@ struct IncidentTileView<Element: Incident>: View {
 
     private var headline: some View {
         HStack(alignment: .firstTextBaseline, spacing: .space8) {
-            Text(verbatim: tile.countLabel)
+            Text(verbatim: "\(tile.count)")
                 .font(.roundedNumberXL)
                 .foregroundStyle(tile.isAccented ? Element.kind.textColor : Color.textPrimary)
                 .lineLimit(1)
