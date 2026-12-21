@@ -1,0 +1,46 @@
+name: Protect pull request targets
+
+on:
+  pull_request_target:
+    types: [opened, reopened, closed, edited]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  pull-requests: read
+
+jobs:
+  sync:
+    if: >-
+      github.repository == 'kasianov-mikhail/scout' &&
+      (github.event.action != 'edited' || github.event.changes.base != null)
+    concurrency:
+      group: protect-pull-request-targets
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Read only repository metadata. Never check out a pull request in this job.
+      - name: Collect open pull request targets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" |
+            jq -e '(["main"] + [.[][] | .base.ref]) | unique | map("refs/heads/" + .)' > targets.json
+
+      - name: Update required check targets
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          set -euo pipefail
+          ruleset="repos/$GITHUB_REPOSITORY/rulesets/30118479"
+          gh api "$ruleset" > current.json
+          if jq -e --slurpfile targets targets.json '.conditions.ref_name.include | sort == $targets[0]' current.json; then
+            exit 0
+          fi
+          jq --slurpfile targets targets.json '
+            {conditions}
+            | .conditions.ref_name.include = $targets[0]
+          ' current.json | gh api --method PUT "$ruleset" --input - --silent
