@@ -15,7 +15,6 @@ struct NativeDatabase: Sendable {
     struct Storage: Sendable {
         let store: EntityStore
         let registry: SchemaRegistry
-        var cloud: (any CloudDatabase)? = nil
     }
 
     let resolveStorage: @Sendable () async throws -> Storage
@@ -40,7 +39,7 @@ extension Backend {
         let cloud = container.publicCloudDatabase
         let registry = SchemaRegistry(database: cloud)
         let store = EntityStore(database: cloud, registry: registry)
-        let storage = NativeDatabase.Storage(store: store, registry: registry, cloud: cloud)
+        let storage = NativeDatabase.Storage(store: store, registry: registry)
 
         let database = NativeDatabase {
             do {
