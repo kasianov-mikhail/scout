@@ -16,19 +16,31 @@ extension NativeDatabase: IncidentReader {
             .series(metric: .sum, group: CatalogEntry.incidentKey, range: range)
 
         // Older writers can leave gaps anywhere in the series. Keep every keyed hour.
-        let groups = Dictionary(grouping: points) { IncidentKey(key: $0.group) }
-        let tallies = groups.compactMap { key, points -> IncidentTally? in
-            guard let key, let first = points.map(\.date).min() else {
+        var hourlyCounts: [String: [Date: Int]] = [:]
+        var names: [String: String] = [:]
+        var isPartial = false
+        for point in points {
+            if let key = IncidentKey(key: point.group) {
+                names[key.fingerprint] = key.name
+                hourlyCounts[key.fingerprint, default: [:]][point.date, default: 0] += Int(point.value)
+            } else {
+                isPartial = true
+            }
+        }
+
+        let tallies = hourlyCounts.compactMap { fingerprint, hours -> IncidentTally? in
+            guard let first = hours.keys.min() else {
                 return nil
             }
+
             return IncidentTally(
-                fingerprint: key.fingerprint,
-                name: key.name,
-                count: Int(points.reduce(0) { $0 + $1.value }),
+                fingerprint: fingerprint,
+                name: names[fingerprint] ?? "",
+                count: hours.values.reduce(0, +),
                 firstHour: first
             )
         }
 
-        return IncidentIndex(tallies: tallies, unkeyed: nil, isPartial: groups[nil] != nil)
+        return IncidentIndex(tallies: tallies, unkeyed: nil, isPartial: isPartial, hourlyCounts: hourlyCounts)
     }
 }

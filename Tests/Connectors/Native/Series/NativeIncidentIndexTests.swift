@@ -35,6 +35,21 @@ struct NativeIncidentIndexTests {
         )
     }
 
+    @Test("Counts repeated occurrences in an hour and combines names for the same fingerprint")
+    func hourlyCounts() async throws {
+        var renamed = makeCrash(id: "c-1", fingerprint: "A", at: 10 * .hour)
+        renamed["name"] = "New name"
+        try await database.write(record: renamed)
+        try await database.write(record: makeCrash(id: "c-2", fingerprint: "A", at: 10 * .hour + .minute))
+        try await database.write(record: makeCrash(id: "c-3", fingerprint: "A", at: 30 * .hour))
+
+        let index = try #require(try await database.incidentIndex(recordType: CrashEntry.recordType, in: range))
+        let first = TestDate.reference.addingTimeInterval(10 * .hour)
+        let second = TestDate.reference.addingTimeInterval(30 * .hour)
+        #expect(index.hourlyCounts["A"] == [first: 2, second: 1])
+        #expect(index.tallies.map(\.count) == [3])
+    }
+
     @Test("A crash without a stored fingerprint is tallied under the one it decodes to")
     func missingFingerprint() async throws {
         let record = makeCrash(id: "c-1", fingerprint: nil, at: 10 * .hour)

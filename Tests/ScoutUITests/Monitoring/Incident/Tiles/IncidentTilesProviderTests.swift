@@ -14,6 +14,60 @@ import Testing
 @MainActor
 @Suite("Incident tiles provider")
 struct IncidentTilesProviderTests {
+    @Test("Charts appear before the feed and late details respect the selected period", arguments: [false, true])
+    func progressiveLoad(switchPeriod: Bool) async throws {
+        let database = DatabaseStub()
+        let gate = Gate()
+        database.gate = gate
+        defer { gate.open() }
+
+        let hour = Date().startOfHour
+        let hang = Hang.stub(name: "Layout", duration: 9)
+        let tally = IncidentTally(fingerprint: hang.fingerprint, name: hang.name, count: 501, firstHour: hour)
+        database.add(index: IncidentIndex(tallies: [tally], unkeyed: nil, hourlyCounts: [hang.fingerprint: [hour: 501]]), for: Hang.recordType)
+        database.add(hang.record)
+
+        let provider = IncidentTilesProvider<Hang>()
+        let task = Task { await provider.fetchAgain(in: database) }
+        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while provider.result == nil && ContinuousClock.now < deadline {
+            await Task.yield()
+        }
+
+        let first = try #require(try provider.result?.get().first)
+        #expect(first.bars.last == 501)
+        #expect(first.todayCount == 501)
+        #expect(first.records.isEmpty)
+        if switchPeriod {
+            provider.range = .month
+        }
+
+        gate.open()
+        await task.value
+        if switchPeriod {
+            #expect(provider.result == nil)
+        } else {
+            let final = try #require(try provider.result?.get().first)
+            #expect(final.bars == first.bars)
+            #expect(final.subtitle == "Severe · up to 9.0 s")
+        }
+    }
+
+    @Test("An unavailable feed leaves the charts visible and reports the failure")
+    func unavailableDetails() async throws {
+        let database = DatabaseStub()
+        database.failure = URLError(.timedOut)
+        let hour = Date().startOfHour
+        let tally = IncidentTally(fingerprint: "A", name: "Crash", count: 10, firstHour: hour)
+        database.add(index: IncidentIndex(tallies: [tally], unkeyed: nil, hourlyCounts: ["A": [hour: 10]]), for: Crash.recordType)
+
+        let provider = IncidentTilesProvider<Crash>()
+        await provider.fetchAgain(in: database)
+        let tile = try #require(try provider.result?.get().first)
+        #expect(tile.bars.last == 10)
+        #expect(provider.message != nil)
+    }
+
     @Test("Hang tiles show peak duration without reading backtraces or symbols")
     func hangSymbols() async throws {
         let database = DatabaseStub()
