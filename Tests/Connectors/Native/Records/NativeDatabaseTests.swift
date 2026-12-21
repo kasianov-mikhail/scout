@@ -317,11 +317,11 @@ struct NativeDatabaseTests {
         #expect(devices.map(\.model) == ["iPhone16,1", nil])
     }
 
-    @Test("Activity derives DAU, WAU, and MAU from visit markers")
+    @Test("Activity derives DAU, WAU, and MAU from visit gaps")
     func activity() async throws {
-        try await database.write(record: makeVisitRecord(device: "a", day: 0))
-        try await database.write(record: makeVisitRecord(device: "b", day: 0))
-        try await database.write(record: makeVisitRecord(device: "a", day: 1))
+        try await database.write(record: makeGap(device: "a", day: 0, gap: 30))
+        try await database.write(record: makeGap(device: "b", day: 0, gap: 30))
+        try await database.write(record: makeGap(device: "a", day: 1, gap: 1))
 
         let range = TestDate.reference..<TestDate.reference.addingTimeInterval(2 * .day)
         let points = try await database.activity(in: range)
@@ -333,7 +333,7 @@ struct NativeDatabaseTests {
         #expect(points.last?.mau == 2)
     }
 
-    @Test("Activity reads visit markers only, not sessions")
+    @Test("Activity ignores sessions without visit gaps")
     func activityIgnoresSessions() async throws {
         try await database.write(record: makeSessionRecord(id: "s-1", device: "a", day: 0))
 
@@ -498,14 +498,6 @@ private func makeGap(device: String, day: Int, gap: Int) -> Record {
     record["date"] = TestDate.reference.addingDay(day).addingTimeInterval(.hour)
     record["device_id"] = device
     record["gap"] = String(gap)
-    return record
-}
-
-func makeVisitRecord(device: String, day: Int) -> Record {
-    var record = Record(recordType: VisitEntry.recordType, recordID: "\(device)-\(day)")
-    record["date"] = TestDate.reference.addingTimeInterval(TimeInterval(day) * .day + .hour)
-    record["device_id"] = device
-    record["install_id"] = "install-\(device)"
     return record
 }
 
