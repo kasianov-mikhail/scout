@@ -107,6 +107,11 @@ extension HTTPDatabase {
 }
 
 extension HTTPDatabase {
+    func getMetric<T: Decodable>(_ path: String, in range: Range<Date>, as type: T.Type) async throws -> T {
+        let endpoint = URL(string: "api/v1/metrics/\(path)?" + range.queryParameters, relativeTo: url)
+        return try await get(from: endpoint, reason: "Malformed metrics URL", as: type)
+    }
+
     func get<T: Decodable>(from endpoint: URL?, reason: String, as type: T.Type) async throws -> T {
         guard let endpoint else {
             throw HTTPDatabaseError(status: 0, reason: reason)

@@ -16,7 +16,7 @@ extension [Record] {
 
 extension RecordQuery {
     fileprivate func matches(_ record: Record) -> Bool {
-        record.recordType == recordType.recordType && filters.allSatisfy { $0.matches(record.fields) }
+        record.recordType == recordType && filters.allSatisfy { $0.matches(record.fields) }
     }
 
     fileprivate var ordering: (Record, Record) -> Bool {

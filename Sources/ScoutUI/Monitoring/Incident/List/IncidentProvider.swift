@@ -11,7 +11,7 @@ import SwiftUI
 private let deliveryWindow: TimeInterval = .day
 
 @MainActor
-final class IncidentProvider<Element: RecordDecodable & Incident>: FeedProvider<Element>, Refreshable {
+final class IncidentProvider<Element: RecordDecodable & Incident>: FeedProvider<Element> {
     @Published private(set) var keys: [String: String] = [:]
 
     private var resolved: Set<String> = []
@@ -20,16 +20,12 @@ final class IncidentProvider<Element: RecordDecodable & Incident>: FeedProvider<
         records.map { IncidentGroup.groups(from: $0, keys: keys, hasMore: cursor != nil) }
     }
 
-    func fetchLatest(in database: DatabaseReader) async {
-        await fetchLatest(in: database, range: Date().trailingYear)
-    }
-
-    func fetchLatest(in database: DatabaseReader, range: Range<Date>) async {
+    func fetchLatest(in database: RecordReader, range: Range<Date> = Date().trailingYear) async {
         await fetchLatest(matching: Element.query(in: range), in: database)
         await loadKeys(in: database)
     }
 
-    func fetchAgain(in database: DatabaseReader) async {
+    func fetchAgain(in database: RecordReader) async {
         await fetchAgain(matching: Element.query(), in: database)
         await loadKeys(in: database)
     }
