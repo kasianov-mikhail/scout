@@ -20,7 +20,7 @@ struct HTTPQuery: Codable, Sendable {
 
 extension HTTPQuery {
     init(query: RecordQuery, fields: [String]?, limit: Int?) {
-        self.recordType = query.recordType.recordType
+        self.recordType = query.recordType
         self.fields = fields
         self.filters = query.filters
         self.sort = query.effectiveSort

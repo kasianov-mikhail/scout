@@ -42,10 +42,6 @@ final class BackendHealthProvider: ObservableObject, Refreshable {
         await refreshAll()
     }
 
-    func fetchAgain(in database: DatabaseReader) async {
-        await refreshAll()
-    }
-
     func refresh(id: String) async {
         guard let probe = backends.first(where: { $0.id == id })?.probe else {
             return

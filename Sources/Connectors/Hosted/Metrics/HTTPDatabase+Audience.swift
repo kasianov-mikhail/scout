@@ -10,14 +10,7 @@ import Scout
 
 extension HTTPDatabase: AudienceReader {
     func activity(in range: Range<Date>) async throws -> [ActivityPoint] {
-        let endpoint = URL(string: "api/v1/metrics/active-users?" + range.queryParameters, relativeTo: url)
-
-        return try await get(
-            from: endpoint,
-            reason: "Malformed metrics URL",
-            as: ActivityResponse.self
-        )
-        .series
+        try await getMetric("active-users", in: range, as: ActivityResponse.self).series
     }
 
     private struct ActivityResponse: Decodable {
@@ -25,13 +18,7 @@ extension HTTPDatabase: AudienceReader {
     }
 
     func retention(in range: Range<Date>) async throws -> [RetentionCohort] {
-        let endpoint = URL(string: "api/v1/metrics/retention?" + range.queryParameters, relativeTo: url)
-
-        let response = try await get(
-            from: endpoint,
-            reason: "Malformed metrics URL",
-            as: RetentionResponse.self
-        )
+        let response = try await getMetric("retention", in: range, as: RetentionResponse.self)
 
         return response.cohorts.map {
             RetentionCohort(

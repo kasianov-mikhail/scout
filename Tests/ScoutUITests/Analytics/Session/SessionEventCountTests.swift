@@ -151,7 +151,7 @@ private actor SessionDatabase: RecordReader {
     }
 
     func read(matching query: RecordQuery, fields: [String]?, limit: Int) async throws -> RecordChunk {
-        guard query.recordType == Event.self else {
+        guard query.recordType == Event.recordType else {
             return RecordChunk(records: [], cursor: nil)
         }
         #expect(query.filters == [.init(field: "session_id", op: .equals, value: .string(id.uuidString))])

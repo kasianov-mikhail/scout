@@ -40,21 +40,13 @@ private struct SymbolsFileRecord: RecordDecodable {
     static let recordType = BundledSymbols.fileType
     static let desiredKeys = ["file"]
 
-    let id: String
     let file: Data
 
     init(record: Record) throws {
         guard let file: Data = record["file"] else {
             throw IncompleteSymbolsFileError(recordID: record.recordID)
         }
-        self.id = record.recordID
         self.file = file
-    }
-
-    var record: Record {
-        var record = Record(recordType: Self.recordType, recordID: id)
-        record["file"] = file
-        return record
     }
 }
 
