@@ -37,7 +37,8 @@ import Testing
     }
 
     @Test func networkLightsUp() async throws {
-        let report = try await NetworkProvider().fetch(in: database)
+        let query = NetworkQuery(range: .yesterday, now: DemoDatabaseTests.now)
+        let report = try await NetworkProvider(query: query).fetch(in: database)
         #expect(!report.isEmpty)
     }
 
