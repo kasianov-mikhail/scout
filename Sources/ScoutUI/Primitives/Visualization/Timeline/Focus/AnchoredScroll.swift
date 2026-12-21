@@ -7,57 +7,74 @@
 
 import SwiftUI
 
-private struct AnchoredScroll<ID: Hashable>: ViewModifier {
+struct AnchoredScroll<ID: Hashable, Content: View>: View {
     let id: ID?
-
-    let revision: Int
+    let firstSessionID: ID?
+    @ViewBuilder let content: (CGFloat) -> Content
 
     @State private var anchorFrame: CGRect?
+    @State private var settled = false
+    @State private var firstSessionFrame: CGRect?
 
-    func body(content: Content) -> some View {
+    var body: some View {
         GeometryReader { proxy in
             let viewport = proxy.frame(in: .global)
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    content
+                    content(viewport.height)
                 }
                 .scrollIndicators(.hidden)
+
                 .toolbar {
                     ToolbarItemGroup(placement: .bottomBar) {
-                        if let anchorFrame, let direction = RecenterDirection(frame: anchorFrame, viewport: viewport) {
-                            Button {
-                                withAnimation {
-                                    center(with: proxy)
-                                }
-                            } label: {
-                                Image(systemName: direction.symbol)
-                            }
+                        recenterButton(in: viewport, proxy: proxy)
+                    }
+                }
+
+                .task(id: id) {
+                    if !settled {
+                        center(with: proxy)
+                    }
+                }
+
+                .onPreferenceChange(FirstSessionFrameKey.self) { firstSessionFrame = $0 }
+                .onChange(of: firstSessionID) { [firstSessionID, firstSessionFrame] _ in
+                    if let firstSessionID, let anchor = firstSessionFrame?.scrollAnchor(in: viewport) {
+                        proxy.scrollTo(firstSessionID, anchor: anchor)
+                    }
+                }
+
+                .onPreferenceChange(AnchorFrameKey.self) { frame in
+                    if let frame {
+                        anchorFrame = frame
+
+                        if viewport.intersects(frame) {
+                            settled = true
                         }
                     }
                 }
-                .onAppear {
-                    center(with: proxy)
-                }
-                .onChange(of: revision) { _ in
-                    if let anchorFrame, RecenterDirection(frame: anchorFrame, viewport: viewport) == nil {
-                        center(with: proxy)
-                    }
-                }
-                .onPreferenceChange(AnchorFrameKey.self) { frame in
-                    guard let frame else { return }
+            }
 
-                    let isFirst = anchorFrame == nil
+            .environment(\.scrollViewport, viewport)
+            .environment(\.isScrollSettled, id == nil || settled)
 
-                    anchorFrame = frame
-
-                    if isFirst {
-                        center(with: proxy)
-                    }
+            .transaction { transaction in
+                if id != nil && !settled {
+                    transaction.animation = nil
                 }
             }
-            .environment(\.scrollViewport, viewport)
-            .environment(\.isScrollSettled, anchorFrame != nil || id == nil)
+        }
+    }
+
+    @ViewBuilder
+    private func recenterButton(in viewport: CGRect, proxy: ScrollViewProxy) -> some View {
+        if let anchorFrame, let direction = RecenterDirection(frame: anchorFrame, viewport: viewport) {
+            Button {
+                withAnimation { center(with: proxy) }
+            } label: {
+                Image(systemName: direction.symbol)
+            }
         }
     }
 
@@ -68,9 +85,21 @@ private struct AnchoredScroll<ID: Hashable>: ViewModifier {
     }
 }
 
-extension View {
-    func anchoredScroll(id: (some Hashable)?, revision: Int = 0) -> some View {
-        modifier(AnchoredScroll(id: id, revision: revision))
+extension CGRect {
+    func scrollAnchor(in viewport: CGRect) -> UnitPoint? {
+        guard viewport.intersects(self), viewport.height > height else {
+            return nil
+        }
+
+        return UnitPoint(x: 0.5, y: (minY - viewport.minY) / (viewport.height - height))
+    }
+}
+
+struct FirstSessionFrameKey: PreferenceKey {
+    static let defaultValue: CGRect? = nil
+
+    static func reduce(value: inout CGRect?, nextValue: () -> CGRect?) {
+        value = nextValue() ?? value
     }
 }
 
@@ -92,27 +121,30 @@ extension EnvironmentValues {
     let anchor = 38
 
     NavigationStack {
-        LazyVStack(spacing: 0) {
-            ForEach(0..<40, id: \.self) { row in
-                HStack {
-                    Text(verbatim: "Row \(row)").monospaced()
-                    Spacer()
-                    if row == anchor {
-                        Text(verbatim: "anchor").foregroundStyle(.tint).font(.sansCaption)
+        AnchoredScroll(id: anchor, firstSessionID: nil) { _ in
+            LazyVStack(spacing: 0) {
+                ForEach(0..<40, id: \.self) { row in
+                    HStack {
+                        Text(verbatim: "Row \(row)").monospaced()
+                        Spacer()
+                        if row == anchor {
+                            Text(verbatim: "anchor").foregroundStyle(.tint).font(.sansCaption)
+                        }
                     }
-                }
-                .padding()
-                .background {
-                    if row == anchor {
-                        Color.surfaceSelected
-                        GeometryReader { geo in
-                            Color.clear.preference(key: AnchorFrameKey.self, value: geo.frame(in: .global))
+
+                    .padding()
+                    .background {
+                        if row == anchor {
+                            Color.surfaceSelected
+
+                            GeometryReader { geo in
+                                Color.clear.preference(key: AnchorFrameKey.self, value: geo.frame(in: .global))
+                            }
                         }
                     }
                 }
             }
         }
-        .anchoredScroll(id: anchor)
         .toolbar {
             ToolbarItemGroup(placement: .bottomBar) {
                 Button {

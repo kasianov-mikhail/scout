@@ -35,7 +35,7 @@ extension Rail {
         let sessions = launches.flatMap(\.sessions)
         return (
             installs: installs.map(\.install),
-            launches: launches.map(\.launch),
+            launches: launches.compactMap { $0.isSynthetic ? nil : $0.launch },
             sessions: sessions.map(\.session),
             events: sessions.flatMap(\.events),
             crashes: sessions.flatMap(\.crashes)

@@ -10,7 +10,9 @@ import Scout
 
 extension Rail {
     init(device: Device, installs: [Install], launches: [Launch], sessions: [Session] = [], events: [Event] = [], crashes: [Crash] = []) {
-        let launches = Dictionary(grouping: launches + syntheticLaunches(launches: launches, sessions: sessions), by: \.installID)
+        let synthetic = syntheticLaunches(launches: launches, sessions: sessions)
+        let syntheticIDs = Set(synthetic.map(\.launchID))
+        let launches = Dictionary(grouping: launches + synthetic, by: \.installID)
         let installs = Dictionary(grouping: installs, by: \.deviceID)
         let sessions = Dictionary(grouping: sessions, by: \.launchID)
         let events = Dictionary(grouping: events, by: \.sessionID)
@@ -26,7 +28,8 @@ extension Rail {
         func launchRoot(_ launch: Launch) -> LaunchRoot {
             LaunchRoot(
                 launch: launch,
-                sessions: sessions[launch.launchID]?.sorted(byDate: \.startDate).map(sessionRoot) ?? []
+                sessions: sessions[launch.launchID]?.sorted(byDate: \.startDate).map(sessionRoot) ?? [],
+                isSynthetic: syntheticIDs.contains(launch.launchID)
             )
         }
 
@@ -62,4 +65,5 @@ private func syntheticLaunches(launches: [Launch], sessions: [Session]) -> [Laun
             installID: sessions.first?.installID
         )
     }
+    .sorted { $0.id < $1.id }
 }

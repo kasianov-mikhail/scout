@@ -66,6 +66,22 @@ struct TimelineFeed {
         )
     }
 
+    func anchor(for sessionID: UUID) async throws -> TimelineAnchor? {
+        let query = RecordQuery(
+            recordType: Session.self,
+            filters: [RecordQuery.Filter(field: "session_id", op: .equals, value: .string(sessionID.uuidString))]
+        )
+        let page = try await database.read(
+            matching: query,
+            fields: ["start_date", "install_id"],
+            limit: 1
+        )
+        guard let record = page.records.first, let date: Date = record["start_date"] else {
+            return nil
+        }
+        return TimelineAnchor(date: date, installID: record["install_id"].flatMap(UUID.init))
+    }
+
     func versions(installIDs: [UUID]) async throws -> [Version] {
         guard !installIDs.isEmpty else {
             return []

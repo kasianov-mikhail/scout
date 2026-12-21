@@ -64,6 +64,29 @@ struct RailMergeTests {
 
         let launch = try #require(merged.installs.first?.launches.first { $0.launch.launchID == launchID })
         #expect(launch.sessions.map(\.session.sessionID) == [session.sessionID])
+
+        let earlier = Session.stub(launchID: launchID, installID: installID, startDate: TimelineFixture.at(600))
+        let updated = merged.merged(sessions: [earlier], events: [])
+        let launches = updated.installs.flatMap(\.launches).filter { $0.launch.launchID == launchID }
+        #expect(launches.map(\.launch.startDate) == [earlier.startDate])
+        #expect(launches.first?.sessions.map(\.session.sessionID) == [earlier.sessionID, session.sessionID])
+    }
+
+    @Test("Synthetic launches with the same start keep their order across pages")
+    func tiedLaunches() throws {
+        let rail = Rail.stub(baseDate: TimelineFixture.baseDate)
+        let installID = try #require(rail.installs.first?.install.installID)
+        let ids = (0..<3).map { _ in UUID() }.sorted { $0.uuidString < $1.uuidString }
+        let sessions = ids.reversed().map {
+            Session.stub(launchID: $0, installID: installID, startDate: TimelineFixture.at(900))
+        }
+
+        let first = rail.merged(sessions: sessions, events: [])
+        let next = first.merged(sessions: [], events: [])
+        for page in [first, next] {
+            let launches = page.installs.flatMap(\.launches).filter(\.isSynthetic)
+            #expect(launches.compactMap(\.launch.launchID) == ids)
+        }
     }
 
     @Test("Drops new items whose parent is not in the existing tree")
