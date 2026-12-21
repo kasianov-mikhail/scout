@@ -104,7 +104,7 @@ struct MetricKitCrashTests {
 
     @Test("The same report always gets the same id")
     func stableID() throws {
-        #expect(try makeCrash(exceptionType: 1, signal: 11).id == makeCrash(exceptionType: 1, signal: 11).id)
+        #expect(try makeCrash(exceptionType: 1, signal: 11).id.uuidString == "70F3783F-BF10-0E9F-D651-EDB2E2928D51")
     }
 
     @Test("Reports from different windows get different ids")

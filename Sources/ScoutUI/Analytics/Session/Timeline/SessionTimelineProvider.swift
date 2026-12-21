@@ -35,7 +35,7 @@ final class SessionTimelineProvider: ObservableObject, RecordProvider {
         let session = try await database.lookup(recordName: sessionID.uuidString, fields: sessionFields)
         let launchID: UUID? = session["launch_id"].flatMap(UUID.init)
 
-        async let model = Self.model(deviceID, in: database)
+        async let model = database.deviceModel(for: deviceID)
         async let launch = Self.launch(launchID, in: database)
 
         let launchRecord = try await launch
@@ -43,7 +43,7 @@ final class SessionTimelineProvider: ObservableObject, RecordProvider {
         let launchOpen = launchRecord.map { $0.endDate == nil } ?? false
 
         let info = SessionInfo(
-            model: try await model,
+            model: await model,
             osVersion: session["os_version"],
             locale: session["locale"],
             channel: session["channel"],
@@ -73,16 +73,6 @@ final class SessionTimelineProvider: ObservableObject, RecordProvider {
             sort: [RecordQuery.Sort(field: "date", ascending: true)]
         )
         return try await database.readAll(matching: query, fields: T.desiredKeys)
-    }
-
-    nonisolated private static func model(_ deviceID: UUID?, in database: RecordReader) async throws -> String? {
-        guard let deviceID else {
-            return nil
-        }
-        guard let device = try? await database.lookup(recordName: deviceID.uuidString, fields: ["model"]) else {
-            return nil
-        }
-        return device["model"]
     }
 
     nonisolated private static func launch(_ launchID: UUID?, in database: RecordReader) async throws -> Launch? {

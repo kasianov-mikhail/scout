@@ -297,16 +297,9 @@ private final class CancellingDatabase: RecordReader, @unchecked Sendable {
 
 private struct RefreshFailure: Error {}
 
-private final class FailingDatabase: DatabaseReader, @unchecked Sendable {
+private final class FailingDatabase: RecordReader {
     func lookup(recordName: String, fields: [String]?) async throws -> Record { throw RefreshFailure() }
     func read(matching query: RecordQuery, fields: [String]?, limit: Int) async throws -> RecordChunk {
         throw RefreshFailure()
     }
-    func eventSeries(matching query: EventSeriesQuery) async throws -> [MetricSeries] { throw RefreshFailure() }
-    func lifecycleSeries(matching query: LifecycleSeriesQuery) async throws -> [MetricSeries] { throw RefreshFailure() }
-    func metricSeries(matching query: MetricSeriesQuery) async throws -> [MetricSeries] { throw RefreshFailure() }
-    func activity(in range: Range<Date>) async throws -> [ActivityPoint] { throw RefreshFailure() }
-    func retention(in range: Range<Date>) async throws -> [RetentionCohort] { throw RefreshFailure() }
-    func devices(in range: Range<Date>) async throws -> [DeviceActivity] { throw RefreshFailure() }
-    func incidentIndex(recordType: String, in range: Range<Date>) async throws -> IncidentIndex? { throw RefreshFailure() }
 }

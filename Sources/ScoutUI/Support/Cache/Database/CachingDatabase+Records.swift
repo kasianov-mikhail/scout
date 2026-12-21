@@ -9,6 +9,8 @@ import Foundation
 import Scout
 
 extension CachingDatabase: RecordReader {
+    var backendID: String? { scope }
+
     var allowsSessionEventScan: Bool {
         base.allowsSessionEventScan
     }

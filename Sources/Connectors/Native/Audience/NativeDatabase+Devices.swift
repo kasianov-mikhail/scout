@@ -10,6 +10,30 @@ import Scout
 import ScoutDB
 
 extension NativeDatabase: DeviceReader, DeviceSliceReader {
+    func deviceCountsByLastDay(in range: Range<Date>) async throws -> [Date: Int] {
+        let store = try await resolve()
+        let gaps = try await store.query(VisitGapEntry.recordType).series(metric: .sum, group: "gap", range: range)
+        var counts: [Date: Int] = [:]
+
+        for point in gaps {
+            let day = point.date.startOfDay
+            let visits = Int(point.value)
+            counts[day, default: 0] += visits
+
+            // Each return replaces the previous visit. The capped gap is outside Home’s 30 days.
+            guard let gap = Int(point.group), gap > 0, gap < VisitGapEntry.cap else {
+                continue
+            }
+            let previous = day.addingDay(-gap)
+            if previous >= range.lowerBound {
+                counts[previous, default: 0] -= visits
+            }
+        }
+
+        // A return can arrive before the visit it replaces.
+        return counts.filter { $0.value > 0 }
+    }
+
     func devices(in range: Range<Date>) async throws -> [DeviceActivity] {
         try await deviceFold(in: range).activities
     }

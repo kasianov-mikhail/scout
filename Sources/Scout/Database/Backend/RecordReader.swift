@@ -6,6 +6,7 @@
 // https://opensource.org/licenses/MIT.
 
 package protocol RecordReader: Sendable {
+    var backendID: String? { get }
     var allowsSessionEventScan: Bool { get }
 
     func read(matching query: RecordQuery, fields: [String]?, limit: Int) async throws -> RecordChunk
@@ -13,6 +14,8 @@ package protocol RecordReader: Sendable {
 }
 
 extension RecordReader {
+    package var backendID: String? { nil }
+
     package var allowsSessionEventScan: Bool {
         true
     }

@@ -11,74 +11,39 @@ import ScoutDB
 
 struct VisitGapFold {
     private let gaps: [Date: [Int: Int]]
-    private let legacyBalance: [Date: Int]
 
-    init(gaps: [SeriesPoint], versions: [SeriesPoint], sessions: [SeriesPoint]) {
+    init(gaps: [SeriesPoint]) {
         self.gaps = gaps.reduce(into: [:]) { days, point in
             let gap = Int(point.group) ?? VisitGapEntry.cap
             days[point.date.startOfDay, default: [:]][gap, default: 0] += Int(point.value)
         }
-
-        let stamped = Set(versions.map(\.group))
-
-        self.legacyBalance = sessions.reduce(into: [:]) { days, point in
-            let isLegacy = !stamped.contains(LifecycleKey(point.group).version ?? "")
-            days[point.date.startOfDay, default: 0] += Int(point.value) * (isLegacy ? 100 - legacyPercent : -legacyPercent)
-        }
     }
 
     func points(in range: Range<Date>) -> [ActivityPoint] {
-        range.days.filter(isStamped).compactMap(point)
-    }
-
-    func unstampedSpans(in range: Range<Date>) -> [Range<Date>] {
-        var spans: [Range<Date>] = []
-
-        for day in range.days where !isStamped(day: day) {
-            let upper = min(day.addingDay(), range.upperBound)
-
-            if let last = spans.last, day <= last.upperBound.addingDay(monthWindow) {
-                spans[spans.count - 1] = last.lowerBound..<upper
-            } else {
-                spans.append(day..<upper)
-            }
-        }
-        return spans
-    }
-
-    private func isStamped(day: Date) -> Bool {
-        isStamped(days: (0..<monthWindow).map { day.addingDay(-$0) })
-    }
-
-    private func isStamped(days: [Date]) -> Bool {
-        days.allSatisfy { gaps[$0] != nil } && days.reduce(0) { $0 + (legacyBalance[$1] ?? 0) } <= 0
+        range.days.compactMap(point)
     }
 
     private func point(day: Date) -> ActivityPoint? {
-        let mau = users(day: day, window: monthWindow)
+        // Missing earlier visits can leave a return without its first visit in a longer window.
+        let dau = gaps[day]?.values.reduce(0, +) ?? 0
+        let wau = users(day: day, window: 7)
+        let mau = max(wau, users(day: day, window: 30))
 
         guard mau > 0 else {
             return nil
         }
-
-        return ActivityPoint(
-            date: day.millisecondsSince1970,
-            dau: users(day: day, window: 1),
-            wau: users(day: day, window: 7),
-            mau: mau
-        )
+        return ActivityPoint(date: day.millisecondsSince1970, dau: dau, wau: wau, mau: mau)
     }
 
     private func users(day: Date, window: Int) -> Int {
-        (0..<window).reduce(0) { total, offset in
+        (0..<window).reversed().reduce(0) { total, offset in
             let visits = gaps[day.addingDay(-offset)] ?? [:]
-            return total + visits.filter { $0.key >= window - offset }.values.reduce(0, +)
+            let firstVisits = visits.filter { $0.key >= window - offset }.values.reduce(0, +)
+            // Even with a broken chain, the window includes at least this day’s visitors.
+            return max(total + firstVisits, visits.values.reduce(0, +))
         }
     }
 }
-
-private let monthWindow = 30
-private let legacyPercent = 1
 
 extension Range<Date> {
     fileprivate var days: [Date] {

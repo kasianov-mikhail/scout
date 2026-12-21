@@ -32,6 +32,22 @@ struct CachingDatabaseTests {
         )
     }
 
+    @Test("A literal asterisk never reuses cached history for all events")
+    func literalEventName() async throws {
+        let base = SpyDatabase()
+        let database = try makeDatabase(base: base)
+        let range = lower..<cutoff
+        base.series = [MetricSeries(name: "login", category: nil, points: [MetricSeriesPoint(date: lower, value: 1)])]
+        _ = try await database.eventSeries(matching: EventSeriesQuery(range: range))
+
+        base.series = []
+        let query = EventSeriesQuery(name: "*", range: range)
+        let result = try await database.eventSeries(matching: query)
+
+        #expect(result.isEmpty)
+        #expect(base.seriesRanges == [range, range])
+    }
+
     @Test("Writes reach the wrapped database untouched")
     func forwardsWrites() async throws {
         let base = SpyDatabase()
@@ -138,7 +154,7 @@ struct CachingDatabaseTests {
         let cutoff = now.startOfWeek.addingWeek(-1)
         let query = EventSeriesQuery(bucket: .week, range: lower..<now)
         let later = [MetricSeries(name: "Purchase", category: nil, points: [MetricSeriesPoint(date: firstWeek.addingWeek(2), value: 7)])]
-        await cache.store(later.cacheRecords, for: "test|series|" + query.fingerprint, covering: lower..<cutoff)
+        await cache.store(later.cacheRecords, for: "test|series-v2|" + query.fingerprint, covering: lower..<cutoff)
         base.series = [
             MetricSeries(
                 name: "Purchase",
@@ -177,7 +193,7 @@ struct CachingDatabaseTests {
                 ]
             )
         ]
-        await cache.store(stale.cacheRecords, for: "test|series|" + query.fingerprint, covering: firstWeek..<partialWeek.addingDay(3))
+        await cache.store(stale.cacheRecords, for: "test|series-v2|" + query.fingerprint, covering: firstWeek..<partialWeek.addingDay(3))
         base.series = [MetricSeries(name: "Purchase", category: nil, points: [MetricSeriesPoint(date: partialWeek, value: 7)])]
 
         let series = try await database.eventSeries(matching: query)
