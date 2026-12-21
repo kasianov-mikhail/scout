@@ -7,6 +7,7 @@
 
 import CloudKit
 import Foundation
+import Scout
 import ScoutDB
 import ScoutDBTesting
 import Testing
@@ -22,6 +23,57 @@ struct CatalogPublishTests {
     init() {
         registry = SchemaRegistry(database: probe)
         store = EntityStore(database: probe, registry: registry)
+    }
+
+    @Test("The first connection checks the entire published catalog in one batch")
+    func preparePublishedCatalog() async throws {
+        let cloud = InMemoryDatabase()
+        let writer = NativeDatabase.Storage(cloud: cloud)
+        try await CatalogEntry.publishAll(into: writer.store, registry: writer.registry)
+        let storage = NativeDatabase.Storage(cloud: cloud)
+
+        cloud.resetRequests()
+        try await storage.prepare {}
+        #expect(cloud.requests.total == 1)
+        #expect(cloud.requests.records == CatalogEntry.entries.count)
+    }
+
+    @Test("A failed batch never creates or updates schemas and can be retried")
+    func retryPreparation() async throws {
+        let cloud = InMemoryDatabase()
+        let storage = NativeDatabase.Storage(cloud: cloud)
+        cloud.errors = [CKError(.networkUnavailable)]
+
+        await #expect(throws: CKError.self) {
+            try await storage.prepare {}
+        }
+        #expect(cloud.records.isEmpty)
+        try await storage.prepare {}
+        #expect(cloud.records.count == CatalogEntry.entries.count)
+    }
+
+    @Test("Reading schemas cannot publish anything before account access succeeds")
+    func deniedAccess() async throws {
+        let cloud = InMemoryDatabase()
+        let storage = NativeDatabase.Storage(cloud: cloud)
+
+        let writer = NativeDatabase.Storage(cloud: cloud)
+        let entry = CatalogEntry.device
+
+        let earlier = CatalogEntry(entity: entry.entity, fields: [.init(name: "date", type: .timestamp)])
+        try await earlier.publish(into: writer.store, registry: writer.registry)
+
+        await #expect(throws: Backend.AccountError.self) {
+            try await storage.prepare { try CKAccountStatus.noAccount.verify() }
+        }
+        #expect(cloud.records.count == 1)
+        let published = try await SchemaRegistry(database: cloud).schema(for: entry.entity)
+        #expect(earlier.matches(published))
+
+        try await storage.prepare {}
+        #expect(cloud.records.count == CatalogEntry.entries.count)
+        let updated = try await SchemaRegistry(database: cloud).schema(for: entry.entity)
+        #expect(entry.matches(updated))
     }
 
     @Test("Every declared entity ends up published as declared")

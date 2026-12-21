@@ -26,6 +26,21 @@ package protocol AudienceReader: Sendable {
 
 package protocol DeviceReader: Sendable {
     func devices(in range: Range<Date>) async throws -> [DeviceActivity]
+    func deviceCountsByLastDay(in range: Range<Date>) async throws -> [Date: Int]
+}
+
+extension DeviceReader {
+    package func deviceCountsByLastDay(in range: Range<Date>) async throws -> [Date: Int] {
+        let activities = try await devices(in: range)
+        let dates = Dictionary(activities.lazy.map { ($0.deviceID, $0.lastSeen) }, uniquingKeysWith: max)
+
+        return dates.reduce(into: [:]) { counts, entry in
+            guard UUID(uuidString: entry.key) != nil else {
+                return
+            }
+            counts[entry.value.startOfDay, default: 0] += 1
+        }
+    }
 }
 
 package protocol IncidentReader: Sendable {

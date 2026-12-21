@@ -15,72 +15,27 @@ import Testing
 @MainActor
 @Suite("DevicesProvider")
 struct DevicesProviderTests {
-    @Test("Fetches every device and aggregates its sessions and crashes")
-    func fetchBuildsSummariesForAllDevices() async throws {
-        let deviceA = UUID()
-        let deviceB = UUID()
-        let date = Date()
-
+    @Test("Each device counts on the last day it started a session in the last 30 days")
+    func latestSession() async throws {
+        let today = Date().startOfDay
+        let device = UUID()
         let database = DatabaseStub()
         database.add(
-            .deviceStub(deviceID: deviceA, date: date, model: "iPhone15,3"),
-            .deviceStub(deviceID: deviceB, date: date, model: "iPad13,1"),
-            .sessionStub(
-                sessionID: UUID(), launchID: UUID(), installID: UUID(), startDate: date, osVersion: "iOS 17.4",
-                deviceID: deviceA),
-            .sessionStub(
-                sessionID: UUID(), launchID: UUID(), installID: UUID(), startDate: date, osVersion: "iOS 17.2",
-                deviceID: deviceB),
-            .crashStub(deviceID: deviceA, date: date)
+            .sessionStub(sessionID: UUID(), launchID: UUID(), installID: UUID(), startDate: today.addingDay(-30), deviceID: UUID()),
+            .sessionStub(sessionID: UUID(), launchID: UUID(), installID: UUID(), startDate: today.addingDay(-29), deviceID: UUID()),
+            .sessionStub(sessionID: UUID(), launchID: UUID(), installID: UUID(), startDate: today.addingDay(-1), deviceID: device),
+            .sessionStub(sessionID: UUID(), launchID: UUID(), installID: UUID(), startDate: today.addingTimeInterval(3600), deviceID: device),
+            .sessionStub(sessionID: UUID(), launchID: UUID(), installID: UUID(), startDate: today, deviceID: UUID()),
+            .sessionStub(sessionID: UUID(), launchID: UUID(), installID: UUID(), startDate: today.addingDay(), deviceID: UUID())
         )
 
-        let provider = DevicesProvider()
-        await provider.fetchIfNeeded(in: database)
-        let summaries = try #require(provider.result).get()
-
-        #expect(Set(summaries.map(\.model)) == ["iPhone15,3", "iPad13,1"])
-        #expect(summaries.first { $0.model == "iPhone15,3" }?.crashes == 1)
-        #expect(summaries.first { $0.model == "iPad13,1" }?.crashes == 0)
+        let counts = try await DevicesProvider().fetch(in: database)
+        #expect(counts == [today.addingDay(-29): 1, today: 2])
     }
 
-    @Test("Skips sessions and crashes older than the default range")
-    func fetchIgnoresRecordsOutsideDefaultRange() async throws {
-        let deviceA = UUID()
-        let recent = Date(timeIntervalSinceNow: -.day)
-        let stale = Date().trailingYear.lowerBound.addingTimeInterval(-.day)
-
-        let database = DatabaseStub()
-        database.add(
-            .deviceStub(deviceID: deviceA, date: stale, model: "iPhone15,3"),
-            .sessionStub(
-                sessionID: UUID(), launchID: UUID(), installID: UUID(), startDate: recent, osVersion: "iOS 17.4",
-                deviceID: deviceA),
-            .sessionStub(
-                sessionID: UUID(), launchID: UUID(), installID: UUID(), startDate: stale, osVersion: "iOS 16.7",
-                deviceID: deviceA),
-            .crashStub(deviceID: deviceA, date: recent),
-            .crashStub(deviceID: deviceA, date: stale)
-        )
-
-        let provider = DevicesProvider()
-        await provider.fetchIfNeeded(in: database)
-        let summaries = try #require(provider.result).get()
-        let summary = try #require(summaries.first)
-
-        #expect(summaries.count == 1)
-        #expect(summary.model == "iPhone15,3")
-        #expect(summary.sessions == 1)
-        #expect(summary.crashes == 1)
-    }
-
-    @Test("No devices yields no summaries")
-    func fetchEmptyDatabaseYieldsNoSummaries() async throws {
-        let database = DatabaseStub()
-
-        let provider = DevicesProvider()
-        await provider.fetchIfNeeded(in: database)
-        let summaries = try #require(provider.result).get()
-
-        #expect(summaries.isEmpty)
+    @Test("No sessions yields no device counts")
+    func empty() async throws {
+        let counts = try await DevicesProvider().fetch(in: DatabaseStub())
+        #expect(counts.isEmpty)
     }
 }
