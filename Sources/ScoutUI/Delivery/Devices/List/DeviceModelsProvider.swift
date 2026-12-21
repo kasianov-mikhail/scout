@@ -9,7 +9,7 @@ import Scout
 import SwiftUI
 
 @MainActor
-final class DeviceModelsProvider: ObservableObject, Provider {
+final class DeviceModelsProvider: ObservableObject, DeviceProvider {
     typealias Output = [DeviceModelSummary]
 
     @Published var result: ProviderResult<[DeviceModelSummary]>?
@@ -49,7 +49,7 @@ final class DeviceModelsProvider: ObservableObject, Provider {
         }
     }
 
-    func fetch(in database: DatabaseReader) async throws -> [DeviceModelSummary] {
+    func fetch(in database: DeviceReader) async throws -> [DeviceModelSummary] {
         let requested = range
         let activities: [DeviceActivity]
 

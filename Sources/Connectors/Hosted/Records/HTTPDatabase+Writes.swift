@@ -9,10 +9,6 @@ import Foundation
 import Scout
 
 extension HTTPDatabase: DatabaseWriter {
-    func write(record: Record) async throws {
-        try await write(records: [record])
-    }
-
     func write(records: [Record]) async throws {
         for chunk in records.chunked(into: 400) {
             try await requireBackgroundTime()
