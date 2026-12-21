@@ -76,16 +76,17 @@ final class NetworkProvider: ObservableObject, SeriesProvider {
         let request = query
         let started = now()
 
-        let metrics = MetricSeriesQuery(
-            name: request.name,
-            values: .int,
-            bucket: request.bucket,
-            range: request.range
-        )
-
         let series: [MetricSeries]
         do {
-            series = try await database.metricSeries(matching: metrics)
+            if let name = request.name {
+                let categories = LatencyBuckets.categories + StatusBuckets.categories
+                let distribution = MetricDistributionQuery(name: name, categories: categories, bucket: request.bucket, range: request.range)
+
+                series = try await database.metricDistribution(matching: distribution)
+            } else {
+                let metrics = MetricSeriesQuery(values: .int, bucket: request.bucket, range: request.range)
+                series = try await database.metricSeries(matching: metrics)
+            }
         } catch _ where query != request {
             throw CancellationError()
         }
