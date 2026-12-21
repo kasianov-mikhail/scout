@@ -56,7 +56,7 @@ struct MetricKitResourceTests {
             makeResource(kind: .cpu, amount: 90, window: later).id,
         ]
 
-        #expect(base.id == makeResource(kind: .cpu, amount: 90).id)
+        #expect(base.id.uuidString == "75A7AAF8-9FC6-BAF6-02F3-0F9B2ABF27AD")
         #expect(Set(others + [base.id]).count == 4)
     }
 
