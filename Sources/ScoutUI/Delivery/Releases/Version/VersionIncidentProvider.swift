@@ -31,7 +31,7 @@ final class VersionIncidentProvider<Element: RecordDecodable & Incident>: FeedPr
         await fetchLatest(matching: query, in: database)
     }
 
-    func fetchAgain(in database: DatabaseReader) async {
+    func fetchAgain(in database: RecordReader) async {
         await fetchAgain(matching: query, in: database)
     }
 }
