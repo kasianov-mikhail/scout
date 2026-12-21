@@ -87,7 +87,12 @@ final class EventContextProvider: ObservableObject, RecordProvider {
             return EventContext(info: info, eventCount: count)
         }
 
-        partial = EventContext(info: info, eventCount: nil)
+        let context = EventContext(info: info, eventCount: nil)
+        guard database.allowsSessionEventScan else {
+            return context
+        }
+
+        partial = context
         return EventContext(info: info, eventCount: try await database.sessionEventCount(sessionID))
     }
 }
