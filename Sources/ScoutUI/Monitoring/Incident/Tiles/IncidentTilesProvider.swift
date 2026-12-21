@@ -56,13 +56,17 @@ final class IncidentTilesProvider<Element: RecordDecodable & Incident>: Observab
         }
 
         let index = try? await currentIndex
+        let legacy = try await legacyRecords(in: database, index: index, range: current)
+        let prior = try? await previousIndex
+        let canCompare = index?.isPartial == false && prior?.isPartial == false
 
         return IncidentTile.tiles(
             records: feed.records ?? [],
-            legacy: try await legacyRecords(in: database, index: index, range: current),
+            legacy: legacy,
+            hasMore: feed.cursor != nil,
             keys: feed.keys,
             current: index,
-            previous: try? await previousIndex,
+            previous: canCompare ? prior : nil,
             range: current
         )
     }

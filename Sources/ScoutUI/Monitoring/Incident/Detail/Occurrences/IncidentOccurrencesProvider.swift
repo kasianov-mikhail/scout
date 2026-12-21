@@ -12,7 +12,7 @@ import SwiftUI
 final class IncidentOccurrencesProvider<Element: RecordDecodable & Incident>: FeedProvider<Element> {
     private let loaded: [Element]
     private let fingerprints: [String]
-    private let regroup: ([Element]) -> IncidentGroup<Element>
+    private let regroup: ([Element], Bool) -> IncidentGroup<Element>
     let now = Date()
     let name: String
     let range: IncidentRange
@@ -20,7 +20,7 @@ final class IncidentOccurrencesProvider<Element: RecordDecodable & Incident>: Fe
     init(group: IncidentGroup<Element>, range: IncidentRange = .year) {
         self.loaded = group.records
         self.fingerprints = Set(group.records.map(\.fingerprint)).sorted()
-        self.regroup = group.replacing
+        self.regroup = { records, _ in group.replacing(records: records) }
         self.name = group.name
         self.range = range
         super.init(group.isPartial || group.hasAllRecords ? group.records : nil)
@@ -29,8 +29,9 @@ final class IncidentOccurrencesProvider<Element: RecordDecodable & Incident>: Fe
     init(tally: IncidentTally, range: IncidentRange = .year) {
         self.loaded = []
         self.fingerprints = [tally.fingerprint]
-        self.regroup = { records in
-            IncidentGroup(id: tally.fingerprint, records: records, symbol: nil, tallies: [tally.fingerprint: tally], hasMore: false)
+        self.regroup = { records, hasMore in
+            let tallies = tally.isPartial ? [:] : [tally.fingerprint: tally]
+            return IncidentGroup(id: tally.fingerprint, records: records, symbol: nil, tallies: tallies, hasMore: hasMore)
         }
         self.name = tally.name
         self.range = range
@@ -54,7 +55,7 @@ final class IncidentOccurrencesProvider<Element: RecordDecodable & Incident>: Fe
     }
 
     var group: IncidentGroup<Element> {
-        regroup(currentRecords)
+        regroup(currentRecords, cursor != nil)
     }
 
     func fetchIfNeeded(in database: RecordReader) async {

@@ -10,7 +10,7 @@ import Scout
 
 extension IncidentOccurrencesProvider {
     func comparison(for group: IncidentGroup<Element>) -> IncidentComparison<Element> {
-        IncidentComparison(records: group.records, previous: previousRecords, range: range, now: now)
+        IncidentComparison(records: group.records, previous: cursor == nil && !group.isPartial ? previousRecords : [], range: range, now: now)
     }
 }
 

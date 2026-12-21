@@ -87,9 +87,10 @@ struct IncidentList<Element: RecordDecodable & Incident, Destination: View, Empt
     private func summary(_ tiles: [IncidentTile<Element>]) -> some View {
         let count = tiles.map(\.count).reduce(0, +)
         let groups = tiles.count
+        let suffix = tiles.contains { $0.tally.isPartial } ? "+" : ""
 
         return
-            (Text(verbatim: "\(count) \(Element.kind.noun(for: count)) in \(groups) \(groups == 1 ? "group" : "groups") · ")
+            (Text(verbatim: "\(count)\(suffix) \(Element.kind.noun(for: count)) in \(groups)\(suffix) \(groups == 1 ? "group" : "groups") · ")
             + Text(verbatim: Element.kind.captionName).foregroundColor(Element.kind.textColor)
             + Text(verbatim: " is today"))
             .font(.sansRow)

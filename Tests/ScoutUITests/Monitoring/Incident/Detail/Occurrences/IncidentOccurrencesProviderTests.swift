@@ -68,6 +68,30 @@ struct IncidentOccurrencesProviderTests {
         #expect(database.readCount(of: Crash.recordType) == 1)
     }
 
+    @Test("A partial tally becomes exact once the last occurrence page arrives")
+    func partialTally() async throws {
+        let database = DatabaseStub()
+        for _ in 0...defaultRecordPageSize {
+            database.add(Hang.stub(name: "Layout").record)
+        }
+        database.add(index: IncidentIndex(tallies: [], unkeyed: nil, isPartial: true), for: Hang.recordType)
+        let tiles = try await IncidentTilesProvider<Hang>().fetch(in: database)
+        let tile = try #require(tiles.first)
+        #expect(tile.countLabel == "\(defaultRecordPageSize)+")
+        #expect(tile.changeLabel == nil)
+        #expect(database.readCount(of: Hang.recordType) == 1)
+
+        let provider = IncidentOccurrencesProvider<Hang>(tally: tile.tally)
+        await provider.fetchIfNeeded(in: database)
+        #expect(provider.group.isPartial)
+        #expect(!provider.group.hasAllRecords)
+        let cursor = try #require(provider.cursor)
+        _ = await provider.fetchMore(cursor: cursor, in: database)
+
+        #expect(provider.group.hasAllRecords)
+        #expect(provider.group.count == defaultRecordPageSize + 1)
+    }
+
     @Test("A tally whose records are gone loads an empty feed instead of failing")
     func emptyTally() async {
         let provider = IncidentOccurrencesProvider<Crash>(tally: IncidentTally(fingerprint: "A", name: "NSRangeException", count: 1, firstHour: Date()))

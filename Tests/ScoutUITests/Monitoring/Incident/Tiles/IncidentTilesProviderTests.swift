@@ -42,6 +42,7 @@ struct IncidentTilesProviderTests {
 
         let tiles = try await IncidentTilesProvider<Hang>().fetch(in: database)
         #expect(tiles.map(\.count) == (count == 0 ? [] : [defaultRecordPageSize]))
+        #expect(tiles.first?.tally.isPartial == (count == 0 ? nil : true))
         #expect(database.readCount(of: Hang.recordType) == 1)
         #expect(database.readCount(of: BacktraceRecord.recordType) == 0)
         #expect(database.readCount(of: BundledSymbols.fileType) == 0)
@@ -125,5 +126,18 @@ struct IncidentTilesProviderTests {
         #expect(tiles.map(\.name) == ["Keyed", "Unkeyed"])
         #expect(tiles.map(\.count) == [1, 1])
         #expect(database.readCount(of: Crash.recordType) == 2)
+    }
+
+    @Test("Partial indexes retain feed groups without recounting or comparing them")
+    func partialIndex() async throws {
+        let database = DatabaseStub()
+        database.add(Crash.stub(name: "Older", fingerprint: "B", date: Date()).record)
+        let tally = IncidentTally(fingerprint: "A", name: "Keyed", count: 8, firstHour: Date().startOfHour)
+        database.add(index: IncidentIndex(tallies: [tally], unkeyed: nil, isPartial: true), for: Crash.recordType)
+
+        let tiles = try await IncidentTilesProvider<Crash>().fetch(in: database)
+        #expect(tiles.map(\.count) == [8, 1])
+        #expect(tiles.allSatisfy { $0.changeLabel == nil })
+        #expect(database.readCount(of: Crash.recordType) == 1)
     }
 }

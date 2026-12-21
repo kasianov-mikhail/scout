@@ -12,6 +12,7 @@ package struct IncidentTally: Equatable, Sendable {
     package let name: String
     package let count: Int
     package let firstHour: Date
+    package var isPartial = false
 
     package init(fingerprint: String, name: String, count: Int, firstHour: Date) {
         self.fingerprint = fingerprint

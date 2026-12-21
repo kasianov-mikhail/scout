@@ -29,6 +29,10 @@ struct IncidentTile<Element: Incident>: Identifiable {
 }
 
 extension IncidentTile {
+    var countLabel: String {
+        tally.isPartial ? "\(count)+" : String(count)
+    }
+
     var changeLabel: String? {
         guard let previous else {
             return nil
@@ -92,7 +96,7 @@ extension IncidentTile {
 }
 
 extension IncidentTile {
-    static func tiles(records: [Element], legacy: [Element] = [], keys: [String: String], current: IncidentIndex?, previous: IncidentIndex?, range: Range<Date>) -> [IncidentTile] {
+    static func tiles(records: [Element], legacy: [Element] = [], hasMore: Bool = false, keys: [String: String], current: IncidentIndex?, previous: IncidentIndex?, range: Range<Date>) -> [IncidentTile] {
         let legacyIDs = Set(legacy.map(\.id))
         let loaded = Dictionary(grouping: records.filter { !legacyIDs.contains($0.id) }, by: \.fingerprint)
         let unkeyed = Dictionary(grouping: legacy, by: \.fingerprint)
@@ -145,6 +149,8 @@ extension IncidentTile {
         }
 
         return tallies.values.map { tally in
+            var tally = tally
+            tally.isPartial = hasMore && current?.isPartial != false
             let records = (loaded[tally.fingerprint] ?? []) + (unkeyed[tally.fingerprint] ?? [])
             return IncidentTile(
                 tally: tally,

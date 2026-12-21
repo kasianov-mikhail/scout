@@ -12,8 +12,11 @@ package struct IncidentIndex: Equatable, Sendable {
 
     package let unkeyed: Range<Date>?
 
-    package init(tallies: [IncidentTally], unkeyed: Range<Date>?) {
+    package let isPartial: Bool
+
+    package init(tallies: [IncidentTally], unkeyed: Range<Date>?, isPartial: Bool = false) {
         self.tallies = tallies
         self.unkeyed = unkeyed
+        self.isPartial = isPartial
     }
 }

@@ -59,7 +59,7 @@ struct NativeIncidentIndexTests {
         #expect(index?.unkeyed == nil)
     }
 
-    @Test("Records written without the key mark the hours a raw read must cover")
+    @Test("Records without keys mark the index as partial")
     func unkeyedHours() async throws {
         try await database.write(record: makeCrash(id: "c-1", fingerprint: "A", at: 30 * .hour))
         try await writeLegacyCrashes(at: [10 * .hour + 5 * .minute, 20 * .hour])
@@ -67,10 +67,11 @@ struct NativeIncidentIndexTests {
         let index = try await database.incidentIndex(recordType: CrashEntry.recordType, in: range)
 
         #expect(index?.tallies.map(\.fingerprint) == ["A"])
-        #expect(index?.unkeyed == TestDate.reference.addingTimeInterval(10 * .hour)..<TestDate.reference.addingTimeInterval(21 * .hour))
+        #expect(index?.unkeyed == nil)
+        #expect(index?.isPartial == true)
     }
 
-    @Test("Keyed hours before the end of the unkeyed window are left to the raw read")
+    @Test("Partial indexes keep keyed hours on both sides of a gap")
     func keyedBeforeUnkeyedEnd() async throws {
         try await database.write(record: makeCrash(id: "c-1", fingerprint: "A", at: 5 * .hour))
         try await database.write(record: makeCrash(id: "c-2", fingerprint: "A", at: 15 * .hour))
@@ -79,8 +80,9 @@ struct NativeIncidentIndexTests {
 
         let index = try await database.incidentIndex(recordType: CrashEntry.recordType, in: range)
 
-        #expect(index?.unkeyed == TestDate.reference.addingTimeInterval(10 * .hour)..<TestDate.reference.addingTimeInterval(21 * .hour))
-        #expect(index?.tallies == [IncidentTally(fingerprint: "A", name: "NSRangeException", count: 1, firstHour: TestDate.reference.addingTimeInterval(30 * .hour))])
+        #expect(index?.unkeyed == nil)
+        #expect(index?.isPartial == true)
+        #expect(index?.tallies == [IncidentTally(fingerprint: "A", name: "NSRangeException", count: 3, firstHour: TestDate.reference.addingTimeInterval(5 * .hour))])
     }
 
     @Test("Hangs are tallied apart from crashes under the fingerprint the feed groups by")
