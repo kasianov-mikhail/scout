@@ -33,17 +33,17 @@ Inspect the resolved scout-db implementation and the entity's catalog declaratio
 - For a time range use `store.query(...).series(metric: .sum, group: ..., range: ...)` over a declared count and sum the relevant points for a total. Check hour boundaries. For a covered full-history query consider `.count()` or grouped `.totals(...)`. Neither takes a date range. An unsupported filter can throw. A count by event name cannot answer a count by session ID.
 - Count actual weeks intersecting the range and present in the head. An explicit group can skip index pages. Otherwise count index parts per active week. Count requested vector IDs across groups, weeks and shards, including misses. A key per device can still grow with the audience. Distinguish records, request batches and concurrent waves.
 - On a published entity, check `since`. For earlier dates `RecordFold` can read raw records across all groups before filtering, concurrently with vector reads. An unbounded count can repeat this indefinitely. Check missing derived keys on old records. Compare transition and steady state separately.
-- Before adding an aggregate, check readers, writes per batch, shared keys, cache hits, conflicts and index updates. Preserve published schema compatibility. Check the actual schema before assuming removal saves writes. Ask before changing or tagging scout-db.
+- Before adding an aggregate, check readers, writes per batch, shared keys, cache hits, conflicts and index updates. Preserve published schema compatibility. Check the actual schema before assuming removal saves writes.
 
 ## Compare and verify
 
-Rank fixes by seconds saved until useful content at the target audience (default 1k DAU). Use frequency, implementation cost and write impact to break close ties. Flag regressions. For plans, reviews and results, show the affected paths and assumptions concisely.
+In plans and reviews, flag reads that scale with events, sessions or installs and estimate their cost. State the target audience and put it first in comparisons. Rank fixes by seconds saved until useful content at the target audience. Use frequency, implementation cost and write impact to break close ties. Flag regressions. For plans, reviews and results, show the affected paths and assumptions concisely.
 
-| Screen and action · cache state | 1k DAU | 10k DAU | 100k DAU | Evidence and limiting factor |
+| Screen and action · cache state | Target DAU | Second workload | Third workload | Evidence and limiting factor |
 |---|---|---|---|---|
 | Each affected path | before → after (s) | before → after (s) | before → after (s) | measured or estimated, seconds saved at target |
 
 - Use workload data when available. Otherwise model 2 sessions per daily active device, 30 events per session and WAU ≈ 2.5 × DAU. Vary skew, group counts and range independently. Keep per-session work fixed across tiers unless evidence links it to DAU.
-- Check the requested page size and cursor behavior. Scout defaults to 400 records. A full final page can require another read to detect the end, and one app page can span several CloudKit requests. For rough estimates assume 0.3 s per sequential request. Show the batches, latency and dependencies behind estimates. Where timing lacks a basis, report work counts or bounds and name the missing measurement. Avoid universal timeout or throttling thresholds.
+- Check the requested page size and cursor behavior. Scout defaults to 400 records. A full final page can require another read to detect the end, and one app page can span several CloudKit requests. Use observed latency or justify the estimate for each operation. Show the batches, latency and dependencies behind estimates. Where timing lacks a basis, report work counts or bounds and name the missing measurement. Avoid universal timeout or throttling thresholds.
 - Measure elapsed time at the user-visible boundary under comparable conditions. Report call counts separately. For changed reads, test the result and backend calls with a counting database, including multiple pages and empty data. For covered Native aggregates verify zero raw queries after schema setup. Exercise the transition separately.
 - Report remaining bottlenecks, uncertainty and what was actually tested. A faster individual query only earns the seconds it removes from the user's wait.
