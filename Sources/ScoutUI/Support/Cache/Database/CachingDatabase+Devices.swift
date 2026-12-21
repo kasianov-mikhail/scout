@@ -10,6 +10,10 @@ import Foundation
 import Scout
 
 extension CachingDatabase: DeviceReader {
+    func lastSeenByDevice(in range: Range<Date>) async throws -> [String: Date] {
+        try await base.lastSeenByDevice(in: range)
+    }
+
     func devices(in range: Range<Date>) async throws -> [DeviceActivity] {
         let lowerWeek = range.lowerBound.startOfWeek
         let frozenLower = lowerWeek == range.lowerBound ? lowerWeek : lowerWeek.addingWeek(1)

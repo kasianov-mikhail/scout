@@ -31,6 +31,14 @@ package protocol AudienceReader: Sendable {
 
 package protocol DeviceReader: Sendable {
     func devices(in range: Range<Date>) async throws -> [DeviceActivity]
+    func lastSeenByDevice(in range: Range<Date>) async throws -> [String: Date]
+}
+
+extension DeviceReader {
+    package func lastSeenByDevice(in range: Range<Date>) async throws -> [String: Date] {
+        let activities = try await devices(in: range)
+        return Dictionary(activities.lazy.map { ($0.deviceID, $0.lastSeen) }, uniquingKeysWith: max)
+    }
 }
 
 package protocol IncidentReader: Sendable {

@@ -10,6 +10,18 @@ import Scout
 import ScoutDB
 
 extension NativeDatabase: DeviceReader, DeviceSliceReader {
+    func lastSeenByDevice(in range: Range<Date>) async throws -> [String: Date] {
+        let store = try await resolve()
+        let sessions = try await deviceSessions(in: range, store: store)
+
+        return sessions.reduce(into: [:]) { latest, point in
+            guard point.hasGroup else {
+                return
+            }
+            latest[point.group] = max(latest[point.group] ?? point.date, point.date)
+        }
+    }
+
     func devices(in range: Range<Date>) async throws -> [DeviceActivity] {
         try await deviceFold(in: range).activities
     }

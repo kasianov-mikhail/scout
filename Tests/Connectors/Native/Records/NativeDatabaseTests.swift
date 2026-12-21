@@ -239,6 +239,49 @@ struct NativeDatabaseTests {
         #expect(record["model"] == "iPhone16,1")
     }
 
+    @Test("Last seen reads just the session head, index and device vectors")
+    func lastSeenByDevice() async throws {
+        let cloud = ScoutDBTesting.InMemoryDatabase()
+        let reader = NativeDatabase.inMemory(cloud: cloud)
+        let start = TestDate.reference
+        let window = start..<start.addingTimeInterval(30 * .day)
+
+        try await reader.write(records: [
+            makeSessionRecord(id: "old", device: "a", day: 1),
+            makeSessionRecord(id: "new", device: "a", day: 29),
+            makeSessionRecord(id: "first", device: "b", day: 0),
+            makeSessionRecord(id: "outside", device: "c", day: 30),
+        ])
+        cloud.resetRequests()
+
+        let dates = try await reader.lastSeenByDevice(in: window)
+        #expect(dates == ["a": start.addingTimeInterval(29 * .day + .hour), "b": start.addingTimeInterval(.hour)])
+        #expect(cloud.requests[.query] == 0)
+        #expect(cloud.requests[.fetch] == 3)
+    }
+
+    @Test("Last seen matches the full device list over multiple batches")
+    func lastSeenBatches() async throws {
+        let cloud = ScoutDBTesting.InMemoryDatabase()
+        let reader = NativeDatabase.inMemory(cloud: cloud)
+        let window = TestDate.reference..<TestDate.reference.addingTimeInterval(30 * .day)
+        let sessions = (0..<401).map { makeSessionRecord(id: "s-\($0)", device: "d-\($0)", day: 0, os: "17") }
+        try await reader.write(records: sessions)
+
+        cloud.resetRequests()
+        let activities = try await reader.devices(in: window)
+        let fullReads = cloud.requests[.fetch]
+        cloud.resetRequests()
+
+        let database: any DeviceReader = reader
+        let dates = try await database.lastSeenByDevice(in: window)
+        #expect(dates.count == 401)
+        #expect(dates == Dictionary(uniqueKeysWithValues: activities.map { ($0.deviceID, $0.lastSeen) }))
+        #expect(cloud.requests[.query] == 0)
+        #expect(cloud.requests[.fetch] == 4)
+        #expect(cloud.requests[.fetch] < fullReads)
+    }
+
     @Test("Devices carry the model of a device first seen long before the range")
     func deviceModelBeforeRange() async throws {
         var device = makeDeviceRecord(id: "a", model: "iPhone16,1")
