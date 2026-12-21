@@ -26,7 +26,7 @@ struct DebugInfo {
             try cursor.seek(position: header.end)
         }
 
-        var collector = EntryCollector(units: units, sections: sections, base: image.textAddress)
+        var collector = EntryCollector(units: units, base: image.textAddress)
         for unit in units {
             try collector.collect(unit: unit)
         }
