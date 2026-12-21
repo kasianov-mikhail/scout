@@ -10,45 +10,62 @@ import Scout
 import SwiftUI
 
 struct MetricsListView: View {
-    @StateObject var provider = MetricsListProvider()
+    @ObservedObject var provider: MetricsListProvider
 
     @Environment(\.database) private var database
 
     var body: some View {
-        Group {
-            if let error = provider.error {
-                ErrorView(error: error) {
-                    await provider.load(in: database)
+        TimelineView(.periodic(from: Date().startOfDay, by: 86_400)) { context in
+            overview
+                .animation(provider.isLoading ? nil : .easeOut(duration: 0.2), value: provider.isLoading)
+                .loadingInk(isLoading: provider.isLoading)
+                .task(id: provider.range) {
+                    await provider.fetchAgain(in: database)
                 }
-            } else if case .success(let tiles) = provider.result, tiles.isEmpty {
-                ScrollView {
-                    VStack(spacing: 0) {
-                        RangeStrip(selection: $provider.range, ranges: MetricRange.allCases, title: \.title)
-
-                        Empty()
-                    }
-                }
-                .scrollIndicators(.hidden)
-                .transition(.opacity)
-            } else {
-                ScrollView {
-                    if case .success(let tiles) = provider.result {
-                        content(tiles)
-                            .transition(.opacity)
-                    } else {
-                        Placeholder(range: $provider.range)
-                            .transition(.opacity)
-                    }
-                }
-                .scrollIndicators(.hidden)
-            }
+                .id(context.date.startOfDay)
         }
-        .animation(.easeOut(duration: 0.2), value: provider.isLoading)
-        .loadingInk(isLoading: provider.isLoading)
         .navigationTitle(en: "Metrics")
         .inlineNavigationTitle(divider: nil)
-        .task(id: provider.range) {
-            await provider.load(in: database)
+    }
+
+    @ViewBuilder
+    private var overview: some View {
+        if let tiles = provider.tiles {
+            ScrollView {
+                if tiles.isEmpty {
+                    VStack(spacing: 0) {
+                        RangeStrip(selection: $provider.range, ranges: MetricRange.allCases, title: \.title)
+                        refreshError.padding(.horizontal, .spaceGutter)
+                        Empty()
+                    }
+                } else {
+                    content(tiles)
+                }
+            }
+            .scrollIndicators(.hidden)
+            .transition(.opacity)
+        } else if let error = provider.error {
+            VStack(spacing: 0) {
+                RangeStrip(selection: $provider.range, ranges: MetricRange.allCases, title: \.title)
+                ErrorView(error: error) {
+                    await provider.fetchAgain(in: database)
+                }
+            }
+        } else {
+            ScrollView {
+                Placeholder(range: $provider.range)
+            }
+            .scrollIndicators(.hidden)
+            .transition(.opacity)
+        }
+    }
+
+    @ViewBuilder
+    private var refreshError: some View {
+        if let error = provider.refreshError {
+            ErrorRow(description: error.localizedDescription) {
+                await provider.fetchAgain(in: database)
+            }
         }
     }
 
@@ -56,6 +73,8 @@ struct MetricsListView: View {
         LazyVStack(alignment: .leading, spacing: 0) {
             RangeStrip(selection: $provider.range, ranges: MetricRange.allCases, title: \.title)
                 .padding(.horizontal, -.spaceGutter)
+
+            refreshError
 
             SectionGap()
                 .padding(.top, .space12)

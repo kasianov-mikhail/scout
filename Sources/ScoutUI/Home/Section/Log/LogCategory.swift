@@ -53,22 +53,3 @@ enum LogCategory: String, CaseIterable, Identifiable {
         }
     }
 }
-
-struct LogDestination: View {
-    let category: LogCategory
-
-    var body: some View {
-        switch category {
-        case .events:
-            AnalyticsView()
-        case .metrics:
-            MetricsListView()
-        case .network:
-            NetworkView()
-        case .crashes:
-            CrashListView()
-        case .hangs:
-            HangListView()
-        }
-    }
-}
