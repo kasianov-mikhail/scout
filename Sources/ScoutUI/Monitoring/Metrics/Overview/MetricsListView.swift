@@ -15,74 +15,62 @@ struct MetricsListView: View {
     @Environment(\.database) private var database
 
     var body: some View {
-        TimelineView(.periodic(from: Date().startOfDay, by: 86_400)) { context in
-            overview
-                .animation(provider.isLoading ? nil : .easeOut(duration: 0.2), value: provider.isLoading)
-                .loadingInk(isLoading: provider.isLoading)
-                .task(id: provider.range) {
-                    await provider.fetchAgain(in: database)
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    RangeStrip(selection: $provider.range, ranges: MetricRange.allCases, title: \.title)
+                    overview
                 }
-                .id(context.date.startOfDay)
+                .frame(minHeight: proxy.size.height, alignment: .top)
+            }
+            .scrollIndicators(.hidden)
         }
         .navigationTitle(en: "Metrics")
         .inlineNavigationTitle(divider: nil)
     }
 
-    @ViewBuilder
     private var overview: some View {
-        if let tiles = provider.tiles {
-            ScrollView {
-                if tiles.isEmpty {
-                    VStack(spacing: 0) {
-                        RangeStrip(selection: $provider.range, ranges: MetricRange.allCases, title: \.title)
-                        refreshError.padding(.horizontal, .spaceGutter)
-                        Empty()
-                    }
-                } else {
-                    content(tiles)
-                }
-            }
-            .scrollIndicators(.hidden)
-            .transition(.opacity)
-        } else if let error = provider.error {
+        TimelineView(.periodic(from: Date().startOfDay, by: 86_400)) { context in
             VStack(spacing: 0) {
-                RangeStrip(selection: $provider.range, ranges: MetricRange.allCases, title: \.title)
-                ErrorView(error: error) {
-                    await provider.fetchAgain(in: database)
-                }
+                content
             }
-        } else {
-            ScrollView {
-                Placeholder(range: $provider.range)
-            }
-            .scrollIndicators(.hidden)
-            .transition(.opacity)
-        }
-    }
-
-    @ViewBuilder
-    private var refreshError: some View {
-        if let error = provider.refreshError {
-            ErrorRow(description: error.localizedDescription) {
+            .animation(provider.isLoading ? nil : .easeOut(duration: 0.2), value: provider.isLoading)
+            .loadingInk(isLoading: provider.isLoading)
+            .task(id: provider.range) {
                 await provider.fetchAgain(in: database)
             }
+            .id(context.date.startOfDay)
         }
     }
 
-    private func content(_ tiles: [MetricTile]) -> some View {
-        LazyVStack(alignment: .leading, spacing: 0) {
-            RangeStrip(selection: $provider.range, ranges: MetricRange.allCases, title: \.title)
-                .padding(.horizontal, -.spaceGutter)
-
-            refreshError
+    @ViewBuilder
+    private var content: some View {
+        if let error = provider.error {
+            ErrorView(error: error) {
+                await provider.fetchAgain(in: database)
+            }
+        } else {
+            if let error = provider.refreshError {
+                ErrorRow(description: error.localizedDescription) {
+                    await provider.fetchAgain(in: database)
+                }
+                .padding(.horizontal, .spaceGutter)
+            }
 
             SectionGap()
                 .padding(.top, .space12)
-                .padding(.horizontal, -.spaceGutter)
 
-            grid(tiles)
+            if let tiles = provider.tiles {
+                if tiles.isEmpty {
+                    Empty()
+                } else {
+                    grid(tiles)
+                        .padding(.horizontal, .spaceGutter)
+                }
+            } else {
+                Placeholder()
+            }
         }
-        .padding(.horizontal, .spaceGutter)
     }
 
     private func grid(_ tiles: [MetricTile]) -> some View {
