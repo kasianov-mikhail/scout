@@ -9,27 +9,9 @@ import SwiftUI
 
 extension MetricsListView {
     struct Placeholder: View {
-        @Binding var range: MetricRange
-
         private static let nameWidths: [CGFloat] = [77, 56, 98, 42, 77, 56]
 
         var body: some View {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                RangeStrip(selection: $range, ranges: MetricRange.allCases, title: \.title)
-                    .padding(.horizontal, -.spaceGutter)
-
-                SectionGap()
-                    .padding(.top, .space12)
-                    .padding(.horizontal, -.spaceGutter)
-
-                grid
-            }
-            .padding(.horizontal, .spaceGutter)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: "Loading"))
-        }
-
-        private var grid: some View {
             VStack(spacing: 0) {
                 ForEach(0..<6, id: \.self) { row in
                     HStack(spacing: 0) {
@@ -38,6 +20,9 @@ extension MetricsListView {
                     }
                 }
             }
+            .padding(.horizontal, .spaceGutter)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: "Loading"))
         }
 
         private func tile(index: Int, isLeading: Bool) -> some View {
@@ -58,16 +43,5 @@ extension MetricsListView {
                 SkeletonBar(height: 28, delay: delay, cornerRadius: .radiusBadge, fill: .surfaceGrey)
             }
         }
-    }
-}
-
-#Preview("Metrics loading") {
-    NavigationStack {
-        ScrollView {
-            MetricsListView.Placeholder(range: .constant(.today))
-        }
-        .scrollIndicators(.hidden)
-        .navigationTitle(en: "Metrics")
-        .inlineNavigationTitle(divider: nil)
     }
 }

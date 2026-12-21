@@ -13,9 +13,6 @@ extension MetricsListView {
 
         var body: some View {
             VStack(spacing: 0) {
-                SectionGap()
-                    .padding(.top, .space12)
-
                 previewGrid
                     .padding(.horizontal, .spaceGutter)
 
