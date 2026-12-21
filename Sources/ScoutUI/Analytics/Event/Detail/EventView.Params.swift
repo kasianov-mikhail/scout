@@ -14,6 +14,7 @@ extension EventView {
         private static let transitionID = "params"
 
         let count: Int
+        let event: Event
 
         @Environment(\.database) private var database
         @ObservedObject var param: ParamProvider
@@ -38,31 +39,27 @@ extension EventView {
                         .accessibilityLabel(Text(verbatim: "Show all"))
                     }
                 }
+                .contentShape(.rect)
+                .onTapGesture { isParamPresented = true }
 
                 Separator()
             } content: {
-                switch param.result {
-                case .success(let items):
-                    let preview = Array(items.prefix(Self.previewLimit))
+                VStack(spacing: 0) {
+                    rows
+                }
+                .contentShape(.rect)
+                .onTapGesture { isParamPresented = true }
+                .loadingInk(isLoading: param.isLoading, delay: 0.10)
 
-                    ForEach(preview, id: \.id) { item in
-                        ParamPreviewRow(item: item)
+                if let deviceID = event.deviceID {
+                    if param.error != nil {
+                        Separator()
                     }
-                case .failure(let error):
-                    ErrorRow(description: error.localizedDescription) {
-                        await param.fetchAgain(in: database)
-                    }
-                case nil:
-                    let previewCount = min(Self.previewLimit, count)
 
-                    ForEach(0..<previewCount, id: \.self) { index in
-                        ParamPreviewPlaceholder(index: index)
-                    }
+                    TimelineRow(event: event, deviceID: deviceID)
                 }
             }
             .zoomSource(Self.transitionID, in: zoom)
-            .contentShape(Rectangle())
-            .onTapGesture { isParamPresented = true }
             .navigationDestination(isPresented: $isParamPresented) {
                 Group {
                     switch param.result {
@@ -77,6 +74,28 @@ extension EventView {
                     }
                 }
                 .zoomTransition(Self.transitionID, in: zoom)
+            }
+        }
+
+        @ViewBuilder
+        private var rows: some View {
+            switch param.result {
+            case .success(let items):
+                let preview = Array(items.prefix(Self.previewLimit))
+
+                ForEach(preview, id: \.id) { item in
+                    ParamPreviewRow(item: item)
+                }
+            case .failure(let error):
+                ErrorRow(description: error.localizedDescription) {
+                    await param.fetchAgain(in: database)
+                }
+            case nil:
+                let previewCount = min(Self.previewLimit, count)
+
+                ForEach(0..<previewCount, id: \.self) { index in
+                    ParamPreviewPlaceholder(index: index)
+                }
             }
         }
     }

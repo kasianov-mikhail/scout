@@ -105,10 +105,7 @@ struct SessionOverviewContent: View {
             SessionDayView(stats: stats, day: day)
                 .zoomTransition("dayStatistics", in: zoom)
         } label: {
-            Text(verbatim: "View day statistics")
-                .font(.sansRowStrong)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: .rowRegular)
+            SectionLinkLabel(title: "View day statistics")
                 .zoomSource("dayStatistics", in: zoom)
         }
         .padding(.horizontal, .spaceGutter)
