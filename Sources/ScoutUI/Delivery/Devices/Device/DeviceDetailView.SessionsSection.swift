@@ -19,7 +19,7 @@ extension DeviceDetailView {
                     NavigationLink {
                         Timeline(deviceID: deviceID)
                     } label: {
-                        Text(verbatim: "TIMELINE")
+                        Text(verbatim: "Timeline")
                             .font(.sansSubheadline)
                             .foregroundStyle(Color.textLink)
                     }
@@ -71,7 +71,7 @@ extension DeviceDetailView {
             var body: some View {
                 Section(rowEdges: .vertical) {
                     Header(title: "Sessions") {
-                        Text(verbatim: "TIMELINE")
+                        Text(verbatim: "Timeline")
                             .font(.sansSubheadline)
                             .foregroundStyle(Color.textLink)
                     }

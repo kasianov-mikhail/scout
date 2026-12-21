@@ -40,12 +40,13 @@ struct EventView: View {
                     .loadingInk(isLoading: stat.isLoading, delay: 0.15)
 
                 if let paramCount = visibleParamCount {
-                    ParamSection(count: paramCount, param: param)
-                        .loadingInk(isLoading: param.isLoading, delay: 0.10)
+                    ParamSection(count: paramCount, event: event, param: param)
+                } else if let deviceID = event.deviceID {
+                    Section(rowEdges: .vertical) {
+                        Separator()
+                        TimelineRow(event: event, deviceID: deviceID)
+                    }
                 }
-
-                TimelineSection(event: event)
-                    .padding(.horizontal, .spaceGutter)
             }
         }
         .scrollIndicators(.hidden)
