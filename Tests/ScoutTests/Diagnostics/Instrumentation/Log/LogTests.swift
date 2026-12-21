@@ -112,6 +112,8 @@ private func makeEvent(_ message: String, level: Logger.Level = .info, metadata:
     let session = try #require(event.session)
 
     #expect(session.sessionID == identity.session)
+    #expect(session.eventCount == 1)
+    #expect(session.record.fields["event_count"] == nil)
     #expect(session.launch?.launchID == identity.launch)
     #expect(session.launch?.install?.installID == identity.install)
     #expect(session.launch?.install?.device?.deviceID == identity.device)
@@ -125,5 +127,38 @@ private func makeEvent(_ message: String, level: Logger.Level = .info, metadata:
     try makeEvent("First").log(date: Date(), identity: identity, context: context)
     try makeEvent("Second").log(date: Date(), identity: identity, context: context)
 
-    #expect(try context.fetchAll(SessionEntry.self).count == 1)
+    let sessions = try context.fetchAll(SessionEntry.self)
+    #expect(sessions.count == 1)
+    #expect(sessions.first?.eventCount == 2)
+}
+
+@MainActor
+@Test("Late logs requeue the session and purging a log preserves its count") func testLogSessionCount() throws {
+    let context = NSManagedObjectContext.inMemoryContext()
+    let identity = Identity.stub.snapshot
+    let trigger = SessionEntry.Trigger(session: Protected(identity.session), launchID: identity.launch)
+    try trigger.execute(in: context)
+    let session = try #require(try context.fetchAll(SessionEntry.self).first)
+    #expect(session.eventCount == 0)
+    #expect(session.record.fields["event_count"] == nil)
+
+    let date = Date()
+    try makeEvent("First").log(date: date, identity: identity, context: context)
+    session.endDate = date
+    let delivery = session.seedDelivery(pending: false, for: "cloud", in: context)
+    try context.save()
+
+    let first = try #require(try context.fetchAll(EventEntry.self).first)
+    context.delete(first)
+    try context.save()
+
+    try makeEvent("Late").log(date: date.addingTimeInterval(-1), identity: identity, context: context)
+    #expect(delivery.isPending)
+    try trigger.execute(in: context)
+    #expect(session.record["event_count"] == 2)
+    #expect(try context.fetchAll(EventEntry.self).count == 1)
+
+    try makeEvent("Rolled back").log(date: date, identity: identity, context: context)
+    context.rollback()
+    #expect(session.record["event_count"] == 2)
 }

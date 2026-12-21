@@ -11,6 +11,7 @@ import SwiftUI
 struct SessionTimeline {
     let info: SessionInfo
     let rows: [SessionTimelineRow]
+    let closedSessionEventCount: Int?
 }
 
 struct SessionTimelineRow: Identifiable {

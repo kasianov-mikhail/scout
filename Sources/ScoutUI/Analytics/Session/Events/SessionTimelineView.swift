@@ -20,7 +20,7 @@ struct SessionTimelineView: View {
                     Separator()
                 } content: {
                     ForEach(timeline.rows) { row in
-                        SessionTimelineRowView(row: row)
+                        SessionTimelineRowView(row: row, eventCount: timeline.closedSessionEventCount)
                             .padding(.horizontal, -.spaceGutter)
                     }
                 }

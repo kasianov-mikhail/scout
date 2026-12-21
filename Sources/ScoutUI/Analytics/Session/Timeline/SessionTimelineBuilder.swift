@@ -11,7 +11,7 @@ import Scout
 extension SessionTimeline {
     init(info: SessionInfo, events: [Event], screens: [Screen], crashes: [Crash], hangs: [Hang], resources: [ResourceException], now: Date) {
         guard let start = info.startDate else {
-            self.init(info: info, rows: [])
+            self.init(info: info, rows: [], closedSessionEventCount: nil)
             return
         }
 
@@ -68,7 +68,8 @@ extension SessionTimeline {
         }
 
         rows.append(end.row)
-        self.init(info: info, rows: rows)
+        let count = info.endDate.flatMap { $0 >= start ? events.count : nil }
+        self.init(info: info, rows: rows, closedSessionEventCount: count)
     }
 
     private static func startSubtitle(info: SessionInfo, start: Date) -> String? {
