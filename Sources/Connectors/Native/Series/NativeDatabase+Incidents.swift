@@ -15,32 +15,32 @@ extension NativeDatabase: IncidentReader {
             .query(recordType)
             .series(metric: .sum, group: CatalogEntry.incidentKey, range: range)
 
-        let unkeyed = points.filter { IncidentKey(key: $0.group) == nil }.map(\.date)
-
-        guard let first = unkeyed.min(), let last = unkeyed.max() else {
-            return IncidentIndex(tallies: points.tallies, unkeyed: nil)
+        // Older writers can leave gaps anywhere in the series. Keep every keyed hour.
+        var hourlyCounts: [String: [Date: Int]] = [:]
+        var names: [String: String] = [:]
+        var isPartial = false
+        for point in points {
+            if let key = IncidentKey(key: point.group) {
+                names[key.fingerprint] = key.name
+                hourlyCounts[key.fingerprint, default: [:]][point.date, default: 0] += Int(point.value)
+            } else {
+                isPartial = true
+            }
         }
-        let end = last.addingTimeInterval(.hour)
 
-        return IncidentIndex(
-            tallies: points.filter { $0.date >= end }.tallies,
-            unkeyed: first..<end
-        )
-    }
-}
-
-extension [SeriesPoint] {
-    fileprivate var tallies: [IncidentTally] {
-        Dictionary(grouping: self) { IncidentKey(key: $0.group) }.compactMap { key, points -> IncidentTally? in
-            guard let key, let first = points.map(\.date).min() else {
+        let tallies = hourlyCounts.compactMap { fingerprint, hours -> IncidentTally? in
+            guard let first = hours.keys.min() else {
                 return nil
             }
+
             return IncidentTally(
-                fingerprint: key.fingerprint,
-                name: key.name,
-                count: Int(points.reduce(0) { $0 + $1.value }),
+                fingerprint: fingerprint,
+                name: names[fingerprint] ?? "",
+                count: hours.values.reduce(0, +),
                 firstHour: first
             )
         }
+
+        return IncidentIndex(tallies: tallies, unkeyed: nil, isPartial: isPartial, hourlyCounts: hourlyCounts)
     }
 }

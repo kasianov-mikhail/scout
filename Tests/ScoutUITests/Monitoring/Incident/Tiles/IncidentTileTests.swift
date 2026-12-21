@@ -16,6 +16,36 @@ struct IncidentTileTests {
     private let now = Date(timeIntervalSince1970: 1_700_000_000)
     private let range = IncidentRange.week
 
+    @Test("Hourly counts cover the full range even when the page contains only recent records", arguments: IncidentRange.allCases)
+    func hourlyCharts(period: IncidentRange) throws {
+        let window = period.range(now: now)
+        let today = now.startOfDay
+        let hours = [window.lowerBound: 500, today.addingTimeInterval(-3600): 2, today: 3, now.startOfHour: 4]
+        let current = IncidentIndex(tallies: [tally("A", name: "Crash", count: 509)], unkeyed: nil, hourlyCounts: ["A": hours])
+        let record = Crash.stub(name: "Crash", fingerprint: "A", date: now)
+
+        let tiles = IncidentTile.tiles(records: [record], keys: [:], current: current, previous: nil, range: window)
+        let tile = try #require(tiles.first)
+        #expect(tile.bars.first == 500)
+        #expect(tile.bars.reduce(0, +) == tile.count)
+        #expect(tile.todayCount == 7)
+        #expect(tile.bars.last == (period == .week ? 7 : 9))
+    }
+
+    @Test("A mixed index keeps the loaded hours without counting keyed records twice")
+    func mixedHours() throws {
+        let yesterday = now.startOfDay.addingDay(-1)
+        let tally = IncidentTally(fingerprint: "A", name: "Crash", count: 500, firstHour: yesterday)
+        let index = IncidentIndex(tallies: [tally], unkeyed: nil, isPartial: true, hourlyCounts: ["A": [yesterday: 500]])
+        let records = [Crash.stub(fingerprint: "A", date: yesterday), Crash.stub(fingerprint: "A", date: now)]
+
+        let tiles = IncidentTile.tiles(records: records, keys: [:], current: index, previous: nil, range: range.range(now: now))
+        let tile = try #require(tiles.first)
+        #expect(tile.bars == [0, 0, 0, 0, 0, 500, 1])
+        #expect(tile.todayCount == 1)
+        #expect(tile.count == 501)
+    }
+
     @Test("A tally keeps its count when the loaded page is smaller")
     func indexCountWins() {
         let tiles = tileList(
