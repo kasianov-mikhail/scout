@@ -44,15 +44,6 @@ extension MetricKitResource {
     }
 
     var id: UUID {
-        UUID(
-            digesting: [
-                kind.rawValue,
-                String(amount),
-                appVersion ?? "",
-                processID.map(String.init) ?? "",
-                String(window.start.timeIntervalSince1970),
-                String(window.end.timeIntervalSince1970),
-            ] + stackTrace
-        )
+        reportID(kind.rawValue, String(amount))
     }
 }
