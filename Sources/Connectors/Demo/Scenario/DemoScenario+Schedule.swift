@@ -25,9 +25,10 @@ private let locales = ["en_US", "en_GB", "de_DE", "fr_FR", "ja_JP", "es_ES"]
 private let channels = ["AppStore", "AppStore", "AppStore", "TestFlight"]
 
 extension DemoScenario {
-    init(day: Date, layer: Int) {
+    init(day: Date, layer: Int, story: DemoStory? = nil) {
         self.day = day
         self.layer = layer
+        self.story = story
         var random = DemoRandom(seed: day.demoSeed(layer: layer, stream: 0x5C0_17_DE_A11))
 
         let weekday = Calendar.utc.component(.weekday, from: day)
@@ -89,7 +90,7 @@ extension DemoScenario {
     }
 
     var crashSession: SessionInfo? {
-        guard day.isDemoCrashDay else {
+        guard story != .calmDay, story == .badRelease || day.isDemoCrashDay else {
             return nil
         }
         return sessions.first { $0.start.startOfDay == day }
