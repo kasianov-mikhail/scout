@@ -34,11 +34,10 @@ struct DevicePeriodCacheTests {
 
         let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let storage = RecordCacheStorage(directory: directory)
+        let cache = RecordCache(storage: RecordCacheStorage(directory: directory))
 
         for date in [now, now.addingWeek(1)] {
             func requests(for period: IncidentRange) async throws -> Int {
-                let cache = RecordCache(storage: storage)
                 let database = CachingDatabase(base: base, scope: "test", cache: cache, now: { date }, types: [])
                 let range = period.range(now: date)
                 let expected = try await base.devices(in: range)
