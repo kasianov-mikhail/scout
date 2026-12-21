@@ -177,7 +177,7 @@ private actor SessionDatabase: RecordReader {
 
         let cursor =
             records.count == limit
-            ? RecordCursor { _ in
+            ? RecordCursor {
                 try await self.page(offset: end, limit: limit)
             } : nil
         return RecordChunk(records: records, cursor: cursor)

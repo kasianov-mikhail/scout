@@ -82,7 +82,7 @@ struct NativeDatabaseTests {
         #expect(first.records.map(\.recordID) == ["e-2", "e-0"])
 
         let cursor = try #require(first.cursor)
-        let rest = try await cursor.next(nil)
+        let rest = try await cursor.next()
         #expect(rest.records.map(\.recordID) == ["e-1"])
         #expect(rest.cursor == nil)
     }
@@ -103,7 +103,7 @@ struct NativeDatabaseTests {
         #expect(chunk.records.count == 2)
         ids += chunk.records.map(\.recordID)
         while let cursor = chunk.cursor {
-            chunk = try await cursor.next(Session.desiredKeys)
+            chunk = try await cursor.next()
             #expect(chunk.records.count <= 2)
             ids += chunk.records.map(\.recordID)
         }
@@ -129,7 +129,7 @@ struct NativeDatabaseTests {
         #expect(first.records.first?.recordID == "e-\(defaultRecordPageSize)")
 
         let cursor = try #require(first.cursor)
-        let rest = try await cursor.next(Event.desiredKeys)
+        let rest = try await cursor.next()
         #expect(rest.records.map(\.recordID) == ["e-0"])
         #expect(rest.cursor == nil)
     }
@@ -144,7 +144,7 @@ struct NativeDatabaseTests {
         #expect(first.records.map(\.recordID) == ["s-2", "s-1"])
 
         let cursor = try #require(first.cursor)
-        let rest = try await cursor.next(nil)
+        let rest = try await cursor.next()
         #expect(rest.records.map(\.recordID) == ["s-0"])
     }
 

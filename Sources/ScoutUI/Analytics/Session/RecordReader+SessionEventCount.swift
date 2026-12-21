@@ -12,15 +12,14 @@ extension RecordReader {
     func sessionEventCount(_ sessionID: UUID) async throws -> Int {
         let filter = RecordQuery.Filter(field: "session_id", op: .equals, value: .string(sessionID.uuidString))
         let query = RecordQuery(recordType: Event.self, filters: [filter])
-        let fields = ["date"]
 
         try Task.checkCancellation()
-        var page = try await read(matching: query, fields: fields)
+        var page = try await read(matching: query, fields: ["date"])
         var total = page.records.count
 
         while let cursor = page.cursor {
             try Task.checkCancellation()
-            page = try await cursor.next(fields)
+            page = try await cursor.next()
             total += page.records.count
         }
 

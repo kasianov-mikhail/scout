@@ -100,7 +100,7 @@ struct ServerContractTests {
             guard let cursor = chunk.cursor else {
                 break
             }
-            chunk = try await cursor.next(nil)
+            chunk = try await cursor.next()
             indices += paramCounts(in: chunk.records)
         }
 
