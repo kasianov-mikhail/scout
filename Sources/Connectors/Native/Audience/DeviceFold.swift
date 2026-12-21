@@ -16,11 +16,19 @@ struct DeviceFold {
     let models: [String: String]
 
     var activities: [DeviceActivity] {
-        let crashCounts = Dictionary(crashes.map { ($0.group, Int($0.value)) }, uniquingKeysWith: +)
+        slice.filter { $0.sessions > 0 }
+    }
+
+    var slice: [DeviceActivity] {
+        var crashCounts: [String: (date: Date, count: Int)] = [:]
+        for crash in crashes where crash.hasGroup {
+            crashCounts[crash.group, default: (crash.date, 0)].count += Int(crash.value)
+        }
+
         let latestSystems = latestSystems
         let sessions = sessions.filter(\.hasGroup)
 
-        return Dictionary(grouping: sessions, by: \.group).compactMap { device, points in
+        var devices = Dictionary(grouping: sessions, by: \.group).compactMap { device, points -> DeviceActivity? in
             guard let lastSeen = points.map(\.date).max() else {
                 return nil
             }
@@ -31,10 +39,14 @@ struct DeviceFold {
                 osVersion: latestSystems[device],
                 lastSeen: lastSeen,
                 sessions: Int(points.map(\.value).reduce(0, +)),
-                crashes: crashCounts[device] ?? 0
+                crashes: crashCounts.removeValue(forKey: device)?.count ?? 0
             )
         }
-        .sorted { $0.deviceID < $1.deviceID }
+
+        for (device, crashes) in crashCounts {
+            devices.append(DeviceActivity(deviceID: device, model: nil, osVersion: nil, lastSeen: crashes.date, sessions: 0, crashes: crashes.count))
+        }
+        return devices.sorted { $0.deviceID < $1.deviceID }
     }
 
     private var latestSystems: [String: String] {

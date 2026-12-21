@@ -30,7 +30,7 @@ struct CachingDatabaseDevicesTests {
     }
 
     var frozenUpper: Date {
-        now.startOfWeek.addingWeek(-1)
+        now.startOfWeek.addingWeek(-1).addingDay()
     }
 
     func makeBase() -> SpyDatabase {
@@ -73,6 +73,37 @@ struct CachingDatabaseDevicesTests {
         #expect(Set(base.deviceRanges) == [range.lowerBound..<frozenLower, frozenUpper..<range.upperBound])
     }
 
+    @Test("Returning to Year refreshes both edges and keeps each backend's history separate")
+    func devicesRefreshesEdgesAfterSwitch() async throws {
+        let base = makeBase()
+        let cache = try makeRecordCache()
+        let database = CachingDatabase(base: base, scope: "test", cache: cache, now: { now }, types: [])
+        let empty = SpyDatabase()
+        let other = CachingDatabase(base: empty, scope: "other", cache: cache, now: { now }, types: [])
+
+        let year = IncidentRange.year.range(now: now)
+        let month = IncidentRange.month.range(now: now)
+        let firstWeek = year.lowerBound.startOfWeek.addingWeek(1)
+        let edges = [year.lowerBound..<firstWeek, frozenUpper..<year.upperBound]
+
+        for period in [year, month] {
+            _ = try await database.devices(in: period)
+            #expect(try await other.devices(in: period).isEmpty)
+        }
+
+        base.deviceSessions.append(makeSession(device: active, date: year.lowerBound, system: "iOS 15.0"))
+        base.deviceSessions.append(makeSession(device: active, date: now, system: "iOS 18.1"))
+        base.deviceCrashes.append(makeCrash(device: active, date: now))
+        let expected = try await base.devices(in: year)
+        base.resetDeviceRanges()
+        empty.resetDeviceRanges()
+
+        #expect(try await database.devices(in: year) == expected)
+        #expect(try await other.devices(in: year).isEmpty)
+        #expect(base.deviceRanges.sorted { $0.lowerBound < $1.lowerBound } == edges)
+        #expect(empty.deviceRanges.sorted { $0.lowerBound < $1.lowerBound } == edges)
+    }
+
     @Test("A week sliding out of the range rebuilds the frozen weeks without it")
     func devicesDropsSlidWeek() async throws {
         let base = makeBase()
@@ -89,7 +120,22 @@ struct CachingDatabaseDevicesTests {
         #expect(devices == uncached)
         #expect(devices.first { $0.deviceID == lapsed }?.crashes == 0)
         #expect(devices.first { $0.deviceID == lapsed }?.sessions == 1)
-        #expect(base.deviceRanges.contains(slidRange.lowerBound.startOfWeek.addingWeek(1)..<later.startOfWeek.addingWeek(-1)))
+        #expect(base.deviceRanges.contains(slidRange.lowerBound.startOfWeek.addingWeek(1)..<frozenUpper.addingWeek()))
+    }
+
+    @Test("A snapshot extending past the requested upper bound cannot be trimmed by last seen")
+    func devicesRejectsLongerSnapshot() async throws {
+        let base = makeBase()
+        let database = CachingDatabase(base: base, scope: "test", cache: try makeRecordCache(), now: { now }, types: [])
+        let shorter = frozenLower..<frozenLower.addingWeek(20)
+        let expected = try await base.devices(in: shorter)
+
+        _ = try await database.devices(in: range)
+        base.resetDeviceRanges()
+        let devices = try await database.devices(in: shorter)
+
+        #expect(devices == expected)
+        #expect(base.deviceRanges == [shorter])
     }
 
     @Test("A newly frozen week is fetched alone and folded into the cache")
@@ -100,6 +146,9 @@ struct CachingDatabaseDevicesTests {
         let extended = CachingDatabase(base: base, scope: "test", cache: cache, now: { later }, types: [])
         let wide = range.lowerBound..<later.startOfDay.addingDay()
         let uncached = try await base.devices(in: wide)
+        base.series = [
+            MetricSeries(name: Session.recordType, category: nil, points: [MetricSeriesPoint(date: frozenUpper, value: 1)])
+        ]
 
         _ = try await database.devices(in: wide)
         base.resetDeviceRanges()
@@ -107,6 +156,43 @@ struct CachingDatabaseDevicesTests {
 
         #expect(devices == uncached)
         #expect(Set(base.deviceRanges) == [range.lowerBound..<frozenLower, frozenUpper..<frozenUpper.addingWeek(1), frozenUpper.addingWeek(1)..<wide.upperBound])
+    }
+
+    @Test("The live tail moves on Monday at midnight UTC")
+    func devicesWeekBoundary() async throws {
+        let base = makeBase()
+        let cache = try makeRecordCache()
+        let monday = now.startOfWeek.addingDay()
+        let start = monday.addingWeek(-3).startOfWeek
+        let end = monday.addingDay()
+
+        for date in [monday.addingTimeInterval(-1), monday] {
+            let database = CachingDatabase(base: base, scope: "test", cache: cache, now: { date }, types: [])
+            _ = try await database.devices(in: start..<end)
+            base.resetDeviceRanges()
+            _ = try await database.devices(in: start..<end)
+
+            let upper = monday.addingWeek(date == monday ? -1 : -2)
+            #expect(base.deviceRanges == [upper..<end])
+        }
+    }
+
+    @Test("A snapshot without a lifecycle marker or with a changed hour is rebuilt")
+    func devicesValidatesHistory() async throws {
+        let base = makeBase()
+        let cache = try makeRecordCache()
+        let database = CachingDatabase(base: base, scope: "test", cache: cache, now: { now }, types: [])
+        let frozen = frozenLower..<frozenUpper
+        let expected = try await base.devices(in: frozen)
+        await cache.replace([], for: "test|devices", covering: frozen)
+
+        for date in [frozenLower, frozenLower.addingTimeInterval(3600)] {
+            base.series = [MetricSeries(name: Session.recordType, category: nil, points: [MetricSeriesPoint(date: date, value: 1)])]
+            base.resetDeviceRanges()
+            #expect(try await database.devices(in: frozen) == expected)
+            #expect(try await database.devices(in: frozen) == expected)
+            #expect(base.deviceRanges == [frozen])
+        }
     }
 
     private func makeSession(device: String, date: Date, system: String) -> Record {

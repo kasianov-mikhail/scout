@@ -9,8 +9,16 @@ import Foundation
 import Scout
 import ScoutDB
 
-extension NativeDatabase: DeviceReader {
+extension NativeDatabase: DeviceReader, DeviceSliceReader {
     func devices(in range: Range<Date>) async throws -> [DeviceActivity] {
+        try await deviceFold(in: range).activities
+    }
+
+    func deviceSlice(in range: Range<Date>) async throws -> [DeviceActivity] {
+        try await deviceFold(in: range).slice
+    }
+
+    private func deviceFold(in range: Range<Date>) async throws -> DeviceFold {
         let storage = try await resolveStorage()
 
         async let systems = deviceSystems(in: range, storage: storage)
@@ -25,7 +33,6 @@ extension NativeDatabase: DeviceReader {
             crashes: crashes,
             models: models
         )
-        .activities
     }
 
     private func deviceSystems(in range: Range<Date>, storage: Storage) async throws -> [SeriesPoint] {
