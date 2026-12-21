@@ -9,9 +9,9 @@ import Foundation
 import Scout
 import SwiftUI
 
-struct MetricDistributionDetailView<H: QuantileHistogram>: View {
+struct MetricDistributionDetailView<H: TelemetryHistogram>: View {
     let name: String
-    let telemetry: Telemetry.Export
+    private var telemetry: Telemetry.Export { H.telemetry }
 
     @Binding var range: MetricRange
 
@@ -19,12 +19,11 @@ struct MetricDistributionDetailView<H: QuantileHistogram>: View {
     @StateObject var provider: MetricDistributionProvider<H>
     @Environment(\.database) private var database
 
-    init(name: String, telemetry: Telemetry.Export, categories: [String], range: Binding<MetricRange>, result: ProviderResult<MetricDistribution<H>>? = nil) {
+    init(name: String, range: Binding<MetricRange>, result: ProviderResult<MetricDistribution<H>>? = nil) {
         self.name = name
-        self.telemetry = telemetry
         self._range = range
-        self._quantile = State(wrappedValue: telemetry == .timer ? .p90 : .p50)
-        self._provider = StateObject(wrappedValue: MetricDistributionProvider(result, name: name, categories: categories, range: range.wrappedValue))
+        self._quantile = State(wrappedValue: H.telemetry == .timer ? .p90 : .p50)
+        self._provider = StateObject(wrappedValue: MetricDistributionProvider(result, name: name, range: range.wrappedValue))
     }
 
     var body: some View {
@@ -160,8 +159,6 @@ struct MetricDistributionDetailView<H: QuantileHistogram>: View {
     NavigationStack {
         MetricDistributionDetailView<LatencyHistogram>(
             name: "http.request.duration",
-            telemetry: .timer,
-            categories: LatencyBuckets.categories,
             range: .constant(.today),
             result: .success(.sample)
         )
@@ -173,8 +170,6 @@ struct MetricDistributionDetailView<H: QuantileHistogram>: View {
     NavigationStack {
         MetricDistributionDetailView<RecorderHistogram>(
             name: "image.upload_kb",
-            telemetry: .recorder,
-            categories: RecorderBuckets.categories,
             range: .constant(.today),
             result: .success(.sample)
         )

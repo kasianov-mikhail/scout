@@ -20,7 +20,7 @@ struct MetricDistributionProviderTests {
     @Test(arguments: MetricRange.allCases)
     func requestsBothPeriods(range: MetricRange) async throws {
         let database = DistributionReader()
-        let provider = MetricDistributionProvider<LatencyHistogram>(name: "latency", categories: LatencyBuckets.categories, range: range, now: { now })
+        let provider = MetricDistributionProvider<LatencyHistogram>(name: "latency", range: range, now: { now })
         let distribution = try await provider.fetch(in: database)
         let current = range.range(now: now)
         let queries = await database.queries
@@ -52,7 +52,7 @@ struct MetricDistributionProviderTests {
             MetricSeries(name: "size", category: "timer_le_1", points: [MetricSeriesPoint(date: date, value: 100)]),
         ])
 
-        let provider = MetricDistributionProvider<RecorderHistogram>(name: "size", categories: categories, range: .today, now: { now })
+        let provider = MetricDistributionProvider<RecorderHistogram>(name: "size", range: .today, now: { now })
         await provider.load(.today, in: database)
         let distribution = try #require(provider.result).get()
         let summary = try #require(distribution.summary(range: .today, now: now))
