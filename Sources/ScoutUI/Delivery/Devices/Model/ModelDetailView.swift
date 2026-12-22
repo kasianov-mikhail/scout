@@ -10,6 +10,7 @@ import SwiftUI
 
 struct ModelDetailView: View {
     @StateObject private var provider: ModelDetailProvider
+    @State private var sort = ModelDeviceSort()
 
     @Environment(\.database) private var database
 
@@ -41,7 +42,7 @@ struct ModelDetailView: View {
                         content(detail)
                             .transition(.opacity)
                     } else {
-                        Placeholder(range: $provider.range)
+                        Placeholder(range: $provider.range, sort: $sort)
                             .transition(.opacity)
                     }
                 }
@@ -91,9 +92,9 @@ struct ModelDetailView: View {
             Section(rowEdges: .vertical) {
                 Header(title: "Devices")
             } content: {
-                ModelDeviceHeader()
+                ModelDeviceHeader(sort: $sort)
 
-                ForEach(detail.devices) { device in
+                ForEach(sort.sorted(detail.devices)) { device in
                     NavigationLink {
                         DeviceDetailView(device: device, range: provider.range)
                     } label: {
@@ -115,6 +116,40 @@ struct ModelDetailView: View {
     }
 }
 
+struct ModelDeviceSort {
+    enum Column: String {
+        case lastSeen = "LAST SEEN"
+        case sessions = "SESSIONS"
+        case os = "OS"
+        case crashes = "CRASHES"
+    }
+
+    private(set) var column = Column.lastSeen
+    private(set) var isDescending = true
+
+    mutating func select(_ column: Column) {
+        isDescending = self.column != column || !isDescending
+        self.column = column
+    }
+
+    func sorted(_ devices: [DeviceSummary]) -> [DeviceSummary] {
+        devices.sorted { first, second in
+            let (lhs, rhs) = isDescending ? (second, first) : (first, second)
+
+            switch column {
+            case .lastSeen:
+                return lhs.lastSeen < rhs.lastSeen
+            case .sessions:
+                return lhs.sessions < rhs.sessions
+            case .os:
+                return lhs.osVersion.compare(rhs.osVersion, options: .numeric) == .orderedAscending
+            case .crashes:
+                return lhs.crashes < rhs.crashes
+            }
+        }
+    }
+}
+
 #Preview("Model") {
     NavigationStack {
         ModelDetailView(
@@ -127,7 +162,7 @@ struct ModelDetailView: View {
 #Preview("Model loading") {
     NavigationStack {
         ScrollView {
-            ModelDetailView.Placeholder(range: .constant(.week))
+            ModelDetailView.Placeholder(range: .constant(.week), sort: .constant(.init()))
         }
         .scrollIndicators(.hidden)
         .navigationTitle(en: "iPhone 15 Pro")

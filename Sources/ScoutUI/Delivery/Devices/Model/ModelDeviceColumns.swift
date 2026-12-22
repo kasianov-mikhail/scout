@@ -31,18 +31,41 @@ struct ModelDeviceColumns<LastSeen: View, Sessions: View, OS: View, Crashes: Vie
 }
 
 struct ModelDeviceHeader: View {
+    @Binding var sort: ModelDeviceSort
     var isLoading = false
 
     var body: some View {
-        ModelDeviceColumns {
-            ColumnHeader(title: "LAST SEEN ↓", color: isLoading ? .textMuted : .textLink)
-        } sessions: {
-            ColumnHeader(title: "SESSIONS")
-        } os: {
-            ColumnHeader(title: "OS")
-        } crashes: {
-            ColumnHeader(title: "CRASHES")
+        VStack(spacing: 0) {
+            ModelDeviceColumns {
+                header(.lastSeen)
+            } sessions: {
+                header(.sessions)
+            } os: {
+                header(.os)
+            } crashes: {
+                header(.crashes, alignment: .trailing)
+            }
+            .disabled(isLoading)
+
+            Separator()
         }
-        .columnHeaderStyle(topPadding: 12)
+    }
+
+    private func header(_ column: ModelDeviceSort.Column, alignment: Alignment = .leading) -> some View {
+        let isSelected = sort.column == column
+        let arrow = sort.isDescending ? " ↓" : " ↑"
+
+        return Button {
+            sort.select(column)
+        } label: {
+            ColumnHeader(title: column.rawValue + (isSelected ? arrow : ""), color: isSelected && !isLoading ? .textLink : .textMuted)
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(maxWidth: .infinity, alignment: alignment)
+                .frame(height: .rowRegular)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: column.rawValue))
+        .accessibilityValue(Text(verbatim: isSelected ? (sort.isDescending ? "Descending" : "Ascending") : ""))
     }
 }
