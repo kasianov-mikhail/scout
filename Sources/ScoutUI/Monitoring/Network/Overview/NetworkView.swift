@@ -12,6 +12,7 @@ struct NetworkView: View {
     @Environment(\.database) private var database
 
     @State private var range: NetworkRange
+    @State private var sort = NetworkColumnSort(column: .requests)
     @StateObject var provider: NetworkProvider
 
     init(_ result: ProviderResult<NetworkReport>? = nil, range: NetworkRange = .today) {
@@ -51,7 +52,7 @@ struct NetworkView: View {
                     list(report)
                         .transition(.opacity)
                 } else {
-                    Placeholder(range: $range)
+                    Placeholder(range: $range, sort: sort)
                         .transition(.opacity)
                 }
             }
@@ -85,9 +86,7 @@ struct NetworkView: View {
             SectionGap()
                 .padding(.horizontal, -.spaceGutter)
 
-            NetworkEndpointListHeader()
-
-            ForEach(endpoints) { endpoint in
+            NetworkSortedTable(sort: $sort, sortedRows: { $0.sorted(endpoints) }) { endpoint, _ in
                 NavigationLink {
                     NetworkEndpointView(name: endpoint.name, initialRange: range, overview: provider)
                 } label: {

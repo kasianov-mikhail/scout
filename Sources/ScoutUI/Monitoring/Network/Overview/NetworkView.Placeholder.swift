@@ -10,6 +10,7 @@ import SwiftUI
 extension NetworkView {
     struct Placeholder: View {
         @Binding var range: NetworkRange
+        let sort: NetworkColumnSort
 
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
@@ -32,7 +33,7 @@ extension NetworkView {
                 SectionGap()
                     .padding(.horizontal, -.spaceGutter)
 
-                NetworkEndpointListHeader()
+                NetworkLedgerHeader(sort: .constant(sort), isLoading: true)
 
                 ForEach(0..<10, id: \.self) { index in
                     NetworkEndpointRow.Placeholder(index: index)

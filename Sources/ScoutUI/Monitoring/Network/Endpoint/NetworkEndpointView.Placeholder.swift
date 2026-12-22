@@ -11,6 +11,7 @@ extension NetworkEndpointView {
     struct Placeholder: View {
         @Binding var range: NetworkRange
         let ranges: [NetworkRange]
+        let sort: NetworkColumnSort
 
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
@@ -29,7 +30,7 @@ extension NetworkEndpointView {
                 SectionGap()
                     .padding(.horizontal, -.spaceGutter)
 
-                NetworkLedgerHeader(primary: range.pointComponent.networkTitle)
+                NetworkLedgerHeader(primary: range.pointComponent.networkTitle, sort: .constant(sort), isLoading: true)
 
                 ForEach(0..<14, id: \.self) { index in
                     NetworkLedgerRowView.Placeholder(index: index, showsDivider: index < 13)
