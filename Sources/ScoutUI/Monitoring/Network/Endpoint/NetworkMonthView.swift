@@ -14,6 +14,7 @@ struct NetworkMonthView: View {
     let month: Date
 
     @Environment(\.database) private var database
+    @State private var sort = NetworkColumnSort(column: .date)
     @StateObject var provider: NetworkProvider
 
     init(name: String, month: Date, result: ProviderResult<NetworkReport>? = nil) {
@@ -51,7 +52,7 @@ struct NetworkMonthView: View {
                     list(report)
                         .transition(.opacity)
                 } else {
-                    NetworkLedgerPlaceholder(title: title, primary: "DAY")
+                    NetworkLedgerPlaceholder(title: title, primary: "DAY", sort: sort)
                         .transition(.opacity)
                 }
             }
@@ -84,9 +85,7 @@ struct NetworkMonthView: View {
             SectionGap()
                 .padding(.horizontal, -.spaceGutter)
 
-            NetworkLedgerHeader(primary: "DAY")
-
-            ForEach(rows) { row in
+            NetworkSortedTable(primary: "DAY", sort: $sort, sortedRows: { $0.sorted(rows) }) { row, showsDivider in
                 NavigationLink {
                     NetworkDayView(name: name, date: row.date)
                 } label: {
@@ -95,7 +94,7 @@ struct NetworkMonthView: View {
                         maxRequests: maxRequests,
                         label: .monthDay,
                         component: .day,
-                        showsDivider: row.id != rows.last?.id
+                        showsDivider: showsDivider
                     )
                 }
                 .buttonStyle(.solid)

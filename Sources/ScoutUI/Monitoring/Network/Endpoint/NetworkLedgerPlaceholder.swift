@@ -10,6 +10,7 @@ import SwiftUI
 struct NetworkLedgerPlaceholder: View {
     let title: String
     let primary: String
+    let sort: NetworkColumnSort
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 0) {
@@ -20,7 +21,7 @@ struct NetworkLedgerPlaceholder: View {
             SectionGap()
                 .padding(.horizontal, -.spaceGutter)
 
-            NetworkLedgerHeader(primary: primary)
+            NetworkLedgerHeader(primary: primary, sort: .constant(sort), isLoading: true)
 
             ForEach(0..<14, id: \.self) { index in
                 NetworkLedgerRowView.Placeholder(index: index, showsDivider: index < 13)

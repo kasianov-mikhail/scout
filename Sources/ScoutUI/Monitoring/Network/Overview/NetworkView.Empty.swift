@@ -30,7 +30,7 @@ extension NetworkView {
 
         private var previewRows: some View {
             VStack(spacing: 0) {
-                NetworkEndpointListHeader()
+                NetworkLedgerHeader(sort: .constant(.init(column: .requests)), isLoading: true)
                     .hidden()
                 Separator()
 

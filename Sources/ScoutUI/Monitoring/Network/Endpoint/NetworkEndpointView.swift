@@ -15,6 +15,7 @@ struct NetworkEndpointView: View {
     @Environment(\.database) private var database
 
     @State private var range: NetworkRange
+    @State private var sort = NetworkColumnSort(column: .date)
     @StateObject var provider: NetworkProvider
 
     init(name: String, initialRange: NetworkRange, overview: NetworkProvider? = nil) {
@@ -57,7 +58,7 @@ struct NetworkEndpointView: View {
                     list(report)
                         .transition(.opacity)
                 } else {
-                    Placeholder(range: $range, ranges: ranges)
+                    Placeholder(range: $range, ranges: ranges, sort: sort)
                         .transition(.opacity)
                 }
             }
@@ -103,9 +104,7 @@ struct NetworkEndpointView: View {
             SectionGap()
                 .padding(.horizontal, -.spaceGutter)
 
-            NetworkLedgerHeader(primary: component.networkTitle)
-
-            ForEach(rows) { row in
+            NetworkSortedTable(primary: component.networkTitle, sort: $sort, sortedRows: { $0.sorted(rows) }) { row, showsDivider in
                 NavigationLink {
                     destination(row, component: component)
                 } label: {
@@ -114,7 +113,7 @@ struct NetworkEndpointView: View {
                         maxRequests: maxRequests,
                         label: label,
                         component: component,
-                        showsDivider: row.id != rows.last?.id
+                        showsDivider: showsDivider
                     )
                 }
                 .buttonStyle(.solid)

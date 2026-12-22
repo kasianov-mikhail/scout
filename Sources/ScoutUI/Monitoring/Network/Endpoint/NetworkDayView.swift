@@ -14,6 +14,7 @@ struct NetworkDayView: View {
     let date: Date
 
     @Environment(\.database) private var database
+    @State private var sort = NetworkColumnSort(column: .date)
     @StateObject var provider: NetworkProvider
 
     init(name: String, date: Date, result: ProviderResult<NetworkReport>? = nil) {
@@ -50,7 +51,7 @@ struct NetworkDayView: View {
                 if case .success(let report) = provider.result {
                     list(report).transition(.opacity)
                 } else {
-                    NetworkLedgerPlaceholder(title: title, primary: "HOUR").transition(.opacity)
+                    NetworkLedgerPlaceholder(title: title, primary: "HOUR", sort: sort).transition(.opacity)
                 }
             }
             .scrollIndicators(.hidden)
@@ -82,9 +83,7 @@ struct NetworkDayView: View {
             SectionGap()
                 .padding(.horizontal, -.spaceGutter)
 
-            NetworkLedgerHeader(primary: "HOUR")
-
-            ForEach(rows) { row in
+            NetworkSortedTable(primary: "HOUR", sort: $sort, sortedRows: { $0.sorted(rows) }) { row, showsDivider in
                 NavigationLink {
                     NetworkHourView(name: name, date: row.date)
                 } label: {
@@ -93,7 +92,7 @@ struct NetworkDayView: View {
                         maxRequests: maxRequests,
                         label: .hour,
                         component: .hour,
-                        showsDivider: row.id != rows.last?.id
+                        showsDivider: showsDivider
                     )
                 }
                 .buttonStyle(.solid)
