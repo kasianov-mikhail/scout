@@ -13,6 +13,7 @@ struct ScreensView: View {
     @Environment(\.database) private var database
 
     @State private var period = NetworkRange.today
+    @State private var isDescending = true
     @State private var result: ProviderResult<[ScreenViewCount]>?
 
     var body: some View {
@@ -57,6 +58,8 @@ struct ScreensView: View {
         let total = screens.reduce(0) { $0 + $1.count }
         let count = screens.count
         let label = count == 1 ? "screen" : "screens"
+        let maximum = screens.first?.count ?? 1
+        let rows = isDescending ? screens : screens.sorted { $0.count < $1.count }
 
         return VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: "\(formattedScreenViews(total)) views across \(count) \(label)")
@@ -69,17 +72,28 @@ struct ScreensView: View {
                 .padding(.horizontal, -.spaceGutter)
 
             HStack(spacing: .space8) {
-                ColumnHeader(title: "VIEWS ↓", color: .textLink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button {
+                    isDescending.toggle()
+                } label: {
+                    ColumnHeader(title: isDescending ? "VIEWS ↓" : "VIEWS ↑", color: .textLink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(height: .rowRegular)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: "VIEWS"))
+                .accessibilityValue(Text(verbatim: isDescending ? "Descending" : "Ascending"))
+
                 ColumnHeader(title: "TIME")
                     .frame(width: 48, alignment: .trailing)
                 ColumnHeader(title: "EXITS")
                     .frame(width: 44, alignment: .trailing)
             }
-            .columnHeaderStyle(topPadding: 12)
 
-            ForEach(screens) { screen in
-                screenRow(screen, maximum: screens.first?.count ?? 1)
+            Separator()
+
+            ForEach(rows) { screen in
+                screenRow(screen, maximum: maximum)
             }
         }
     }
