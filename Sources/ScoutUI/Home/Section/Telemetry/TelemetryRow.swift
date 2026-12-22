@@ -54,6 +54,7 @@ struct TelemetryRowLayout<Caption: View, Value: View>: View {
     @ViewBuilder let value: () -> Value
 
     private let iconWidth: CGFloat = 24
+    private var titleInset: CGFloat { iconWidth + .space8 }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -70,7 +71,7 @@ struct TelemetryRowLayout<Caption: View, Value: View>: View {
 
                     caption()
                         .frame(height: 16, alignment: .leading)
-                        .padding(.leading, iconWidth + .space8)
+                        .padding(.leading, titleInset)
                 }
                 .padding(.leading, side == .trailing ? .space12 : 0)
                 .padding(.trailing, side == .leading ? .space12 : 0)
@@ -90,17 +91,17 @@ struct TelemetryRowLayout<Caption: View, Value: View>: View {
     }
 
     private var titleWithIcon: some View {
-        HStack(spacing: .space8) {
-            Image(systemName: kind.systemImage)
-                .font(.book(size: 16))
-                .foregroundStyle(isLoading ? Color.surfaceBarIdle : kind.color)
-                .frame(width: iconWidth)
-                .accessibilityHidden(true)
-
-            Text(verbatim: kind.title)
-                .font(.sansRow)
-                .lineLimit(1)
-        }
+        Text(verbatim: kind.title)
+            .font(.sansRow)
+            .lineLimit(1)
+            .padding(.leading, titleInset)
+            .overlay(alignment: .leading) {
+                Image(systemName: kind.systemImage)
+                    .font(.book(size: 16))
+                    .foregroundStyle(isLoading ? Color.surfaceBarIdle : kind.color)
+                    .frame(width: iconWidth)
+                    .accessibilityHidden(true)
+            }
     }
 }
 
