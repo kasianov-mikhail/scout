@@ -12,6 +12,7 @@ private let deviceLastSeenWidths: [CGFloat] = [74, 64, 88, 52]
 extension ModelDetailView {
     struct Placeholder: View {
         @Binding var range: IncidentRange
+        @Binding var sort: ModelDeviceSort
 
         var body: some View {
             LazyVStack(alignment: .leading, spacing: 0) {
@@ -38,7 +39,7 @@ extension ModelDetailView {
                 Section(rowEdges: .vertical) {
                     Header(title: "Devices")
                 } content: {
-                    ModelDeviceHeader(isLoading: true)
+                    ModelDeviceHeader(sort: $sort, isLoading: true)
 
                     ForEach(0..<11, id: \.self) { index in
                         deviceRow(index: index, isLast: index == 10)
