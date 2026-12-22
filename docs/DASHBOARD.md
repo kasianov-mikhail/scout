@@ -85,7 +85,7 @@ struct ScoutToolbarLink: View {
 }
 ```
 
-The example app ships this file as [ScoutToolbarLink.swift](https://github.com/kasianov-mikhail/scout-ip/blob/main/ScoutIP/Components/ScoutToolbarLink.swift) and drops it into its toolbar next to the regular buttons.
+Add `ScoutToolbarLink` to your app’s toolbar alongside the existing buttons.
 
 The appeal is that a single binary goes through TestFlight and on to release, so the build your testers approved is the build your users get. The cost is that the dashboard's view code travels with it: the receipt check hides the button at runtime, it doesn't strip anything from the binary.
 
