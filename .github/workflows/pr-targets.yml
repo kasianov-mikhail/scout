@@ -1,8 +1,9 @@
 name: Protect pull request targets
 
 on:
-  pull_request_target:
-    types: [opened, reopened, closed, edited]
+  workflow_run:
+    workflows: [Detect pull request target changes]
+    types: [requested]
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -14,14 +15,14 @@ jobs:
   sync:
     if: >-
       github.repository == 'kasianov-mikhail/scout' &&
-      (github.event.action != 'edited' || github.event.changes.base != null)
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request')
     concurrency:
       group: protect-pull-request-targets
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # Read only repository metadata. Never check out a pull request in this job.
+      # Recompute from the GitHub API without using files or artifacts from the triggering run.
       - name: Collect open pull request targets
         env:
           GH_TOKEN: ${{ github.token }}
