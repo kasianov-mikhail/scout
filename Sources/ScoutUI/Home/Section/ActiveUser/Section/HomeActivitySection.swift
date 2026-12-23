@@ -19,6 +19,7 @@ struct HomeActivitySection: View {
     @Binding private var path: NavigationPath
 
     @State private var selected = HomeActivitySelection.dau
+    @Environment(\.developmentPendingDays) private var pendingDays
 
     init(users: ActiveUsers, activity: ActivityProvider, sessions: StatProvider, zoom: Namespace.ID, path: Binding<NavigationPath>) {
         self.users = users
@@ -45,8 +46,10 @@ struct HomeActivitySection: View {
     }
 
     private var section: some View {
-        Group {
-            if users.isEmpty {
+        let isEmpty = users.isEmpty && !pendingDays.contains { users.start...users.end ~= $0 }
+
+        return Group {
+            if isEmpty {
                 Empty(start: users.start, end: users.end) {
                     path.append(HomeActivitySelection.dau)
                 }
@@ -56,7 +59,7 @@ struct HomeActivitySection: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            path.append(users.isEmpty ? HomeActivitySelection.dau : selected)
+            path.append(isEmpty ? HomeActivitySelection.dau : selected)
         }
         .zoomSource(Self.zoomID, in: zoom)
     }

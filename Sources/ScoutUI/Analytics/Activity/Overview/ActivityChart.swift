@@ -29,7 +29,9 @@ struct ActivityChart: View {
             labelGap: 6,
             labelDesign: .monospaced,
             accent: values.indices.last.map { BarChart.Accent(index: $0, color: .fillSuccess) },
-            isLoading: isLoading
+            isLoading: isLoading,
+            days: values.map(\.date),
+            showsPendingOverValues: series.metric != .daily
         )
     }
 }

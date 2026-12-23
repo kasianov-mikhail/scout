@@ -13,6 +13,7 @@ struct HomeView: View {
     @State private var backend: Backend?
 
     @State private var path = NavigationPath()
+    @State private var pendingDays: Set<Date> = []
 
     @StateObject private var tint = Tint()
 
@@ -27,7 +28,8 @@ struct HomeView: View {
                 scope: backend.id,
                 cache: cache,
                 now: { Date() },
-                types: [Event.recordType]
+                types: [Event.recordType],
+                mutableHistoryStart: DevelopmentDataFill.isEnabled ? Date().startOfDay.addingDay(-30) : nil
             )
             return backend
         }
@@ -66,6 +68,7 @@ struct HomeView: View {
         .tint(tint.value)
         .environment(\.database, backend?.database ?? DefaultDatabase())
         .environmentObject(tint)
+        .modifier(DevelopmentPendingDays(days: $pendingDays))
     }
 
     private var demoTitle: some View {

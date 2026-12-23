@@ -34,7 +34,13 @@ struct ActivityView: View {
         }
         .animation(.easeOut(duration: 0.2), value: activity.isLoading)
         .loadingInk(isLoading: activity.isLoading)
-        .fetchTask([activity])
+        .task {
+            if DevelopmentDataFill.isEnabled {
+                await activity.fetchIfNeeded(in: database)
+            } else {
+                await activity.fetchLatest(in: database)
+            }
+        }
         .navigationTitle(en: "Active users")
         .inlineNavigationTitle(divider: nil)
     }

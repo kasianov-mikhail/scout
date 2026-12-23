@@ -8,17 +8,21 @@
 import SwiftUI
 
 struct SessionColumns: View {
+    @Environment(\.developmentPendingDays) private var pendingDays
+
     let values: [Int]
     let labels: [String]
     let selection: Int
     let partial: Int?
     let hourly: Bool
+    var days: [Date] = []
     let select: (Int) -> Void
 
     var body: some View {
         let peak = max(values.max() ?? 0, 1)
         let height: CGFloat = hourly ? 156 : 128
         let spacing: CGFloat = values.count == 7 ? 8 : 2
+        let pending = DevelopmentDataFill.positions(days: days, values: values, pending: pendingDays)
 
         VStack(spacing: 4) {
             HStack(alignment: .bottom, spacing: spacing) {
@@ -26,11 +30,11 @@ struct SessionColumns: View {
                     Button {
                         withAnimation(.easeOut(duration: 0.2)) { select(index) }
                     } label: {
-                        column(index, height: height, peak: peak)
+                        column(index, height: height, peak: peak, pending: pending[index])
                     }
                     .disabled(hourly && index > (partial ?? 23))
                     .buttonStyle(.plain)
-                    .accessibilityLabel(Text(verbatim: "\(labels[index]), \(values[index]) sessions"))
+                    .accessibilityLabel(Text(verbatim: pending[index] != nil ? "\(labels[index]), adding test data" : "\(labels[index]), \(values[index]) sessions"))
                     .accessibilityAddTraits(index == selection ? .isSelected : [])
                 }
             }
@@ -80,17 +84,21 @@ struct SessionColumns: View {
         }
     }
 
-    private func column(_ index: Int, height: CGFloat, peak: Int) -> some View {
+    private func column(_ index: Int, height: CGFloat, peak: Int, pending: Int?) -> some View {
         VStack(spacing: 2) {
             Spacer(minLength: 0)
             if hourly && selection == index {
                 Text(verbatim: values[index].formatted(.count)).font(.monoCaption).fixedSize()
             }
 
-            RoundedRectangle(cornerRadius: 2)
-                .fill(index == selection ? Color.fillSession : Color.lineSubtle)
-                .opacity(index == partial ? 0.6 : 1)
-                .frame(height: values[index] == 0 ? 0 : max(2, (height - 18) * CGFloat(values[index]) / CGFloat(peak)))
+            if let pending {
+                PendingDayBar(position: pending)
+            } else {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(index == selection ? Color.fillSession : Color.lineSubtle)
+                    .opacity(index == partial ? 0.6 : 1)
+                    .frame(height: values[index] == 0 ? 0 : max(2, (height - 18) * CGFloat(values[index]) / CGFloat(peak)))
+            }
         }
         .frame(maxWidth: .infinity)
         .frame(height: height)
