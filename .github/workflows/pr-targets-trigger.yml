@@ -1,0 +1,13 @@
+name: Detect pull request target changes
+
+on:
+  pull_request:
+    types: [opened, reopened, closed, edited]
+
+permissions: {}
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - run: "true"
