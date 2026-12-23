@@ -51,7 +51,8 @@ struct SessionOverviewContent: View {
                                 },
                                 selection: days.firstIndex(of: day) ?? 0,
                                 partial: days.count - 1,
-                                hourly: false
+                                hourly: false,
+                                days: days
                             ) { index in
                                 selectedDay = days[index]
                             }

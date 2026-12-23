@@ -28,6 +28,8 @@ struct HomeOverview: View {
     @Environment(\.database) private var database
 
     var body: some View {
+        let homeLoaded = DevelopmentDataFill.isEnabled && snapshot == nil && !isLoading && providers.allSatisfy { $0.error == nil }
+
         Group {
             if let snapshot {
                 list(snapshot)
@@ -43,6 +45,16 @@ struct HomeOverview: View {
         }
         .animation(.easeOut(duration: 0.2), value: isLoading)
         .fetchTask(snapshot == nil ? providers : [])
+        .task(id: homeLoaded) {
+            guard homeLoaded else {
+                return
+            }
+
+            let refresh: @MainActor () async -> Void = {
+                await [activities, sessions, devices].fetchLatest(in: database)
+            }
+            NotificationCenter.default.post(name: DevelopmentDataFill.homeLoaded, object: refresh)
+        }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink {

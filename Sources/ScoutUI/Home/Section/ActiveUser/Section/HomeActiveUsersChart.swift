@@ -6,6 +6,7 @@
 // https://opensource.org/licenses/MIT.
 
 import Foundation
+import Scout
 import SwiftUI
 
 struct HomeActiveUsersChart: View {
@@ -27,7 +28,8 @@ struct HomeActiveUsersChart: View {
             labelGap: 6,
             labelDesign: .monospaced,
             accent: metric.series.indices.last.map { BarChart.Accent(index: $0, color: metric.kind.accent) },
-            roundBottomCorners: false
+            roundBottomCorners: false,
+            days: metric.series.indices.map { start.addingDay($0) }
         )
     }
 }

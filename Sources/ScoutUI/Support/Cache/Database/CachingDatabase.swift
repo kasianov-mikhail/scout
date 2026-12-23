@@ -14,6 +14,12 @@ struct CachingDatabase: Sendable {
     let cache: RecordCache
     let now: @Sendable () -> Date
     let types: Set<String>
+    var mutableHistoryStart: Date? = nil
+
+    var frozenHistoryEnd: Date {
+        let end = now().startOfWeek.addingWeek(-1)
+        return mutableHistoryStart.map { min(end, $0) } ?? end
+    }
 }
 
 extension CachingDatabase {

@@ -13,6 +13,8 @@ struct BarChart: View {
         let color: Color
     }
 
+    @Environment(\.developmentPendingDays) private var pendingDays
+
     let values: [Int]
     let startLabel: String
     let middleLabel: String?
@@ -25,6 +27,8 @@ struct BarChart: View {
     let accent: Accent?
     var roundBottomCorners = true
     var isLoading = false
+    var days: [Date] = []
+    var showsPendingOverValues = false
 
     var body: some View {
         let maximum = values.max() ?? 0
@@ -47,14 +51,22 @@ struct BarChart: View {
     }
 
     private func bars(maximum: Int) -> some View {
-        HStack(alignment: .bottom, spacing: spacing) {
+        let pending = DevelopmentDataFill.positions(days: days, values: values, pending: pendingDays, includesPartialValues: showsPendingOverValues)
+
+        return HStack(alignment: .bottom, spacing: spacing) {
             ForEach(values.indices, id: \.self) { index in
                 let value = values[index]
 
-                barShape(value: value)
-                    .fill(color(index: index, value: value))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: barHeight(value: value, maximum: maximum))
+                Group {
+                    if let position = pending[index] {
+                        PendingDayBar(position: position)
+                    } else {
+                        barShape(value: value)
+                            .fill(color(index: index, value: value))
+                            .frame(height: barHeight(value: value, maximum: maximum))
+                    }
+                }
+                .frame(maxWidth: .infinity)
             }
         }
         .frame(height: height, alignment: .bottom)

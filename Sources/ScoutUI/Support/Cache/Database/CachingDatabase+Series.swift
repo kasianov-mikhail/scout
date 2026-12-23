@@ -31,7 +31,7 @@ extension CachingDatabase: SeriesReader {
 
     private func series<Query: CacheableQuery>(matching query: Query, fetch: (Query) async throws -> [MetricSeries]) async throws -> [MetricSeries] {
         let lower = query.bucket.start(of: query.range.lowerBound)
-        let frozenUpper = query.bucket.start(of: min(query.range.upperBound, now().startOfWeek.addingWeek(-1)))
+        let frozenUpper = query.bucket.start(of: min(query.range.upperBound, frozenHistoryEnd))
 
         guard lower < frozenUpper else {
             return try await fetch(query)
