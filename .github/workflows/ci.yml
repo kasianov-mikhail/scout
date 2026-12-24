@@ -189,7 +189,7 @@ jobs:
     # Choose the fallback here so re-running failed jobs can reuse the scope job's matrix.
     runs-on: >-
       ${{ github.event_name == 'pull_request' && github.run_attempt > 1
-          && (matrix.ios == 16 && matrix.os == 'macos-15' && 'macos-15-intel'
+          && ((matrix.ios == 16 || matrix.ios == 17) && matrix.os == 'macos-15' && 'macos-15-intel'
               || matrix.ios == 26 && matrix.os == 'macos-26' && 'macos-26-intel')
           || matrix.os }}
     timeout-minutes: 40
