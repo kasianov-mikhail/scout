@@ -14,17 +14,19 @@ struct MetricAxisLabels: View {
 
     var body: some View {
         GeometryReader { proxy in
+            let width = proxy.size.width
+
             ZStack(alignment: .leading) {
                 Color.clear
                 ForEach(labels.indices, id: \.self) { index in
                     let label = labels[index]
-                    let center = proxy.size.width * CGFloat(label.position)
+                    let center = width * CGFloat(label.position)
 
                     Text(verbatim: label.text)
                         .fixedSize()
                         .alignmentGuide(.leading) { dimensions in
                             let left = center - dimensions.width / 2
-                            return -max(0, min(left, proxy.size.width - dimensions.width))
+                            return -max(0, min(left, width - dimensions.width))
                         }
                 }
             }

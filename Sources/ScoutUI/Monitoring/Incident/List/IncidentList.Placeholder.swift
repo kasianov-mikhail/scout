@@ -75,6 +75,7 @@ extension IncidentList {
     }
 }
 
+@MainActor
 private func incidentSkeletonLine(font: Font, width: CGFloat, height: CGFloat, delay: Double) -> some View {
     Text(verbatim: " ")
         .font(font)
