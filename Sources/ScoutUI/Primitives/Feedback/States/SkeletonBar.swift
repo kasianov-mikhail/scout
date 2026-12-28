@@ -28,15 +28,28 @@ struct SkeletonBar: View {
     }
 
     var body: some View {
-        RoundedRectangle(cornerRadius: cornerRadius)
-            .fill(fill)
+        shape
             .frame(width: width, height: height)
-            .opacity(dimmed ? 0.6 : 1)
-            .animation(.easeInOut(duration: 0.809).repeatForever(autoreverses: true).delay(delay ?? 0), value: dimmed)
             .onAppear {
                 dimmed = delay != nil
             }
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var shape: some View {
+        let bar = RoundedRectangle(cornerRadius: cornerRadius).fill(fill)
+        let pulse = Animation.easeInOut(duration: 0.809).repeatForever(autoreverses: true).delay(delay ?? 0)
+        let opacity = dimmed ? 0.6 : 1.0
+
+        if #available(iOS 17.0, macOS 14.0, *) {
+            bar.animation(pulse) { content in
+                content.opacity(opacity)
+            }
+        } else {
+            bar.opacity(opacity)
+                .animation(pulse, value: dimmed)
+        }
     }
 }
 
