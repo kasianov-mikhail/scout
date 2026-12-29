@@ -1,16 +1,12 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-  schedule:
-    - cron: "0 3 * * *"
+  push: { branches: [main] }
+  pull_request: { types: [opened, synchronize, reopened, ready_for_review] }
+  schedule: [{ cron: "0 3 * * *" }]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: { contents: read }
 
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
@@ -36,15 +32,26 @@ jobs:
           BEFORE_SHA: ${{ github.event.before }}
         run: swift run --package-path .github/ci ci scope
 
-  lint:
+  format:
     needs: scope
     if: needs.scope.outputs.code == 'true' && github.event.pull_request.draft != true
-    runs-on: macos-26
-    timeout-minutes: 5
-    steps:
+    uses: ./.github/workflows/check.yml
+    with: { check: lint, runner: ubuntu-latest, minutes: 5 }
+
+  lint:
+    permissions: &read-jobs { contents: read, actions: read }
+    needs: [scope, format]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps: &gate
       - uses: actions/checkout@v7
-      - run: swift run --package-path .github/ci ci lint
-        env: { PINNED_XCODE: /Applications/Xcode_26.6.app/Contents/Developer }
+      - name: Require the check to pass
+        run: swift run --package-path .github/ci ci gate
+        env:
+          DRAFT: ${{ github.event.pull_request.draft }}
+          RESULTS: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
 
   model-versions:
     if: github.event_name == 'pull_request'
@@ -61,40 +68,33 @@ jobs:
       ${{ !cancelled() && needs.scope.outputs.code == 'true' && github.event.pull_request.draft != true
       && (needs.model-versions.result == 'success' || needs.model-versions.result == 'skipped') }}
     uses: ./.github/workflows/ios.yml
-    with:
-      legs: ${{ needs.scope.outputs.legs }}
+    with: { legs: "${{ needs.scope.outputs.legs }}" }
 
   tests-gate:
+    permissions: *read-jobs
     needs: [scope, lint, model-versions, tests]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    steps:
-      - uses: actions/checkout@v7
-      - name: Require the matrix to pass
-        env: &results
-          DRAFT: ${{ github.event.pull_request.draft }}
-          RESULTS: ${{ toJSON(needs) }}
-        run: swift run --package-path .github/ci ci tests-gate
+    steps: *gate
 
   api-baseline:
     needs: scope
     if: github.event_name == 'push' && needs.scope.outputs.api == 'true'
-    uses: ./.github/workflows/api.yml
+    uses: ./.github/workflows/check.yml
+    with: { check: api, runner: macos-26, minutes: 20 }
 
   api-breakage:
     needs: [scope, model-versions]
     if: github.event_name == 'pull_request' && needs.scope.outputs.api == 'true' && github.event.pull_request.draft != true
     permissions: { contents: read, pull-requests: read }
-    uses: ./.github/workflows/api.yml
+    uses: ./.github/workflows/check.yml
+    with: { check: api, runner: macos-26-intel, minutes: 30 }
 
   api-gate:
+    permissions: *read-jobs
     needs: [scope, lint, model-versions, api-breakage]
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    steps:
-      - uses: actions/checkout@v7
-      - name: Require the API diff to pass
-        env: *results
-        run: swift run --package-path .github/ci ci api-gate
+    steps: *gate

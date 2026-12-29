@@ -5,56 +5,22 @@ on:
       legs:
         type: string
         required: true
+
 jobs:
   tests:
     name: test-ios-${{ matrix.ios }} (${{ matrix.configuration }})
-    # Choose the fallback here so re-running failed jobs can reuse the scope job's matrix.
-    runs-on: >-
-      ${{ github.event_name == 'pull_request' && github.run_attempt > 1
-          && ((matrix.ios == 16 || matrix.ios == 17) && matrix.os == 'macos-15' && 'macos-15-intel'
-              || matrix.ios == 26 && matrix.os == 'macos-26' && 'macos-26-intel')
-          || matrix.os }}
-    # The Intel fallback can take more than 40 minutes to build and run the iOS 26 suite.
-    timeout-minutes: >-
-      ${{ github.event_name == 'pull_request' && github.run_attempt > 1
-          && matrix.ios == 26 && matrix.os == 'macos-26' && 60 || 40 }}
-    # A leg on a public-preview image shows red when it fails but leaves needs.tests.result at success
-    continue-on-error: ${{ matrix.preview == true }}
-
-    permissions:
-      contents: read
-
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(inputs.legs) }}
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/ios-tests
-        id: tests
-        continue-on-error: true
-        with:
-          ios: ${{ matrix.ios }}
-          configuration: ${{ matrix.configuration }}
-          device: ${{ matrix.device }}
-          runtime: ${{ matrix.runtime }}
-
-      # The retry workflow reads these three names: a step inside a composite action never reaches the jobs API,
-      # and only a runner that broke mid-leg earns a re-run. The verdict alone decides, so the leg cannot go green.
-      - name: Report test failures
-        if: ${{ !cancelled() && steps.tests.outputs.kind == 'test' }}
-        run: swift run --package-path .github/ci ci report-test
-
-      - name: Report a build failure
-        if: ${{ !cancelled() && steps.tests.outputs.kind == 'build' }}
-        run: swift run --package-path .github/ci ci report-build
-
-      # An empty kind means the leg died before the classifier ran, which is the runner's fault too
-      - name: Report an infrastructure failure
-        if: >-
-          ${{ !cancelled()
-          && steps.tests.outcome == 'failure'
-          && steps.tests.outputs.kind != 'test'
-          && steps.tests.outputs.kind != 'build' }}
-        run: swift run --package-path .github/ci ci report-infrastructure
+    uses: ./.github/workflows/check.yml
+    with:
+      check: ios
+      leg: ${{ toJSON(matrix) }}
+      runner: >-
+        ${{ github.event_name == 'pull_request'
+            && ((matrix.ios == 16 || matrix.ios == 17) && matrix.os == 'macos-15' && 'macos-15-intel'
+                || matrix.ios == 26 && matrix.os == 'macos-26' && 'macos-26-intel')
+            || matrix.os }}
+      # Intel can take more than 40 minutes to build and run the iOS 26 suite.
+      minutes: >-
+        ${{ github.event_name == 'pull_request' && matrix.ios == 26 && matrix.os == 'macos-26' && 60 || 40 }}

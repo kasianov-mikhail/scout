@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 env:
-  PATTERN: ^(Sources/Connectors/Hosted/|Sources/Connectors/Support/|Sources/Scout/Database/|Tests/Connectors/Hosted/|Package(@swift-[0-9.]+)?\.swift$|\.github/workflows/(server|contract)\.yml$|\.github/ci/)
+  PATTERN: ^(Sources/Connectors/Hosted/|Sources/Connectors/Support/|Sources/Scout/Database/|Tests/Connectors/Hosted/|Package(@swift-[0-9.]+)?\.swift$|\.github/workflows/(server|check)\.yml$|\.github/actions/(contract|spm-cache)/|\.github/ci/)
 
 concurrency:
   group: server-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
@@ -47,9 +47,11 @@ jobs:
   contract:
     needs: changes
     if: needs.changes.outputs.backend == 'true' && github.event.pull_request.draft != true
-    uses: ./.github/workflows/contract.yml
+    uses: ./.github/workflows/check.yml
+    with: { check: contract, runner: macos-26, minutes: 30 }
 
   contract-gate:
+    permissions: { contents: read, actions: read }
     name: contract-gate
     needs: [changes, contract]
     if: always()
@@ -62,5 +64,7 @@ jobs:
 
       - name: Require the contract to pass (or be N/A)
         env:
+          DRAFT: ${{ github.event.pull_request.draft }}
           RESULTS: ${{ toJSON(needs) }}
-        run: swift run --package-path .github/ci ci contract-gate
+          GH_TOKEN: ${{ github.token }}
+        run: swift run --package-path .github/ci ci gate

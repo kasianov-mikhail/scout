@@ -1,0 +1,87 @@
+name: Run a check
+on:
+  workflow_call:
+    inputs:
+      check: { type: string, required: true }
+      runner: { type: string, required: true }
+      minutes: { type: number, required: true }
+      leg: { type: string, default: '{}' }
+
+jobs:
+  first:
+    runs-on: ${{ inputs.runner }}
+    container: &image ${{ inputs.check == 'lint' && 'swift:6.3.0-noble' || '' }}
+    timeout-minutes: ${{ inputs.minutes }}
+    # A tolerated job failure is not proof that the check ran. Keep the step outcome.
+    continue-on-error: true
+    outputs: &outputs
+      outcome: >-
+        ${{ steps.ios.outputs.kind || (steps.ios.outcome == 'failure' && 'infrastructure')
+            || steps[inputs.check].outcome }}
+    steps: &steps
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: ${{ inputs.check == 'api' && github.event_name == 'pull_request' && '0' || '1' }}
+          filter: blob:none
+
+      - id: lint
+        if: inputs.check == 'lint'
+        run: swift run --package-path .github/ci ci lint
+
+      - id: api
+        if: inputs.check == 'api'
+        uses: ./.github/actions/api
+
+      - id: contract
+        if: inputs.check == 'contract'
+        uses: ./.github/actions/contract
+
+      - id: ios
+        if: inputs.check == 'ios'
+        uses: ./.github/actions/ios-tests
+        with:
+          attempt: ${{ github.job }}
+          ios: ${{ fromJSON(inputs.leg).ios }}
+          device: ${{ fromJSON(inputs.leg).device }}
+          configuration: ${{ fromJSON(inputs.leg).configuration }}
+          runtime: ${{ fromJSON(inputs.leg).runtime }}
+
+  second:
+    needs: first
+    if: >-
+      ${{ !cancelled() && (needs.first.outputs.outcome == '' ||
+          needs.first.outputs.outcome == 'skipped' || needs.first.outputs.outcome == 'infrastructure') }}
+    runs-on: ${{ inputs.runner }}
+    container: *image
+    timeout-minutes: ${{ inputs.minutes }}
+    continue-on-error: true
+    outputs: *outputs
+    steps: *steps
+
+  third:
+    needs: second
+    if: >-
+      ${{ !cancelled() && needs.second.result != 'skipped' && (needs.second.outputs.outcome == '' ||
+          needs.second.outputs.outcome == 'skipped' || needs.second.outputs.outcome == 'infrastructure') }}
+    runs-on: ${{ inputs.runner }}
+    container: *image
+    timeout-minutes: ${{ inputs.minutes }}
+    continue-on-error: true
+    outputs: *outputs
+    steps: *steps
+
+  verdict:
+    needs: [first, second, third]
+    if: >-
+      ${{ !cancelled() && (needs.first.result != 'success' || needs.first.outputs.outcome != 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    continue-on-error: ${{ fromJSON(inputs.leg).preview == true }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/ci
+      - name: Require a successful attempt
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: swift run --package-path .github/ci ci verdict

@@ -1,0 +1,68 @@
+name: Compare or cache the public API
+description: Compare or cache the public API on the selected runner.
+runs:
+  using: composite
+  steps:
+    - name: Read the pull request labels
+      if: github.event_name == 'pull_request'
+      id: labels
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+      shell: sh
+      run: swift run --package-path .github/ci ci labels
+
+    - name: Cache Swift packages
+      id: spm
+      uses: ./.github/actions/spm-cache
+
+    - name: Dump current API
+      if: github.event_name == 'pull_request'
+      shell: sh
+      run: swift run --package-path .github/ci ci current
+
+    - name: Key the baseline API
+      id: key
+      if: steps.labels.outputs.acknowledged != 'true'
+      env:
+        BASE_SHA: ${{ github.event_name == 'push' && 'HEAD' || github.event.pull_request.base.sha }}
+        TOOLCHAIN: ${{ steps.spm.outputs.toolchain }}
+      shell: sh
+      run: swift run --package-path .github/ci ci key
+
+    - name: Restore the baseline API
+      id: saved
+      if: steps.labels.outputs.acknowledged != 'true'
+      uses: actions/cache/restore@v6
+      with:
+        path: /tmp/baseline.json
+        key: ${{ steps.key.outputs.key }}
+        lookup-only: ${{ github.event_name == 'push' }}
+
+    - name: Dump the API
+      if: github.event_name == 'push' && steps.saved.outputs.cache-hit != 'true'
+      shell: sh
+      run: swift run --package-path .github/ci ci dump
+
+    - name: Dump baseline API
+      if: >-
+        github.event_name == 'pull_request' && steps.labels.outputs.acknowledged != 'true'
+        && steps.saved.outputs.cache-hit != 'true'
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      shell: sh
+      run: swift run --package-path .github/ci ci baseline
+
+    - name: Save the baseline API
+      if: steps.labels.outputs.acknowledged != 'true' && steps.saved.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: /tmp/baseline.json
+        key: ${{ steps.key.outputs.key }}
+
+    - name: Compare
+      if: github.event_name == 'pull_request' && steps.labels.outputs.acknowledged != 'true'
+      env:
+        BREAKING: ${{ steps.labels.outputs.breaking }}
+      shell: sh
+      run: swift run --package-path .github/ci ci compare

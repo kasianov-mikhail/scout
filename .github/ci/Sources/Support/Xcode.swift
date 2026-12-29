@@ -17,32 +17,6 @@ var toolchain: String {
     }
 }
 
-func lint() throws {
-    let pinned = try required("PINNED_XCODE")
-
-    guard files.fileExists(atPath: pinned) else {
-        let installed = try files.contentsOfDirectory(atPath: "/Applications").filter { $0.hasPrefix("Xcode") }
-
-        throw Failure("Missing \(pinned). Available Xcodes: \(installed)")
-    }
-
-    setenv("DEVELOPER_DIR", pinned, 1)
-
-    let version = try read("xcodebuild", ["-version"])
-    print(version)
-    try run("xcrun", ["swift-format", "--version"])
-
-    do {
-        try run("xcrun", ["swift-format", "lint", "--strict", "--recursive", "Sources", "Tests"])
-    } catch {
-        let fix = "xcrun swift-format format --in-place --recursive Sources Tests"
-
-        try summary("### swift-format failed\nRun locally with \(version)\n```\n\(fix)\n```")
-
-        throw Failure("Formatting failed. Run \(fix) with \(pinned)")
-    }
-}
-
 func loggedBuild(_ arguments: [String], log: String) throws {
     let process = Process("xcodebuild", arguments)
 
