@@ -27,90 +27,33 @@ runs:
   steps:
     - name: Prepare simulator
       id: sim
-      shell: bash
+      shell: sh
       env:
         IOS: ${{ inputs.ios }}
         DEVICE: ${{ inputs.device }}
         RUNTIME: ${{ inputs.runtime }}
-      run: |
-        select_runtime() {
-          xcrun simctl list runtimes --json \
-            | jq -r --arg v "$IOS." --arg d "$DEVICE" '.runtimes[] | select(.platform == "iOS" and .isAvailable == true and (.version | startswith($v)) and any(.supportedDeviceTypes[]?; .name == $d)) | .identifier' \
-            | tail -1
-        }
-        runtime=$(select_runtime)
-        if [ -z "$runtime" ]; then
-          download=(xcodebuild -downloadPlatform iOS)
-          if [ -n "$RUNTIME" ]; then
-            download+=(-buildVersion "$RUNTIME")
-          fi
-          log="$RUNNER_TEMP/ios-runtime-download.log"
-          "${download[@]}" 2>&1 | tee "$log" || {
-            status=$?
-            grep -Fq 'NSURLErrorDomain Code=-1005' "$log" || exit "$status"
-            echo "The connection dropped while downloading the iOS simulator. Retrying once in 5 seconds."
-            sleep 5
-            "${download[@]}"
-          }
-          runtime=$(select_runtime)
-        fi
-        if [ -z "$runtime" ]; then
-          echo "::error::No available iOS $IOS simulator runtime supports $DEVICE."
-          xcrun simctl list runtimes
-          exit 1
-        fi
-        udid=$(xcrun simctl list devices available --json \
-          | jq -r --arg rt "$runtime" --arg d "$DEVICE" '.devices[$rt][]? | select(.name == $d) | .udid' \
-          | head -1)
-        if [ -z "$udid" ]; then
-          udid=$(xcrun simctl create "$DEVICE" "$DEVICE" "$runtime")
-        fi
-        echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      run: swift run --package-path .github/ci ci simulator
 
     - name: Cache Swift packages
       uses: ./.github/actions/spm-cache
 
     - name: Build
       id: build
-      shell: bash
-      run: |
-        xcodebuild \
-          -scheme Scout-Package \
-          -configuration ${{ inputs.configuration }} \
-          ENABLE_TESTABILITY=YES \
-          COPY_PHASE_STRIP=NO \
-          -destination 'platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}' \
-          -clonedSourcePackagesDirPath /tmp/spm \
-          -skipMacroValidation \
-          build-for-testing
+      env:
+        DEVICE_ID: ${{ steps.sim.outputs.udid }}
+        CONFIGURATION: ${{ inputs.configuration }}
+      shell: sh
+      run: swift run --package-path .github/ci ci build
 
     # No continue-on-error here: the classifier runs anyway, and a red test has to fail the caller's step
     - name: Test
       id: test
-      shell: bash
+      shell: sh
       env:
+        CONFIGURATION: ${{ inputs.configuration }}
         TRACE_SQLITE: ${{ github.event_name == 'pull_request' && inputs.runtime == '17.5' }}
         DEVICE_ID: ${{ steps.sim.outputs.udid }}
-      run: |
-        set -o pipefail
-        if [[ "$TRACE_SQLITE" == true ]]; then
-          diagnostics="$RUNNER_TEMP/scout-sqlite"
-          mkdir -p "$diagnostics"
-          bash .github/scripts/trace-sqlite.sh "$diagnostics" "$DEVICE_ID" &
-          trace_pid=$!
-          trap 'touch "$diagnostics/done"; wait "$trace_pid" || true' EXIT
-        fi
-        xcodebuild \
-          -scheme Scout-Package \
-          -configuration ${{ inputs.configuration }} \
-          ENABLE_TESTABILITY=YES \
-          COPY_PHASE_STRIP=NO \
-          -destination 'platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}' \
-          -clonedSourcePackagesDirPath /tmp/spm \
-          -skipMacroValidation \
-          -parallel-testing-enabled NO \
-          -resultBundlePath /tmp/test.xcresult \
-          test-without-building 2>&1 | tee "$RUNNER_TEMP/scout-ios-tests.log"
+      run: swift run --package-path .github/ci ci test
 
     - name: Save SQLite failure diagnostics
       if: ${{ !cancelled() && github.event_name == 'pull_request' && inputs.runtime == '17.5' && steps.test.outcome == 'failure' }}
@@ -129,36 +72,8 @@ runs:
     - name: Classify the leg
       id: classify
       if: always()
-      shell: bash
+      shell: sh
       env:
         BUILD: ${{ steps.build.outcome }}
         TEST: ${{ steps.test.outcome }}
-        RESULT: /tmp/test.xcresult
-      run: |
-        set -eo pipefail
-        if [ "$BUILD" = success ] && [ "$TEST" = success ]; then
-          exit 0
-        fi
-        if [ "$TEST" = failure ]; then
-          summary="$(xcrun xcresulttool get test-results summary --path "$RESULT" 2>/dev/null || true)"
-          [ -n "$summary" ] || summary='{}'
-          failed="$(jq -r '.failedTests // 0' <<< "$summary" 2>/dev/null || echo 0)"
-          [[ "$failed" =~ ^[0-9]+$ ]] || failed=0
-          echo "Failed tests: $failed"
-          # XCTest counts a runner that never connected as one failed test.
-          if (( failed == 1 )) && grep -Eq '^[[:space:]]*xctest \([0-9]+\) encountered an error \(The test runner hung before establishing connection\.\)[[:space:]]*$' "$RUNNER_TEMP/scout-ios-tests.log"; then
-            echo "XCTest counted the runner startup timeout as a failed test."
-            echo "kind=infrastructure" >> "$GITHUB_OUTPUT"
-          elif (( failed > 0 )); then
-            echo "kind=test" >> "$GITHUB_OUTPUT"
-          else
-            echo "kind=infrastructure" >> "$GITHUB_OUTPUT"
-          fi
-          exit 0
-        fi
-        if [ "$BUILD" = failure ]; then
-          echo "kind=build" >> "$GITHUB_OUTPUT"
-        else
-          echo "kind=infrastructure" >> "$GITHUB_OUTPUT"
-        fi
-
+      run: swift run --package-path .github/ci ci classify
