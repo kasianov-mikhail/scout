@@ -44,7 +44,13 @@ final class ChecksTests: XCTestCase {
     }
 
     func testContractGate() {
-        XCTAssertNoThrow(try gate("contract-gate", ["changes": success, "contract": skipped]))
+        let unchanged = Check(result: "success", outputs: ["backend": "false"])
+        let changed = Check(result: "success", outputs: ["backend": "true"])
+
+        XCTAssertNoThrow(try gate("contract-gate", ["changes": unchanged, "contract": skipped]))
+        XCTAssertNoThrow(try gate("contract-gate", ["changes": changed, "contract": skipped], draft: true))
+        XCTAssertThrowsError(try gate("contract-gate", ["changes": changed, "contract": skipped]))
+        XCTAssertThrowsError(try gate("contract-gate", ["changes": success, "contract": skipped]))
         XCTAssertThrowsError(try gate("contract-gate", ["changes": failed, "contract": skipped]))
         XCTAssertThrowsError(try gate("contract-gate", ["changes": success, "contract": failed]))
     }

@@ -8,8 +8,8 @@ func execute(_ command: String) throws {
         try checkModels()
     case "wire":
         try checkWire()
-    case "tests-gate", "api-gate", "contract-gate":
-        try gate(command, decode(required("RESULTS")), draft: env["DRAFT"] == "true")
+    case "gate":
+        try gate(required("GITHUB_JOB"), decode(required("RESULTS")), draft: env["DRAFT"] == "true")
     case "lint":
         try lint()
     case "toolchain":
@@ -20,12 +20,8 @@ func execute(_ command: String) throws {
         try ios(test: command == "test")
     case "classify":
         try classify()
-    case "report-test":
-        throw Failure("A test failed. Fix the test or the code behind it.")
-    case "report-build":
-        throw Failure("The build failed.")
-    case "report-infrastructure":
-        throw Failure("The runner stopped without a build or test failure.")
+    case "verdict":
+        try verifyAttempts(decode(required("RESULTS")))
     case "key":
         try output("key", apiKey)
     case "labels":
@@ -46,8 +42,6 @@ func execute(_ command: String) throws {
         if files.fileExists(atPath: "scout-server/server.log") {
             print(try String(contentsOfFile: "scout-server/server.log", encoding: .utf8))
         }
-    case "retry":
-        try retry()
     case "targets":
         try targets()
     case "protect":

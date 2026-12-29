@@ -13,23 +13,6 @@ final class RunnerTests: XCTestCase {
         XCTAssertEqual(failureKind(build: "success", test: "failure", failed: 1, log: "other"), "test")
     }
 
-    func testRetry() {
-        func failure(_ name: String) -> Jobs.Job {
-            .init(conclusion: "failure", runner_name: "mac", steps: [.init(name: name, conclusion: "failure")])
-        }
-
-        let runner = failure("Report an infrastructure failure")
-        let gate = failure("Require the matrix to pass")
-        let missing = Jobs.Job(conclusion: "failure", runner_name: nil, steps: nil)
-
-        XCTAssertFalse(Jobs(jobs: []).shouldRetry)
-        XCTAssertFalse(Jobs(jobs: [gate]).shouldRetry)
-        XCTAssertTrue(Jobs(jobs: [runner, gate]).shouldRetry)
-        XCTAssertTrue(Jobs(jobs: [missing]).shouldRetry)
-        XCTAssertFalse(Jobs(jobs: [missing, failure("Report test failures")]).shouldRetry)
-        XCTAssertFalse(Jobs(jobs: [runner, failure("Report a build failure")]).shouldRetry)
-    }
-
     func testSimulatorSelection() throws {
         let list: Runtimes = try decode(
             """

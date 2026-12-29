@@ -50,15 +50,25 @@ func gate(_ command: String, _ checks: [String: Check], draft: Bool = false) thr
 
     if command == "contract-gate" {
         try require("changes")
-        try require("contract", allowingSkip: true)
+        let unchanged = checks["changes"]?.outputs?["backend"] == "false"
+
+        try require("contract", allowingSkip: draft || unchanged)
         return
     }
 
     try require("scope")
     let scope = checks["scope"]?.outputs
 
-    guard !draft, scope?["code"] == "true" else {
+    if draft || scope?["code"] == "false" {
         return print("Draft or no code changes.")
+    }
+
+    guard scope?["code"] == "true" else {
+        throw Failure("Missing code change verdict.")
+    }
+
+    if command == "lint" {
+        return try require("format")
     }
 
     try require("lint")
@@ -70,7 +80,7 @@ func gate(_ command: String, _ checks: [String: Check], draft: Bool = false) thr
         }
 
         try require("tests")
-    } else if scope?["api"] == "true" {
+    } else if scope?["api"] != "false" {
         try require("api-breakage")
     }
 

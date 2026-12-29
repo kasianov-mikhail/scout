@@ -2,6 +2,9 @@ name: iOS tests
 description: Boots a simulator runtime and runs the Scout test bundle on it.
 
 inputs:
+  attempt:
+    description: Attempt within this workflow run.
+    required: true
   ios:
     description: Major iOS version to test against.
     required: true
@@ -60,7 +63,7 @@ runs:
       continue-on-error: true
       uses: actions/upload-artifact@v4
       with:
-        name: sqlite-ios-17.5-${{ inputs.configuration }}-attempt-${{ github.run_attempt }}
+        name: sqlite-ios-17.5-${{ inputs.configuration }}-attempt-${{ github.run_attempt }}-${{ inputs.attempt }}
         path: |
           ${{ runner.temp }}/scout-sqlite/*.log
           ${{ runner.temp }}/scout-sqlite/*.jsonl
@@ -68,7 +71,6 @@ runs:
         retention-days: 7
 
     # A failing test and a dead runner both leave xcodebuild with exit 65, so the bundle below tells them apart.
-    # The caller fails the leg on this output, because a step inside a composite action is invisible to the jobs API.
     - name: Classify the leg
       id: classify
       if: always()
