@@ -13,7 +13,8 @@ var apiKey: String {
             throw Failure("No package sources found at \(revision)")
         }
 
-        let scripts = ["API", "Manifest", "Process", "Xcode"].map { ".github/ci/Sources/\($0).swift" }
+        let paths = ["API/API", "API/Manifest", "Support/Process", "Support/Xcode"]
+        let scripts = paths.map { ".github/ci/Sources/\($0).swift" }
         let tools = try read("git", ["hash-object"] + scripts)
         let contents = sources.joined(separator: "\n") + "\n" + tools
 
