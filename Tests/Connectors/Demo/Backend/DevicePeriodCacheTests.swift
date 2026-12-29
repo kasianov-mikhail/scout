@@ -19,6 +19,7 @@ struct DevicePeriodCacheTests {
     static let sunday = thursday.addingDay(-11).addingTimeInterval(3600)
     let cloud = InMemoryDatabase()
     let base: NativeDatabase
+    let cache: RecordCache
 
     init() async throws {
         let registry = SchemaRegistry(database: cloud)
@@ -26,15 +27,16 @@ struct DevicePeriodCacheTests {
         try await CatalogEntry.publishAll(into: store, registry: registry)
         let storage = NativeDatabase.Storage(store: store, registry: registry)
         base = NativeDatabase { storage }
+
+        // Keep SQLite out of simulator tmp. TemporaryStore reaps old ScoutTests directories on later runs.
+        let root = URL.applicationSupportDirectory.appending(path: "ScoutTests")
+        let directory = root.appending(path: UUID().uuidString)
+        cache = RecordCache(storage: RecordCacheStorage(directory: directory))
     }
 
     @Test("Switching device periods costs the same as repeating each warm read", arguments: [sunday, thursday])
     func switchingPeriods(now: Date) async throws {
         try await seedDevices(now: now)
-
-        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let cache = RecordCache(storage: RecordCacheStorage(directory: directory))
 
         for date in [now, now.addingWeek(1)] {
             func requests(for period: IncidentRange) async throws -> Int {
@@ -75,9 +77,6 @@ struct DevicePeriodCacheTests {
 
     @Test("Daily validation picks up late sessions and crashes in both periods, including crashes across the Monday boundary", arguments: [sunday, thursday])
     func lateWrites(now: Date) async throws {
-        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let cache = RecordCache(storage: RecordCacheStorage(directory: directory))
         var checkDate = now
         let monday = now.startOfDay.addingDay(now == Self.sunday ? -13 : -10)
         let device = UUID().uuidString
@@ -132,9 +131,6 @@ struct DevicePeriodCacheTests {
 
     @Test("Frozen history skips remote reads for one day and retries a failed validation")
     func dailyCheck() async throws {
-        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let cache = RecordCache(storage: RecordCacheStorage(directory: directory))
         let database = CachingDatabase(base: base, scope: "test", cache: cache, now: { Self.thursday }, types: [])
         let start = Self.thursday.startOfWeek.addingWeek(-3)
         let range = start..<start.addingWeek()
