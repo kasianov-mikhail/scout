@@ -14,7 +14,10 @@ jobs:
           && ((matrix.ios == 16 || matrix.ios == 17) && matrix.os == 'macos-15' && 'macos-15-intel'
               || matrix.ios == 26 && matrix.os == 'macos-26' && 'macos-26-intel')
           || matrix.os }}
-    timeout-minutes: 40
+    # The Intel fallback can take more than 40 minutes to build and run the iOS 26 suite.
+    timeout-minutes: >-
+      ${{ github.event_name == 'pull_request' && github.run_attempt > 1
+          && matrix.ios == 26 && matrix.os == 'macos-26' && 60 || 40 }}
     # A leg on a public-preview image shows red when it fails but leaves needs.tests.result at success
     continue-on-error: ${{ matrix.preview == true }}
 
