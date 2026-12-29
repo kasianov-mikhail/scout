@@ -51,6 +51,7 @@ jobs:
     with: { check: contract, runner: macos-26, minutes: 30 }
 
   contract-gate:
+    permissions: { contents: read, actions: read }
     name: contract-gate
     needs: [changes, contract]
     if: always()
@@ -65,4 +66,5 @@ jobs:
         env:
           DRAFT: ${{ github.event.pull_request.draft }}
           RESULTS: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
         run: swift run --package-path .github/ci ci gate

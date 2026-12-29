@@ -4,9 +4,7 @@ on:
     inputs:
       check: { type: string, required: true }
       runner: { type: string, required: true }
-      fallback: { type: string, default: '' }
       minutes: { type: number, required: true }
-      retry-minutes: { type: number, default: 0 }
       leg: { type: string, default: '{}' }
 
 jobs:
@@ -53,9 +51,9 @@ jobs:
     if: >-
       ${{ !cancelled() && (needs.first.outputs.outcome == '' ||
           needs.first.outputs.outcome == 'skipped' || needs.first.outputs.outcome == 'infrastructure') }}
-    runs-on: &fallback ${{ inputs.fallback || inputs.runner }}
+    runs-on: ${{ inputs.runner }}
     container: *image
-    timeout-minutes: &timeout ${{ inputs.retry-minutes || inputs.minutes }}
+    timeout-minutes: ${{ inputs.minutes }}
     continue-on-error: true
     outputs: *outputs
     steps: *steps
@@ -65,9 +63,9 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.second.result != 'skipped' && (needs.second.outputs.outcome == '' ||
           needs.second.outputs.outcome == 'skipped' || needs.second.outputs.outcome == 'infrastructure') }}
-    runs-on: *fallback
+    runs-on: ${{ inputs.runner }}
     container: *image
-    timeout-minutes: *timeout
+    timeout-minutes: ${{ inputs.minutes }}
     continue-on-error: true
     outputs: *outputs
     steps: *steps

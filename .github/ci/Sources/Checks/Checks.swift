@@ -43,6 +43,10 @@ func gate(_ command: String, _ checks: [String: Check], draft: Bool = false) thr
     func require(_ key: String, allowingSkip: Bool = false) throws {
         let result = checks[key]?.result ?? "missing"
 
+        if result == "abandoned", ["tests", "format", "api-breakage", "contract"].contains(key) {
+            return try RunJobs.current.verify(key, legs: checks["scope"]?.outputs?["legs"])
+        }
+
         guard result == "success" || (allowingSkip && result == "skipped") else {
             throw Failure("\(key) did not pass (\(result)). Re-run jobs that lost their runner or were cancelled.")
         }

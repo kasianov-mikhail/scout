@@ -2,10 +2,8 @@ name: CI
 
 on:
   push: { branches: [main] }
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-  schedule:
-    - cron: "0 3 * * *"
+  pull_request: { types: [opened, synchronize, reopened, ready_for_review] }
+  schedule: [{ cron: "0 3 * * *" }]
   workflow_dispatch:
 
 permissions: { contents: read }
@@ -41,6 +39,7 @@ jobs:
     with: { check: lint, runner: ubuntu-latest, minutes: 5 }
 
   lint:
+    permissions: &read-jobs { contents: read, actions: read }
     needs: [scope, format]
     if: always()
     runs-on: ubuntu-latest
@@ -52,6 +51,7 @@ jobs:
         env:
           DRAFT: ${{ github.event.pull_request.draft }}
           RESULTS: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
 
   model-versions:
     if: github.event_name == 'pull_request'
@@ -68,10 +68,10 @@ jobs:
       ${{ !cancelled() && needs.scope.outputs.code == 'true' && github.event.pull_request.draft != true
       && (needs.model-versions.result == 'success' || needs.model-versions.result == 'skipped') }}
     uses: ./.github/workflows/ios.yml
-    with:
-      legs: ${{ needs.scope.outputs.legs }}
+    with: { legs: "${{ needs.scope.outputs.legs }}" }
 
   tests-gate:
+    permissions: *read-jobs
     needs: [scope, lint, model-versions, tests]
     if: always()
     runs-on: ubuntu-latest
@@ -89,9 +89,10 @@ jobs:
     if: github.event_name == 'pull_request' && needs.scope.outputs.api == 'true' && github.event.pull_request.draft != true
     permissions: { contents: read, pull-requests: read }
     uses: ./.github/workflows/check.yml
-    with: { check: api, runner: macos-26, fallback: macos-26-intel, minutes: 30 }
+    with: { check: api, runner: macos-26-intel, minutes: 30 }
 
   api-gate:
+    permissions: *read-jobs
     needs: [scope, lint, model-versions, api-breakage]
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest

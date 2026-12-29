@@ -16,13 +16,11 @@ jobs:
     with:
       check: ios
       leg: ${{ toJSON(matrix) }}
-      runner: ${{ matrix.os }}
-      fallback: >-
+      runner: >-
         ${{ github.event_name == 'pull_request'
             && ((matrix.ios == 16 || matrix.ios == 17) && matrix.os == 'macos-15' && 'macos-15-intel'
                 || matrix.ios == 26 && matrix.os == 'macos-26' && 'macos-26-intel')
             || matrix.os }}
-      minutes: 40
       # Intel can take more than 40 minutes to build and run the iOS 26 suite.
-      retry-minutes: >-
+      minutes: >-
         ${{ github.event_name == 'pull_request' && matrix.ios == 26 && matrix.os == 'macos-26' && 60 || 40 }}
