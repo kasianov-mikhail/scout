@@ -1,4 +1,4 @@
-name: Retry unassigned PR jobs
+name: Retry unassigned CI jobs
 
 on:
   workflow_run:
@@ -10,7 +10,8 @@ permissions: {}
 jobs:
   retry:
     if: >-
-      github.event.workflow_run.event == 'pull_request'
+      (github.event.workflow_run.event == 'pull_request'
+      || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'))
       && github.event.workflow_run.conclusion == 'failure'
       && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
@@ -23,21 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          persist-credentials: false
-          sparse-checkout: .github/workflows
-      - uses: actions/checkout@v7
-        with:
           repository: kasianov-mikhail/scout-demo
-          ref: fb6315420d1db654ece207ddf375f30703e6da65
+          ref: 9ef54396e30f3065c4950c6ff2cdfb299eb4b220
           path: retry
           persist-credentials: false
           sparse-checkout: .github/scripts
       - name: Retry unassigned jobs
-        # Leave the first two CI failures to CI retry while that workflow is installed.
-        if: >-
-          github.event.workflow_run.name != 'CI'
-          || github.event.workflow_run.run_attempt >= 3
-          || hashFiles('.github/workflows/ci-retry.yml') == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: swift retry/.github/scripts/RetryBuild.swift
