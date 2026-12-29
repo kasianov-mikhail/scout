@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  contents: read
   pull-requests: read
 
 jobs:
@@ -22,26 +23,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github/ci
+
       # Recompute from the GitHub API without using files or artifacts from the triggering run.
       - name: Collect open pull request targets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" |
-            jq -e '(["main"] + [.[][] | .base.ref]) | unique | map("refs/heads/" + .)' > targets.json
+        run: swift run --package-path .github/ci ci targets
 
       - name: Update required check targets
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
-        run: |
-          set -euo pipefail
-          ruleset="repos/$GITHUB_REPOSITORY/rulesets/30118479"
-          gh api "$ruleset" > current.json
-          if jq -e --slurpfile targets targets.json '.conditions.ref_name.include | sort == $targets[0]' current.json; then
-            exit 0
-          fi
-          jq --slurpfile targets targets.json '
-            {conditions}
-            | .conditions.ref_name.include = $targets[0]
-          ' current.json | gh api --method PUT "$ruleset" --input - --silent
+        run: swift run --package-path .github/ci ci protect

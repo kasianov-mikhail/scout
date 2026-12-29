@@ -8,6 +8,7 @@ on:
     types: [completed]
 
 permissions:
+  contents: read
   actions: write
 
 jobs:
@@ -23,41 +24,16 @@ jobs:
     timeout-minutes: 5
 
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github/ci
+
       # A red test or a build names itself; a job that never saw a runner, or a runner that broke mid-leg, cannot.
       # A gate failing is a consequence, so it never counts as a verdict on the code.
-      - name: Decide whether a retry can help
-        id: decide
+      - name: Retry failed jobs after runner failures
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
-        run: |
-          set -eo pipefail
-          jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100")"
-          retry="$(jq -r '
-            [.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")]
-            | if length == 0 then false
-              elif any(.[]; .steps[]? | select(.conclusion == "failure")
-                              | .name | select(. != "Report an infrastructure failure" and (startswith("Require the") | not)))
-              then false
-              elif any(.[]; (.runner_name // "") == "" or (.steps | length) == 0
-                           or any(.steps[]?; .conclusion == "failure" and .name == "Report an infrastructure failure"))
-              then true
-              else false end
-          ' <<< "$jobs")"
-          if [ "$retry" = true ]; then
-            echo "No runner arrived for a job, or a runner broke mid-test, and nothing named a problem with the code, so the failed jobs are re-run."
-          else
-            echo "The failure reached a verdict, or nothing lost its runner, so a retry would only repeat it."
-          fi
-          echo "retry=$retry" >> "$GITHUB_OUTPUT"
-
-      - name: Re-run the failed jobs
-        if: steps.decide.outputs.retry == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
-        run: |
-          set -eo pipefail
-          echo "Attempt $RUN_ATTEMPT of run $RUN_ID failed; re-running the failed jobs."
-          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun-failed-jobs"
+        run: swift run --package-path .github/ci ci retry

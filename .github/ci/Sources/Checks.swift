@@ -1,0 +1,78 @@
+import Foundation
+
+struct Matrix: Codable {
+    struct Leg: Codable {
+        let ios: Int
+        let os: String
+        let device: String
+        let runtime: String?
+        let preview: Bool?
+    }
+
+    var configuration: [String]
+    var ios: [Int]
+    var include: [Leg]
+
+    static var configured: Matrix {
+        get throws {
+            try decode(String(contentsOfFile: ".github/matrix/ios.json", encoding: .utf8))
+        }
+    }
+
+    func filtered(for event: String) -> Matrix {
+        var matrix = self
+        let full = event == "schedule" || event == "workflow_dispatch"
+        matrix.configuration = [full ? "Release" : "Debug"]
+
+        if !full {
+            matrix.ios.removeAll { $0 == 18 || $0 == 27 }
+            let versions = matrix.ios
+            matrix.include.removeAll { !versions.contains($0.ios) }
+        }
+
+        return matrix
+    }
+}
+
+struct Check: Decodable {
+    let result: String
+    let outputs: [String: String]?
+}
+
+func gate(_ command: String, _ checks: [String: Check], draft: Bool = false) throws {
+    func require(_ key: String, allowingSkip: Bool = false) throws {
+        let result = checks[key]?.result ?? "missing"
+
+        guard result == "success" || (allowingSkip && result == "skipped") else {
+            throw Failure("\(key) did not pass (\(result)). Re-run jobs that lost their runner or were cancelled.")
+        }
+    }
+
+    if command == "contract-gate" {
+        try require("changes")
+        try require("contract", allowingSkip: true)
+        return
+    }
+
+    try require("scope")
+    let scope = checks["scope"]?.outputs
+
+    guard !draft, scope?["code"] == "true" else {
+        return print("Draft or no code changes.")
+    }
+
+    try require("lint")
+    try require("model-versions", allowingSkip: command == "tests-gate")
+
+    if command == "tests-gate" {
+        for leg in try Matrix.configured.include where leg.preview == true {
+            print("iOS \(leg.ios) is a preview and may fail.")
+        }
+
+        try require("tests")
+    } else if scope?["api"] == "true" {
+        try require("api-breakage")
+    }
+
+    print("Gate passes.")
+}

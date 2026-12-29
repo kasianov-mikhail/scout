@@ -10,4 +10,4 @@ jobs:
   signal:
     runs-on: ubuntu-latest
     steps:
-      - run: "true"
+      - run: swift --version

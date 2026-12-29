@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 env:
-  PATTERN: ^(Sources/Connectors/Hosted/|Sources/Connectors/Support/|Sources/Scout/Database/|Tests/Connectors/Hosted/|Package(@swift-[0-9.]+)?\.swift$|\.github/workflows/server\.yml$|\.github/scripts/)
+  PATTERN: ^(Sources/Connectors/Hosted/|Sources/Connectors/Support/|Sources/Scout/Database/|Tests/Connectors/Hosted/|Package(@swift-[0-9.]+)?\.swift$|\.github/workflows/(server|contract)\.yml$|\.github/ci/)
 
 concurrency:
   group: server-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
@@ -34,78 +34,20 @@ jobs:
           filter: blob:none
 
       - name: Guard the filter covers the wire code
-        run: .github/scripts/guard-filter-covers-wire.sh
+        run: swift run --package-path .github/ci ci wire
 
       - name: Detect wire-surface changes
         id: filter
         env:
-          EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BEFORE_SHA: ${{ github.event.before }}
-          OUTPUT: backend
-        run: .github/scripts/detect-changes.sh
+        run: swift run --package-path .github/ci ci changes
 
   contract:
     needs: changes
     if: needs.changes.outputs.backend == 'true' && github.event.pull_request.draft != true
-    runs-on: macos-26
-    timeout-minutes: 30
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/checkout@v7
-        id: server
-        with:
-          repository: kasianov-mikhail/scout-server
-          path: scout-server
-
-      - name: Cache Swift packages
-        id: spm
-        uses: ./.github/actions/spm-cache
-
-      - name: Restore the scout-server build
-        id: server-build
-        uses: actions/cache/restore@v6
-        with:
-          path: scout-server/.build
-          key: scout-server-build-${{ steps.spm.outputs.toolchain }}-${{ steps.server.outputs.commit }}
-          restore-keys: scout-server-build-${{ steps.spm.outputs.toolchain }}-
-
-      - name: Start PostgreSQL
-        run: .github/scripts/start-postgres.sh
-
-      - name: Start scout-server
-        run: .github/scripts/start-scout-server.sh
-
-      # A PR restores the build that main saved; its own copy would only fill the cache.
-      - name: Save the scout-server build
-        if: github.event_name != 'pull_request' && steps.server-build.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: scout-server/.build
-          key: ${{ steps.server-build.outputs.cache-primary-key }}
-
-      - name: Run contract tests
-        env:
-          TEST_RUNNER_SCOUT_SERVER_URL: http://127.0.0.1:8080
-        run: |
-          xcodebuild \
-            -scheme Scout-Package \
-            -destination 'platform=macOS' \
-            -clonedSourcePackagesDirPath /tmp/spm \
-            -skipMacroValidation \
-            -only-testing:HostedConnectorTests/ServerContractTests \
-            -resultBundlePath TestResults.xcresult \
-            test
-
-      - name: Verify the contract suite ran
-        run: .github/scripts/verify-contract-ran.sh
-
-      - name: Dump server log
-        if: failure()
-        run: test ! -f scout-server/server.log || cat scout-server/server.log
+    uses: ./.github/workflows/contract.yml
 
   contract-gate:
     name: contract-gate
@@ -119,8 +61,6 @@ jobs:
           filter: blob:none
 
       - name: Require the contract to pass (or be N/A)
-        run: |
-          .github/scripts/require-results.sh \
-            "The changes job|${{ needs.changes.result }}" \
-            "The contract check|${{ needs.contract.result }}|success,skipped"
-          echo "Gate passes."
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: swift run --package-path .github/ci ci contract-gate
