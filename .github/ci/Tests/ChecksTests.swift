@@ -8,21 +8,38 @@ final class ChecksTests: XCTestCase {
     let failed = Check(result: "failure", outputs: nil)
 
     func testMatrix() throws {
-        let versions = [16, 17, 18, 26, 27]
-        let legs = versions.map { Matrix.Leg(ios: $0, os: "mac", device: "phone", runtime: nil, preview: nil) }
-        let matrix = Matrix(configuration: [], ios: versions, include: legs)
-
-        for (event, expected) in [("pull_request", [16, 26]), ("push", [26])] {
-            let selected = matrix.filtered(for: event)
-            XCTAssertEqual(selected.ios, expected)
-            XCTAssertEqual(selected.include.map(\.ios), selected.ios)
-            XCTAssertEqual(selected.configuration, ["Debug"])
+        let legs = [20, 19, 21, 22].map {
+            Matrix.Leg(ios: $0, os: "mac", device: "phone", runtime: nil, preview: $0 == 22, minutes: nil)
         }
 
-        let release = matrix.filtered(for: "workflow_dispatch")
-        XCTAssertEqual(release.ios, versions)
-        XCTAssertEqual(release.include.map(\.ios), versions)
+        let pullRequest = try Matrix(for: .pullRequest, legs: legs)
+        XCTAssertEqual(pullRequest.ios, [19, 21])
+        XCTAssertEqual(pullRequest.include.map(\.ios), pullRequest.ios)
+        XCTAssertEqual(pullRequest.configuration, ["Debug"])
+
+        let push = try Matrix(for: .push, legs: legs)
+        XCTAssertEqual(push.ios, [21])
+        XCTAssertEqual(push.include.map(\.ios), push.ios)
+        XCTAssertEqual(push.configuration, ["Debug"])
+
+        let release = try Matrix(for: .workflowDispatch, legs: legs)
+        XCTAssertEqual(release.ios, legs.map(\.ios))
+        XCTAssertEqual(release.include.map(\.ios), release.ios)
         XCTAssertEqual(release.configuration, ["Release"])
+    }
+
+    func testSingleStableVersionRunsOnce() throws {
+        let leg = Matrix.Leg(ios: 20, os: "mac", device: "phone", runtime: nil, preview: nil, minutes: nil)
+
+        XCTAssertEqual(try Matrix(for: .pullRequest, legs: [leg]).ios, [20])
+        XCTAssertThrowsError(try Matrix(for: .push, legs: [leg, leg]))
+    }
+
+    func testPreviewCannotReplaceStableCoverage() {
+        let preview = Matrix.Leg(ios: 21, os: "mac", device: "phone", runtime: nil, preview: true, minutes: nil)
+
+        XCTAssertThrowsError(try Matrix(for: .workflowDispatch, legs: [preview]))
+        XCTAssertThrowsError(try Matrix(for: .pullRequest, legs: []))
     }
 
     func testDraftStillRequiresScope() {

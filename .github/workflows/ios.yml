@@ -21,4 +21,4 @@ jobs:
         ${{ (matrix.os == 'macos-15' || matrix.os == 'macos-26')
             && format('{0}-intel', matrix.os) || matrix.os }}
       # Intel can take more than 40 minutes to build and run the iOS 26 suite.
-      minutes: ${{ matrix.ios == 26 && 60 || 40 }}
+      minutes: ${{ matrix.minutes || 40 }}

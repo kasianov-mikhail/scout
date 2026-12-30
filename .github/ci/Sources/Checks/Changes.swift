@@ -1,7 +1,52 @@
 import Foundation
 
+enum WorkflowEvent: String {
+    case pullRequest = "pull_request"
+    case push
+    case workflowDispatch = "workflow_dispatch"
+    case repositoryDispatch = "repository_dispatch"
+    case schedule
+
+    var configuration: String {
+        switch self {
+        case .pullRequest, .push:
+            return "Debug"
+        case .workflowDispatch, .repositoryDispatch, .schedule:
+            return "Release"
+        }
+    }
+
+    func versions(in legs: [Matrix.Leg]) throws -> [Int] {
+        let versions = legs.map(\.ios)
+
+        guard Set(versions).count == versions.count else {
+            throw Failure("Each iOS version must appear only once.")
+        }
+
+        let stable = legs.filter { $0.preview != true }.map(\.ios)
+
+        guard let minimum = stable.min(), let latest = stable.max() else {
+            throw Failure("The iOS matrix needs a non-preview version.")
+        }
+
+        switch self {
+        case .pullRequest:
+            return versions.filter { $0 == minimum || $0 == latest }
+        case .push:
+            return [latest]
+        case .workflowDispatch, .repositoryDispatch, .schedule:
+            return versions
+        }
+    }
+}
+
 func detectChanges(server: Bool) throws {
-    let event = try required("GITHUB_EVENT_NAME")
+    let name = try required("GITHUB_EVENT_NAME")
+
+    guard let event = WorkflowEvent(rawValue: name) else {
+        throw Failure("Unknown workflow event: \(name)")
+    }
+
     let paths = try changedPaths(event: event)
 
     if server {
@@ -17,22 +62,22 @@ func detectChanges(server: Bool) throws {
 
     try output("code", String(api || tests))
     try output("api", String(api))
-    try output("legs", json(Matrix.configured.filtered(for: event)))
+    try output("legs", json(Matrix(for: event, legs: Matrix.configured)))
 }
 
 // A missing comparison must run all checks, unlike an empty diff.
-func changedPaths(event: String) throws -> [String]? {
+func changedPaths(event: WorkflowEvent) throws -> [String]? {
     let base: String
     let head: String
 
     switch event {
-    case "pull_request":
+    case .pullRequest:
         base = try required("BASE_SHA")
         head = try required("HEAD_SHA")
-    case "push":
+    case .push:
         base = env["BEFORE_SHA"] ?? ""
         head = "HEAD"
-    default:
+    case .workflowDispatch, .repositoryDispatch, .schedule:
         return nil
     }
 
