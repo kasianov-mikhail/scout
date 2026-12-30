@@ -2,7 +2,7 @@ import XCTest
 
 @testable import ci
 
-final class RecoveryTests: XCTestCase {
+final class RunJobsTests: XCTestCase {
     let matrix = Matrix(configuration: ["Debug"], ios: [16, 17], include: [])
 
     func testEveryVersionMustPass() throws {
