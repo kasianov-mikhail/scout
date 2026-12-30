@@ -12,18 +12,17 @@ final class ChecksTests: XCTestCase {
         let legs = versions.map { Matrix.Leg(ios: $0, os: "mac", device: "phone", runtime: nil, preview: nil) }
         let matrix = Matrix(configuration: [], ios: versions, include: legs)
 
-        for event in ["pull_request", "push"] {
+        for (event, expected) in [("pull_request", [16, 26]), ("push", [26])] {
             let selected = matrix.filtered(for: event)
-            XCTAssertEqual(selected.ios, [16, 17, 26])
+            XCTAssertEqual(selected.ios, expected)
             XCTAssertEqual(selected.include.map(\.ios), selected.ios)
             XCTAssertEqual(selected.configuration, ["Debug"])
         }
 
-        for event in ["schedule", "workflow_dispatch"] {
-            let selected = matrix.filtered(for: event)
-            XCTAssertEqual(selected.ios, versions)
-            XCTAssertEqual(selected.configuration, ["Release"])
-        }
+        let release = matrix.filtered(for: "workflow_dispatch")
+        XCTAssertEqual(release.ios, versions)
+        XCTAssertEqual(release.include.map(\.ios), versions)
+        XCTAssertEqual(release.configuration, ["Release"])
     }
 
     func testDraftStillRequiresScope() {

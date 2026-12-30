@@ -3,7 +3,7 @@ name: CI
 on:
   push: { branches: [main] }
   pull_request: { types: [opened, synchronize, reopened, ready_for_review] }
-  schedule: [{ cron: "0 3 * * *" }]
+  # Run the full iOS matrix on the release candidate before publishing.
   workflow_dispatch:
 
 permissions: { contents: read }
