@@ -4,12 +4,13 @@ on:
     inputs:
       check: { type: string, required: true }
       runner: { type: string, required: true }
+      retry-runner: { type: string, default: '' }
       minutes: { type: number, required: true }
       leg: { type: string, default: '{}' }
 
 jobs:
   first:
-    runs-on: ${{ inputs.runner }}
+    runs-on: ${{ github.run_attempt > 1 && inputs.retry-runner || inputs.runner }}
     container: &image ${{ inputs.check == 'lint' && 'swift:6.3.0-noble' || '' }}
     timeout-minutes: ${{ inputs.minutes }}
     # A tolerated job failure is not proof that the check ran. Keep the step outcome.
@@ -51,7 +52,7 @@ jobs:
     if: >-
       ${{ !cancelled() && (needs.first.outputs.outcome == '' ||
           needs.first.outputs.outcome == 'skipped' || needs.first.outputs.outcome == 'infrastructure') }}
-    runs-on: ${{ inputs.runner }}
+    runs-on: &retry-runner ${{ inputs.retry-runner || inputs.runner }}
     container: *image
     timeout-minutes: ${{ inputs.minutes }}
     continue-on-error: true
@@ -63,7 +64,7 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.second.result != 'skipped' && (needs.second.outputs.outcome == '' ||
           needs.second.outputs.outcome == 'skipped' || needs.second.outputs.outcome == 'infrastructure') }}
-    runs-on: ${{ inputs.runner }}
+    runs-on: *retry-runner
     container: *image
     timeout-minutes: ${{ inputs.minutes }}
     continue-on-error: true

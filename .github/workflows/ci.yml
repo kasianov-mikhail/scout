@@ -82,14 +82,14 @@ jobs:
     needs: scope
     if: github.event_name == 'push' && needs.scope.outputs.api == 'true'
     uses: ./.github/workflows/check.yml
-    with: { check: api, runner: macos-26, minutes: 20 }
+    with: { check: api, runner: macos-26, retry-runner: macos-26-intel, minutes: 30 }
 
   api-breakage:
     needs: [scope, model-versions]
     if: github.event_name == 'pull_request' && needs.scope.outputs.api == 'true' && github.event.pull_request.draft != true
     permissions: { contents: read, pull-requests: read }
     uses: ./.github/workflows/check.yml
-    with: { check: api, runner: macos-26-intel, minutes: 30 }
+    with: { check: api, runner: macos-26, retry-runner: macos-26-intel, minutes: 30 }
 
   api-gate:
     permissions: *read-jobs

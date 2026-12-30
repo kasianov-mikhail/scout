@@ -48,7 +48,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.backend == 'true' && github.event.pull_request.draft != true
     uses: ./.github/workflows/check.yml
-    with: { check: contract, runner: macos-26, minutes: 30 }
+    with: { check: contract, runner: macos-26, retry-runner: macos-26-intel, minutes: 30 }
 
   contract-gate:
     permissions: { contents: read, actions: read }
