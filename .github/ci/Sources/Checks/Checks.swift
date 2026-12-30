@@ -20,17 +20,19 @@ struct Matrix: Codable {
     }
 
     func filtered(for event: String) -> Matrix {
-        var matrix = self
-        let full = event == "schedule" || event == "workflow_dispatch"
-        matrix.configuration = [full ? "Release" : "Debug"]
+        let versions: [Int]
 
-        if !full {
-            matrix.ios.removeAll { $0 == 18 || $0 == 27 }
-            let versions = matrix.ios
-            matrix.include.removeAll { !versions.contains($0.ios) }
+        switch event {
+        case "pull_request":
+            versions = [16, 26]
+        case "push":
+            versions = [26]
+        default:
+            return Matrix(configuration: ["Release"], ios: ios, include: include)
         }
 
-        return matrix
+        let legs = include.filter { versions.contains($0.ios) }
+        return Matrix(configuration: ["Debug"], ios: versions, include: legs)
     }
 }
 
