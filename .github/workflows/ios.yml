@@ -16,11 +16,9 @@ jobs:
     with:
       check: ios
       leg: ${{ toJSON(matrix) }}
-      runner: >-
-        ${{ github.event_name == 'pull_request'
-            && ((matrix.ios == 16 || matrix.ios == 17) && matrix.os == 'macos-15' && 'macos-15-intel'
-                || matrix.ios == 26 && matrix.os == 'macos-26' && 'macos-26-intel')
-            || matrix.os }}
+      runner: ${{ matrix.os }}
+      retry-runner: >-
+        ${{ (matrix.os == 'macos-15' || matrix.os == 'macos-26')
+            && format('{0}-intel', matrix.os) || matrix.os }}
       # Intel can take more than 40 minutes to build and run the iOS 26 suite.
-      minutes: >-
-        ${{ github.event_name == 'pull_request' && matrix.ios == 26 && matrix.os == 'macos-26' && 60 || 40 }}
+      minutes: ${{ matrix.ios == 26 && 60 || 40 }}

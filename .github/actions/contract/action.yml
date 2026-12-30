@@ -18,8 +18,8 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: scout-server/.build
-        key: scout-server-build-${{ steps.spm.outputs.toolchain }}-${{ steps.server.outputs.commit }}
-        restore-keys: scout-server-build-${{ steps.spm.outputs.toolchain }}-
+        key: scout-server-build-${{ runner.arch }}-${{ steps.spm.outputs.toolchain }}-${{ steps.server.outputs.commit }}
+        restore-keys: scout-server-build-${{ runner.arch }}-${{ steps.spm.outputs.toolchain }}-
 
     - name: Start PostgreSQL
       env:
