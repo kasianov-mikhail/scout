@@ -3,9 +3,15 @@ import XCTest
 @testable import ci
 
 final class ChecksTests: XCTestCase {
-    let success = Check(result: "success", outputs: nil)
-    let skipped = Check(result: "skipped", outputs: nil)
-    let failed = Check(result: "failure", outputs: nil)
+    let success = Check(result: .success, outputs: nil)
+    let skipped = Check(result: .skipped, outputs: nil)
+    let failed = Check(result: .failure, outputs: nil)
+
+    func testEventsWithoutDiffRunAllChecks() throws {
+        for event in [WorkflowEvent.workflowDispatch, .repositoryDispatch, .schedule] {
+            XCTAssertNil(try event.changedPaths)
+        }
+    }
 
     func testMatrix() throws {
         let legs = [20, 19, 21, 22].map {
@@ -43,32 +49,32 @@ final class ChecksTests: XCTestCase {
     }
 
     func testDraftStillRequiresScope() {
-        XCTAssertThrowsError(try gate("tests-gate", ["scope": failed], draft: true))
-        XCTAssertNoThrow(try gate("tests-gate", ["scope": success], draft: true))
+        XCTAssertThrowsError(try Gate.tests.verify(["scope": failed], draft: true))
+        XCTAssertNoThrow(try Gate.tests.verify(["scope": success], draft: true))
     }
 
     func testAPIGate() {
         var checks = ["lint": success, "model-versions": success]
-        checks["scope"] = Check(result: "success", outputs: ["code": "true", "api": "false"])
-        XCTAssertNoThrow(try gate("api-gate", checks))
-        checks["scope"] = Check(result: "success", outputs: ["code": "true", "api": "true"])
-        XCTAssertThrowsError(try gate("api-gate", checks))
+        checks["scope"] = Check(result: .success, outputs: ["code": "true", "api": "false"])
+        XCTAssertNoThrow(try Gate.api.verify(checks))
+        checks["scope"] = Check(result: .success, outputs: ["code": "true", "api": "true"])
+        XCTAssertThrowsError(try Gate.api.verify(checks))
         checks["api-breakage"] = success
-        XCTAssertNoThrow(try gate("api-gate", checks))
+        XCTAssertNoThrow(try Gate.api.verify(checks))
         checks["model-versions"] = skipped
-        XCTAssertThrowsError(try gate("api-gate", checks))
+        XCTAssertThrowsError(try Gate.api.verify(checks))
     }
 
     func testContractGate() {
-        let unchanged = Check(result: "success", outputs: ["backend": "false"])
-        let changed = Check(result: "success", outputs: ["backend": "true"])
+        let unchanged = Check(result: .success, outputs: ["backend": "false"])
+        let changed = Check(result: .success, outputs: ["backend": "true"])
 
-        XCTAssertNoThrow(try gate("contract-gate", ["changes": unchanged, "contract": skipped]))
-        XCTAssertNoThrow(try gate("contract-gate", ["changes": changed, "contract": skipped], draft: true))
-        XCTAssertThrowsError(try gate("contract-gate", ["changes": changed, "contract": skipped]))
-        XCTAssertThrowsError(try gate("contract-gate", ["changes": success, "contract": skipped]))
-        XCTAssertThrowsError(try gate("contract-gate", ["changes": failed, "contract": skipped]))
-        XCTAssertThrowsError(try gate("contract-gate", ["changes": success, "contract": failed]))
+        XCTAssertNoThrow(try Gate.contract.verify(["changes": unchanged, "contract": skipped]))
+        XCTAssertNoThrow(try Gate.contract.verify(["changes": changed, "contract": skipped], draft: true))
+        XCTAssertThrowsError(try Gate.contract.verify(["changes": changed, "contract": skipped]))
+        XCTAssertThrowsError(try Gate.contract.verify(["changes": success, "contract": skipped]))
+        XCTAssertThrowsError(try Gate.contract.verify(["changes": failed, "contract": skipped]))
+        XCTAssertThrowsError(try Gate.contract.verify(["changes": success, "contract": failed]))
     }
 
     func testModels() {

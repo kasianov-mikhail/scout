@@ -23,6 +23,8 @@ func postgres() throws {
 }
 
 func server() throws {
+    let url = try required("TEST_RUNNER_SCOUT_SERVER_URL")
+
     guard files.changeCurrentDirectoryPath("scout-server") else {
         throw Failure("Missing scout-server checkout")
     }
@@ -38,14 +40,14 @@ func server() throws {
     try process.run()
 
     for _ in 0..<60 where process.isRunning {
-        if (try? run("curl", ["-fs", "-o", "/dev/null", "http://127.0.0.1:8080/healthz"])) != nil {
+        if (try? run("curl", ["-fs", "-o", "/dev/null", url + "/healthz"])) != nil {
             return
         }
 
         sleep(1)
     }
 
-    throw Failure("scout-server did not come up on port 8080")
+    throw Failure("scout-server did not come up at \(url)")
 }
 
 func contract() throws {
@@ -65,12 +67,12 @@ struct TestSummary: Decodable {
     static func load(_ path: String) throws -> TestSummary {
         try decode(read("xcrun", ["xcresulttool", "get", "test-results", "summary", "--path", path, "--compact"]))
     }
-}
 
-func verify() throws {
-    guard let passed = try TestSummary.load("TestResults.xcresult").passedTests, passed > 0 else {
-        throw Failure("No contract tests passed. Check SCOUT_SERVER_URL and the suite filter.")
+    func verifyContract() throws {
+        guard let passed = passedTests, passed > 0 else {
+            throw Failure("No contract tests passed. Check SCOUT_SERVER_URL and the suite filter.")
+        }
+
+        print("Contract tests passed: \(passed)")
     }
-
-    print("Contract tests passed: \(passed)")
 }

@@ -41,50 +41,62 @@ func publicAPI(_ value: Any) -> Any {
     return value
 }
 
-func dumpAPI(_ mode: String) throws {
-    let derived = mode == "dump" ? "/tmp/dd" : "/tmp/dd-\(mode)"
+enum DumpMode {
+    case dump, current, baseline
 
-    if mode == "baseline" {
-        try run("git", ["worktree", "add", "/tmp/baseline", required("BASE_SHA")])
+    func exportAPI() throws {
+        let derived =
+            switch self {
+            case .dump:
+                "/tmp/dd"
+            case .current:
+                "/tmp/dd-current"
+            case .baseline:
+                "/tmp/dd-baseline"
+            }
 
-        guard files.changeCurrentDirectoryPath("/tmp/baseline") else {
-            throw Failure("Cannot open the baseline checkout")
+        if self == .baseline {
+            try run("git", ["worktree", "add", "/tmp/baseline", required("BASE_SHA")])
+
+            guard files.changeCurrentDirectoryPath("/tmp/baseline") else {
+                throw Failure("Cannot open the baseline checkout")
+            }
         }
-    }
 
-    do {
-        try run(
-            "xcodebuild",
-            packageArguments + [
-                "-destination", "generic/platform=iOS Simulator",
-                "-derivedDataPath", derived, "-quiet", "build",
-            ])
-    } catch {
-        if mode == "baseline" {
-            throw Failure("Base build failed. Fix the base or acknowledge it with api-baseline-unbuildable.")
+        do {
+            try run(
+                "xcodebuild",
+                packageArguments + [
+                    "-destination", "generic/platform=iOS Simulator",
+                    "-derivedDataPath", derived, "-quiet", "build",
+                ])
+        } catch {
+            if self == .baseline {
+                throw Failure("Base build failed. Fix the base or acknowledge it with api-baseline-unbuildable.")
+            }
+
+            throw error
         }
 
-        throw error
+        let manifest: Manifest = try decode(read("swift", ["package", "dump-package"]))
+        let dump = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? files.removeItem(at: dump) }
+
+        let arguments = try manifest.arguments(derived: derived)
+        try run("xcrun", ["swift-api-digester", "-dump-sdk", "-o", dump.path] + arguments)
+
+        let raw = try JSONSerialization.jsonObject(with: Data(contentsOf: dump))
+
+        let filtered = publicAPI(raw)
+
+        let root = (filtered as? Object)?["ABIRoot"] as? Object
+        let children = root?["children"] as? [Object] ?? []
+
+        guard children.contains(where: { $0["declKind"] as? String != "Import" }) else {
+            throw Failure("The public API dump is empty.")
+        }
+
+        let path = self == .current ? "/tmp/current.json" : "/tmp/baseline.json"
+        try JSONSerialization.data(withJSONObject: filtered).write(to: URL(fileURLWithPath: path))
     }
-
-    let manifest: Manifest = try decode(read("swift", ["package", "dump-package"]))
-    let dump = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    defer { try? files.removeItem(at: dump) }
-
-    let arguments = try manifest.arguments(derived: derived)
-    try run("xcrun", ["swift-api-digester", "-dump-sdk", "-o", dump.path] + arguments)
-
-    let raw = try JSONSerialization.jsonObject(with: Data(contentsOf: dump))
-
-    let filtered = publicAPI(raw)
-
-    let root = (filtered as? Object)?["ABIRoot"] as? Object
-    let children = root?["children"] as? [Object] ?? []
-
-    guard children.contains(where: { $0["declKind"] as? String != "Import" }) else {
-        throw Failure("The public API dump is empty.")
-    }
-
-    let path = mode == "current" ? "/tmp/current.json" : "/tmp/baseline.json"
-    try JSONSerialization.data(withJSONObject: filtered).write(to: URL(fileURLWithPath: path))
 }

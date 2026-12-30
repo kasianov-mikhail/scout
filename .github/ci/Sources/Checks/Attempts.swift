@@ -1,28 +1,34 @@
 import Foundation
 
-// An attempt can finish without a runner. A successful job status alone also
-// covers failures tolerated by continue-on-error, so require a real step outcome.
-func verifyAttempts(_ checks: [String: Check]) throws {
-    for name in ["first", "second", "third"] {
-        guard let check = checks[name], check.result != "skipped" else {
-            throw Failure("Missing \(name) attempt.")
-        }
+enum Attempt: String, CaseIterable {
+    case first, second, third
 
-        let outcome = check.outputs?["outcome"] ?? ""
+    // An attempt can finish without a runner. A successful job status alone also
+    // covers failures tolerated by continue-on-error, so require a real step outcome.
+    static func verify(_ checks: [String: Check]) throws {
+        for attempt in allCases {
+            let name = attempt.rawValue
 
-        switch outcome {
-        case "success":
-            guard check.result == "success" else {
-                throw Failure("The \(name) attempt did not finish successfully (\(check.result)).")
+            guard let check = checks[name], check.result != .skipped else {
+                throw Failure("Missing \(name) attempt.")
             }
 
-            return
-        case "", "skipped", "infrastructure":
-            print("The \(name) attempt returned no verdict (\(check.result)).")
-        default:
-            throw Failure("The \(name) attempt failed (\(outcome)). To retry, re-run the \(name) job.")
-        }
-    }
+            let outcome = check.outputs?["outcome"] ?? ""
 
-    throw Failure("No runner completed this check in three attempts.")
+            switch outcome {
+            case CheckStatus.success.rawValue:
+                guard check.result == .success else {
+                    throw Failure("The \(name) attempt did not finish successfully (\(check.result.rawValue)).")
+                }
+
+                return
+            case "", CheckStatus.skipped.rawValue, FailureKind.infrastructure.rawValue:
+                print("The \(name) attempt returned no verdict (\(check.result.rawValue)).")
+            default:
+                throw Failure("The \(name) attempt failed (\(outcome)). To retry, re-run the \(name) job.")
+            }
+        }
+
+        throw Failure("No runner completed this check in three attempts.")
+    }
 }

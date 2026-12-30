@@ -59,9 +59,6 @@ func ios(test: Bool) throws {
     }
 
     let temp = try required("RUNNER_TEMP")
-    let trace = env["TRACE_SQLITE"] == "true" ? Trace(temp: temp, device: device) : nil
-    defer { trace?.stop() }
-
     try loggedBuild(
         arguments + [
             "-parallel-testing-enabled", "NO", "-resultBundlePath", "/tmp/test.xcresult", "test-without-building",

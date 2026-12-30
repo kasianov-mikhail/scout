@@ -36,12 +36,13 @@ jobs:
       - id: contract
         if: inputs.check == 'contract'
         uses: ./.github/actions/contract
+        env:
+          TEST_RUNNER_SCOUT_SERVER_URL: http://127.0.0.1:8080
 
       - id: ios
         if: inputs.check == 'ios'
         uses: ./.github/actions/ios-tests
         with:
-          attempt: ${{ github.job }}
           ios: ${{ fromJSON(inputs.leg).ios }}
           device: ${{ fromJSON(inputs.leg).device }}
           configuration: ${{ fromJSON(inputs.leg).configuration }}

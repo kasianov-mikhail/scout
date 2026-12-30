@@ -30,59 +30,76 @@ extension Matrix {
     }
 }
 
+enum CheckStatus: String, Decodable {
+    case success, failure, skipped, cancelled, abandoned, unknown
+
+    init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer().decode(String.self)
+        self = CheckStatus(rawValue: value) ?? .unknown
+    }
+}
+
 struct Check: Decodable {
-    let result: String
+    let result: CheckStatus
     let outputs: [String: String]?
 }
 
-func gate(_ command: String, _ checks: [String: Check], draft: Bool = false) throws {
-    func require(_ key: String, allowingSkip: Bool = false) throws {
-        let result = checks[key]?.result ?? "missing"
+enum Gate: String {
+    case lint
+    case tests = "tests-gate"
+    case api = "api-gate"
+    case contract = "contract-gate"
 
-        if result == "abandoned", ["tests", "format", "api-breakage", "contract"].contains(key) {
-            return try RunJobs.current.verify(key, legs: checks["scope"]?.outputs?["legs"])
+    func verify(_ checks: [String: Check], draft: Bool = false) throws {
+        func require(_ key: String, allowingSkip: Bool = false) throws {
+            let result = checks[key]?.result
+
+            if result == .abandoned, ["tests", "format", "api-breakage", "contract"].contains(key) {
+                return try RunJobs.current.verify(key, legs: checks["scope"]?.outputs?["legs"])
+            }
+
+            guard result == .success || (allowingSkip && result == .skipped) else {
+                let status = result?.rawValue ?? "missing"
+                throw Failure("\(key) did not pass (\(status)). Re-run jobs that lost their runner or were cancelled.")
+            }
         }
 
-        guard result == "success" || (allowingSkip && result == "skipped") else {
-            throw Failure("\(key) did not pass (\(result)). Re-run jobs that lost their runner or were cancelled.")
-        }
-    }
+        if self == .contract {
+            try require("changes")
+            let unchanged = checks["changes"]?.outputs?["backend"] == "false"
 
-    if command == "contract-gate" {
-        try require("changes")
-        let unchanged = checks["changes"]?.outputs?["backend"] == "false"
-
-        try require("contract", allowingSkip: draft || unchanged)
-        return
-    }
-
-    try require("scope")
-    let scope = checks["scope"]?.outputs
-
-    if draft || scope?["code"] == "false" {
-        return print("Draft or no code changes.")
-    }
-
-    guard scope?["code"] == "true" else {
-        throw Failure("Missing code change verdict.")
-    }
-
-    if command == "lint" {
-        return try require("format")
-    }
-
-    try require("lint")
-    try require("model-versions", allowingSkip: command == "tests-gate")
-
-    if command == "tests-gate" {
-        for leg in try Matrix.configured where leg.preview == true {
-            print("iOS \(leg.ios) is a preview and may fail.")
+            try require("contract", allowingSkip: draft || unchanged)
+            return
         }
 
-        try require("tests")
-    } else if scope?["api"] != "false" {
-        try require("api-breakage")
-    }
+        try require("scope")
+        let scope = checks["scope"]?.outputs
 
-    print("Gate passes.")
+        if draft || scope?["code"] == "false" {
+            return print("Draft or no code changes.")
+        }
+
+        guard scope?["code"] == "true" else {
+            throw Failure("Missing code change verdict.")
+        }
+
+        if self == .lint {
+            return try require("format")
+        }
+
+        try require("lint")
+        try require("model-versions", allowingSkip: self == .tests)
+
+        if self == .tests {
+            for leg in try Matrix.configured where leg.preview == true {
+                print("iOS \(leg.ios) is a preview and may fail.")
+            }
+
+            try require("tests")
+        } else if scope?["api"] != "false" {
+            try require("api-breakage")
+        }
+
+        print("Gate passes.")
+    }
 }

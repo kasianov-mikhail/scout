@@ -10,9 +10,9 @@ enum WorkflowEvent: String {
     var configuration: String {
         switch self {
         case .pullRequest, .push:
-            return "Debug"
+            "Debug"
         case .workflowDispatch, .repositoryDispatch, .schedule:
-            return "Release"
+            "Release"
         }
     }
 
@@ -29,69 +29,82 @@ enum WorkflowEvent: String {
             throw Failure("The iOS matrix needs a non-preview version.")
         }
 
-        switch self {
+        return switch self {
         case .pullRequest:
-            return versions.filter { $0 == minimum || $0 == latest }
+            versions.filter { $0 == minimum || $0 == latest }
         case .push:
-            return [latest]
+            [latest]
         case .workflowDispatch, .repositoryDispatch, .schedule:
-            return versions
-        }
-    }
-}
-
-func detectChanges(server: Bool) throws {
-    let name = try required("GITHUB_EVENT_NAME")
-
-    guard let event = WorkflowEvent(rawValue: name) else {
-        throw Failure("Unknown workflow event: \(name)")
-    }
-
-    let paths = try changedPaths(event: event)
-
-    if server {
-        let filter = try NSRegularExpression(pattern: required("PATTERN"))
-
-        try output("backend", String(paths?.contains(where: filter.matchesPath) ?? true))
-        return
-    }
-
-    let source = try NSRegularExpression(pattern: #"^(Sources/|Package(@swift-[0-9.]+)?\.swift$|\.github/)"#)
-    let api = paths?.contains(where: source.matchesPath) ?? true
-    let tests = paths?.contains { $0.hasPrefix("Tests/") || $0 == ".swift-format" } ?? false
-
-    try output("code", String(api || tests))
-    try output("api", String(api))
-    try output("legs", json(Matrix(for: event, legs: Matrix.configured)))
-}
-
-// A missing comparison must run all checks, unlike an empty diff.
-func changedPaths(event: WorkflowEvent) throws -> [String]? {
-    let base: String
-    let head: String
-
-    switch event {
-    case .pullRequest:
-        base = try required("BASE_SHA")
-        head = try required("HEAD_SHA")
-    case .push:
-        base = env["BEFORE_SHA"] ?? ""
-        head = "HEAD"
-    case .workflowDispatch, .repositoryDispatch, .schedule:
-        return nil
-    }
-
-    for revision in [base, head] {
-        guard !revision.isEmpty, (try? read("git", ["cat-file", "-e", "\(revision)^{commit}"])) != nil else {
-            return nil
+            versions
         }
     }
 
-    let diff = try read("git", ["diff", "--name-only", "--no-renames", "-z", "\(base)...\(head)"])
-    let paths = diff.split(separator: "\0").map(String.init)
-    print(paths.joined(separator: "\n"))
+    static var current: WorkflowEvent {
+        get throws {
+            let name = try required("GITHUB_EVENT_NAME")
 
-    return paths
+            guard let event = WorkflowEvent(rawValue: name) else {
+                throw Failure("Unknown workflow event: \(name)")
+            }
+
+            return event
+        }
+    }
+
+    func detectChanges(server: Bool) throws {
+        let paths = try changedPaths
+
+        if server {
+            let filter = try NSRegularExpression(pattern: required("PATTERN"))
+
+            try output("backend", String(paths?.contains(where: filter.matchesPath) ?? true))
+            return
+        }
+
+        let source = try NSRegularExpression(pattern: #"^(Sources/|Package(@swift-[0-9.]+)?\.swift$|\.github/)"#)
+        let api = paths?.contains(where: source.matchesPath) ?? true
+        let tests = paths?.contains { $0.hasPrefix("Tests/") || $0 == ".swift-format" } ?? false
+
+        try output("code", String(api || tests))
+        try output("api", String(api))
+        try output("legs", json(Matrix(for: self, legs: Matrix.configured)))
+    }
+
+    // A missing comparison must run all checks, unlike an empty diff.
+    var changedPaths: [String]? {
+        get throws {
+            let base: String
+            let head: String
+
+            switch self {
+            case .pullRequest:
+                base = try required("BASE_SHA")
+                head = try required("HEAD_SHA")
+            case .push:
+                base = env["BEFORE_SHA"] ?? ""
+                head = "HEAD"
+            case .workflowDispatch, .repositoryDispatch, .schedule:
+                return nil
+            }
+
+            for revision in [base, head] {
+                guard !revision.isEmpty else {
+                    return nil
+                }
+                do {
+                    _ = try read("git", ["cat-file", "-e", "\(revision)^{commit}"])
+                } catch {
+                    return nil
+                }
+            }
+
+            let diff = try read("git", ["diff", "--name-only", "--no-renames", "-z", "\(base)...\(head)"])
+            let paths = diff.split(separator: "\0").map(String.init)
+            print(paths.joined(separator: "\n"))
+
+            return paths
+        }
+    }
 }
 
 extension NSRegularExpression {

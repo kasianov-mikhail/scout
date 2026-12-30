@@ -40,8 +40,6 @@ runs:
         key: ${{ steps.server-build.outputs.cache-primary-key }}
 
     - name: Run contract tests
-      env:
-        TEST_RUNNER_SCOUT_SERVER_URL: http://127.0.0.1:8080
       shell: sh
       run: swift run --package-path .github/ci ci contract
 
