@@ -6,6 +6,7 @@
 // https://opensource.org/licenses/MIT.
 
 import ConnectorSupport
+import CoreData
 import Foundation
 import ScoutDB
 import ScoutDBTesting
@@ -75,6 +76,46 @@ struct NativeActivityTests {
         #expect(cloud.requests.total == 3)
     }
 
+    @MainActor
+    @Test("Visit and gap survive either delivery order and replay", arguments: [false, true])
+    func visitGapDelivery(gapFirst: Bool) async throws {
+        let context = NSManagedObjectContext.inMemoryContext()
+        let date = day(1)
+        let device = DeviceEntry.stub(date: date, in: context)
+        let install = InstallEntry.stub(date: date, device: device, in: context)
+        let launch = LaunchEntry.stub(date: date, install: install, in: context)
+        try VisitEntry.Trigger(launchID: launch.launchID, date: date).execute(in: context)
+
+        let visit = try #require(context.fetchAll(VisitEntry.self).first)
+        let gap = try #require(context.fetchAll(VisitGapEntry.self).first)
+        let first = gapFirst ? gap.record : visit.record
+        let second = gapFirst ? visit.record : gap.record
+        let database = try await makeDatabase(cloud: ScoutDBTesting.InMemoryDatabase(), records: [first])
+        try await database.write(records: [second])
+        try await database.write(records: [visit.record, gap.record])
+
+        let store = try await database.resolve()
+        for record in [first, second] {
+            let saved = try await store.fetch(entity: record.recordType, uuids: [record.recordID])
+            #expect(saved.map(\.uuid) == [record.recordID])
+        }
+        let points = try await database.activity(in: date..<day(2))
+        #expect(points.map(\.dau) == [1])
+    }
+
+    @Test("A legacy gap and a later prefixed gap contribute to the same activity series")
+    func legacyGap() async throws {
+        let old = Visit(device: 0, offset: 0, gap: 30)
+        let legacy = Record(recordType: VisitGapEntry.recordType, recordID: old.visitRecord.recordID, fields: old.gapRecord.fields)
+        let database = try await makeDatabase(cloud: ScoutDBTesting.InMemoryDatabase(), records: [legacy])
+        let next = Visit(device: 0, offset: 1, gap: 1)
+        try await database.write(records: [next.visitRecord, next.gapRecord])
+
+        let points = try await database.activity(in: day(0)..<day(2))
+        #expect(points.map(\.dau) == [1, 1])
+        #expect(points.map(\.mau) == [1, 1])
+    }
+
     @Test("Visits and sessions cannot fill an empty gap series")
     func missingGaps() async throws {
         let visit = Visit(device: 0, offset: 0, gap: 30)
@@ -130,7 +171,7 @@ private struct Visit {
     }
 
     private func gapRecord(gap: Int) -> Record {
-        var record = Record(recordType: VisitGapEntry.recordType, recordID: "device-\(device)-\(offset)")
+        var record = Record(recordType: VisitGapEntry.recordType, recordID: "gap-device-\(device)-\(offset)")
         record["date"] = date
         record["gap"] = String(gap)
         record["app_version"] = "2.0"

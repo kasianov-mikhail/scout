@@ -20,7 +20,7 @@ package final class VisitGapEntry: LaunchScopeEntry {
 
 extension VisitGapEntry: RecordEncodable {
     package var record: Record {
-        let recordName = "\(deviceID?.uuidString ?? "")-\(day?.millisecondsSince1970 ?? 0)"
+        let recordName = "gap-\(deviceID?.uuidString ?? "")-\(day?.millisecondsSince1970 ?? 0)"
         var record = Record(recordType: Self.recordType, recordID: recordName)
 
         record["date"] = date
