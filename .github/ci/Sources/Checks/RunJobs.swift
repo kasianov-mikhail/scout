@@ -1,7 +1,7 @@
 import Foundation
 
-// An unassigned runner can leave a reusable workflow "abandoned" even after
-// its retry passes. Check every required leg before accepting that result.
+// Runner loss or a timeout can leave the aggregate abandoned or cancelled
+// after a retry passes. Require evidence for every required leg.
 struct RunJobs: Decodable {
     struct Job: Decodable {
         let name: String
@@ -18,12 +18,15 @@ struct RunJobs: Decodable {
         }
     }
 
-    func verify(_ check: String, legs: String? = nil) throws {
+    func verify(_ check: String, matrix: Matrix? = nil) throws {
         guard check == "tests" else {
             return try verifyLeg(check)
         }
 
-        let matrix: Matrix = try decode(legs ?? "")
+        guard let matrix else {
+            throw Failure("Missing iOS matrix.")
+        }
+
         let preview = matrix.include.filter { $0.preview == true }.map(\.ios)
         let versions = matrix.ios.filter { !preview.contains($0) }
 

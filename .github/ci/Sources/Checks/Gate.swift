@@ -6,12 +6,13 @@ enum Gate: String {
     case api = "api-gate"
     case contract = "contract-gate"
 
-    func verify(_ checks: [String: Check], draft: Bool = false) throws {
-        func require(_ key: String, allowingSkip: Bool = false) throws {
+    func verify(_ checks: [String: Check], draft: Bool = false, jobs: () throws -> RunJobs = { try RunJobs.current }) throws {
+        func require(_ key: String, allowingSkip: Bool = false, matrix: Matrix? = nil) throws {
             let result = checks[key]?.result
+            let interrupted = result == .abandoned || result == .cancelled
 
-            if result == .abandoned, ["tests", "format", "api-breakage", "contract"].contains(key) {
-                return try RunJobs.current.verify(key, legs: checks["scope"]?.outputs?["legs"])
+            if interrupted, ["tests", "format", "api-breakage", "contract"].contains(key) {
+                return try jobs().verify(key, matrix: matrix)
             }
 
             guard result == .success || (allowingSkip && result == .skipped) else {
@@ -47,11 +48,13 @@ enum Gate: String {
         try require("model-versions", allowingSkip: self == .tests)
 
         if self == .tests {
-            for leg in try Matrix.configured where leg.preview == true {
+            let matrix: Matrix = try decode(scope?["legs"] ?? "")
+
+            for leg in matrix.include where leg.preview == true {
                 print("iOS \(leg.ios) is a preview and may fail.")
             }
 
-            try require("tests")
+            try require("tests", matrix: matrix)
         } else if scope?["api"] != "false" {
             try require("api-breakage")
         }
