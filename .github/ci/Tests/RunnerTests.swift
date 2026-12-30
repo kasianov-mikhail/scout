@@ -3,14 +3,20 @@ import XCTest
 @testable import ci
 
 final class RunnerTests: XCTestCase {
+    func testContractRequiresPassingTests() throws {
+        XCTAssertThrowsError(try TestSummary(passedTests: nil, failedTests: nil).verifyContract())
+        XCTAssertThrowsError(try TestSummary(passedTests: 0, failedTests: 0).verifyContract())
+        try TestSummary(passedTests: 1, failedTests: 0).verifyContract()
+    }
+
     func testRunnerFailures() {
         let timeout = "  xctest (123) encountered an error (The test runner hung before establishing connection.)\n"
-        XCTAssertNil(failureKind(build: "success", test: "success", failed: 0, log: ""))
-        XCTAssertEqual(failureKind(build: "failure", test: "skipped", failed: 0, log: ""), "build")
-        XCTAssertEqual(failureKind(build: "success", test: "failure", failed: 0, log: ""), "infrastructure")
-        XCTAssertEqual(failureKind(build: "success", test: "failure", failed: 1, log: timeout), "infrastructure")
-        XCTAssertEqual(failureKind(build: "success", test: "failure", failed: 2, log: timeout), "test")
-        XCTAssertEqual(failureKind(build: "success", test: "failure", failed: 1, log: "other"), "test")
+        XCTAssertNil(FailureKind(build: .success, test: .success, failed: 0, log: ""))
+        XCTAssertEqual(FailureKind(build: .failure, test: .skipped, failed: 0, log: ""), .build)
+        XCTAssertEqual(FailureKind(build: .success, test: .failure, failed: 0, log: ""), .infrastructure)
+        XCTAssertEqual(FailureKind(build: .success, test: .failure, failed: 1, log: timeout), .infrastructure)
+        XCTAssertEqual(FailureKind(build: .success, test: .failure, failed: 2, log: timeout), .test)
+        XCTAssertEqual(FailureKind(build: .success, test: .failure, failed: 1, log: "other"), .test)
     }
 
     func testSimulatorSelection() throws {
@@ -25,14 +31,5 @@ final class RunnerTests: XCTestCase {
         XCTAssertEqual(list.identifier(ios: "17", device: "phone"), "b")
         XCTAssertNil(list.identifier(ios: "17", device: "tablet"))
         XCTAssertNil(list.identifier(ios: "1", device: "phone"))
-    }
-
-    func testTraceFilters() throws {
-        let event = #"{"event":{"unlink":{"target":{"path":"/ScoutTests/Seed.sqlite"}}},"process":{"audit_token":{"pid":42}}}"#
-        let record = try XCTUnwrap(endpointEvent(event))
-        XCTAssertTrue(record.contains("\"pid\":42"))
-        XCTAssertNil(endpointEvent(event.replacingOccurrences(of: "ScoutTests", with: "Other")))
-        XCTAssertNil(kernelEvent("read ScoutModel.sqlite"))
-        XCTAssertNotNil(kernelEvent("unlink ScoutModel.sqlite"))
     }
 }

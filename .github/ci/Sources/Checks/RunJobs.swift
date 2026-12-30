@@ -5,7 +5,7 @@ import Foundation
 struct RunJobs: Decodable {
     struct Job: Decodable {
         let name: String
-        let conclusion: String?
+        let conclusion: CheckStatus?
     }
 
     let jobs: [Job]
@@ -18,12 +18,15 @@ struct RunJobs: Decodable {
         }
     }
 
-    func verify(_ check: String, legs: String? = nil) throws {
+    func verify(_ check: String, matrix: Matrix? = nil) throws {
         guard check == "tests" else {
             return try verifyLeg(check)
         }
 
-        let matrix: Matrix = try decode(legs ?? "")
+        guard let matrix else {
+            throw Failure("Missing iOS matrix.")
+        }
+
         let preview = matrix.include.filter { $0.preview == true }.map(\.ios)
         let versions = matrix.ios.filter { !preview.contains($0) }
 
@@ -39,13 +42,13 @@ struct RunJobs: Decodable {
     }
 
     private func verifyLeg(_ name: String) throws {
-        func result(_ attempt: String) -> String? {
-            jobs.first { $0.name == "\(name) / \(attempt)" }?.conclusion
+        func result(_ suffix: String) -> CheckStatus? {
+            jobs.first { $0.name == "\(name) / \(suffix)" }?.conclusion
         }
 
         let verdict = result("verdict")
 
-        guard verdict == "success" || (verdict == "skipped" && result("first") == "success") else {
+        guard verdict == .success || (verdict == .skipped && result(Attempt.first.rawValue) == .success) else {
             throw Failure("No successful result for \(name) after runner loss.")
         }
 

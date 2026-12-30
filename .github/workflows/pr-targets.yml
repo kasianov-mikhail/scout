@@ -37,5 +37,6 @@ jobs:
 
       - name: Update required check targets
         env:
+          RULESET_ID: '30118479'
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: swift run --package-path .github/ci ci protect

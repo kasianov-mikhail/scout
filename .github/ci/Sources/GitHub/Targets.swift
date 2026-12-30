@@ -20,7 +20,7 @@ func targets() throws {
 typealias Object = [String: Any]
 
 func protect() throws {
-    let path = "rulesets/30118479"
+    let path = "rulesets/\(try required("RULESET_ID"))"
 
     let data = Data(try github(path).utf8)
     let targets: [String] = try decode(String(contentsOfFile: "targets.json", encoding: .utf8))

@@ -2,9 +2,6 @@ name: iOS tests
 description: Boots a simulator runtime and runs the Scout test bundle on it.
 
 inputs:
-  attempt:
-    description: Attempt within this workflow run.
-    required: true
   ios:
     description: Major iOS version to test against.
     required: true
@@ -54,21 +51,8 @@ runs:
       shell: sh
       env:
         CONFIGURATION: ${{ inputs.configuration }}
-        TRACE_SQLITE: ${{ github.event_name == 'pull_request' && inputs.runtime == '17.5' }}
         DEVICE_ID: ${{ steps.sim.outputs.udid }}
       run: swift run --package-path .github/ci ci test
-
-    - name: Save SQLite failure diagnostics
-      if: ${{ !cancelled() && github.event_name == 'pull_request' && inputs.runtime == '17.5' && steps.test.outcome == 'failure' }}
-      continue-on-error: true
-      uses: actions/upload-artifact@v4
-      with:
-        name: sqlite-ios-17.5-${{ inputs.configuration }}-attempt-${{ github.run_attempt }}-${{ inputs.attempt }}
-        path: |
-          ${{ runner.temp }}/scout-sqlite/*.log
-          ${{ runner.temp }}/scout-sqlite/*.jsonl
-          ${{ runner.temp }}/scout-ios-tests.log
-        retention-days: 7
 
     # A failing test and a dead runner both leave xcodebuild with exit 65, so the bundle below tells them apart.
     - name: Classify the leg

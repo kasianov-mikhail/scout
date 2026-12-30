@@ -3,55 +3,78 @@ import XCTest
 @testable import ci
 
 final class ChecksTests: XCTestCase {
-    let success = Check(result: "success", outputs: nil)
-    let skipped = Check(result: "skipped", outputs: nil)
-    let failed = Check(result: "failure", outputs: nil)
+    let success = Check(result: .success, outputs: nil)
+    let skipped = Check(result: .skipped, outputs: nil)
+    let failed = Check(result: .failure, outputs: nil)
+
+    func testEventsWithoutDiffRunAllChecks() throws {
+        for event in [WorkflowEvent.workflowDispatch, .repositoryDispatch, .schedule] {
+            XCTAssertNil(try event.changedPaths)
+        }
+    }
 
     func testMatrix() throws {
-        let versions = [16, 17, 18, 26, 27]
-        let legs = versions.map { Matrix.Leg(ios: $0, os: "mac", device: "phone", runtime: nil, preview: nil) }
-        let matrix = Matrix(configuration: [], ios: versions, include: legs)
-
-        for (event, expected) in [("pull_request", [16, 26]), ("push", [26])] {
-            let selected = matrix.filtered(for: event)
-            XCTAssertEqual(selected.ios, expected)
-            XCTAssertEqual(selected.include.map(\.ios), selected.ios)
-            XCTAssertEqual(selected.configuration, ["Debug"])
+        let legs = [20, 19, 21, 22].map {
+            Matrix.Leg(ios: $0, os: "mac", device: "phone", runtime: nil, preview: $0 == 22, minutes: nil)
         }
 
-        let release = matrix.filtered(for: "workflow_dispatch")
-        XCTAssertEqual(release.ios, versions)
-        XCTAssertEqual(release.include.map(\.ios), versions)
+        let pullRequest = try Matrix(for: .pullRequest, legs: legs)
+        XCTAssertEqual(pullRequest.ios, [19, 21])
+        XCTAssertEqual(pullRequest.include.map(\.ios), pullRequest.ios)
+        XCTAssertEqual(pullRequest.configuration, ["Debug"])
+
+        let push = try Matrix(for: .push, legs: legs)
+        XCTAssertEqual(push.ios, [21])
+        XCTAssertEqual(push.include.map(\.ios), push.ios)
+        XCTAssertEqual(push.configuration, ["Debug"])
+
+        let release = try Matrix(for: .workflowDispatch, legs: legs)
+        XCTAssertEqual(release.ios, legs.map(\.ios))
+        XCTAssertEqual(release.include.map(\.ios), release.ios)
         XCTAssertEqual(release.configuration, ["Release"])
     }
 
+    func testSingleStableVersionRunsOnce() throws {
+        let leg = Matrix.Leg(ios: 20, os: "mac", device: "phone", runtime: nil, preview: nil, minutes: nil)
+
+        XCTAssertEqual(try Matrix(for: .pullRequest, legs: [leg]).ios, [20])
+        XCTAssertThrowsError(try Matrix(for: .push, legs: [leg, leg]))
+    }
+
+    func testPreviewCannotReplaceStableCoverage() {
+        let preview = Matrix.Leg(ios: 21, os: "mac", device: "phone", runtime: nil, preview: true, minutes: nil)
+
+        XCTAssertThrowsError(try Matrix(for: .workflowDispatch, legs: [preview]))
+        XCTAssertThrowsError(try Matrix(for: .pullRequest, legs: []))
+    }
+
     func testDraftStillRequiresScope() {
-        XCTAssertThrowsError(try gate("tests-gate", ["scope": failed], draft: true))
-        XCTAssertNoThrow(try gate("tests-gate", ["scope": success], draft: true))
+        XCTAssertThrowsError(try Gate.tests.verify(["scope": failed], draft: true))
+        XCTAssertNoThrow(try Gate.tests.verify(["scope": success], draft: true))
     }
 
     func testAPIGate() {
         var checks = ["lint": success, "model-versions": success]
-        checks["scope"] = Check(result: "success", outputs: ["code": "true", "api": "false"])
-        XCTAssertNoThrow(try gate("api-gate", checks))
-        checks["scope"] = Check(result: "success", outputs: ["code": "true", "api": "true"])
-        XCTAssertThrowsError(try gate("api-gate", checks))
+        checks["scope"] = Check(result: .success, outputs: ["code": "true", "api": "false"])
+        XCTAssertNoThrow(try Gate.api.verify(checks))
+        checks["scope"] = Check(result: .success, outputs: ["code": "true", "api": "true"])
+        XCTAssertThrowsError(try Gate.api.verify(checks))
         checks["api-breakage"] = success
-        XCTAssertNoThrow(try gate("api-gate", checks))
+        XCTAssertNoThrow(try Gate.api.verify(checks))
         checks["model-versions"] = skipped
-        XCTAssertThrowsError(try gate("api-gate", checks))
+        XCTAssertThrowsError(try Gate.api.verify(checks))
     }
 
     func testContractGate() {
-        let unchanged = Check(result: "success", outputs: ["backend": "false"])
-        let changed = Check(result: "success", outputs: ["backend": "true"])
+        let unchanged = Check(result: .success, outputs: ["backend": "false"])
+        let changed = Check(result: .success, outputs: ["backend": "true"])
 
-        XCTAssertNoThrow(try gate("contract-gate", ["changes": unchanged, "contract": skipped]))
-        XCTAssertNoThrow(try gate("contract-gate", ["changes": changed, "contract": skipped], draft: true))
-        XCTAssertThrowsError(try gate("contract-gate", ["changes": changed, "contract": skipped]))
-        XCTAssertThrowsError(try gate("contract-gate", ["changes": success, "contract": skipped]))
-        XCTAssertThrowsError(try gate("contract-gate", ["changes": failed, "contract": skipped]))
-        XCTAssertThrowsError(try gate("contract-gate", ["changes": success, "contract": failed]))
+        XCTAssertNoThrow(try Gate.contract.verify(["changes": unchanged, "contract": skipped]))
+        XCTAssertNoThrow(try Gate.contract.verify(["changes": changed, "contract": skipped], draft: true))
+        XCTAssertThrowsError(try Gate.contract.verify(["changes": changed, "contract": skipped]))
+        XCTAssertThrowsError(try Gate.contract.verify(["changes": success, "contract": skipped]))
+        XCTAssertThrowsError(try Gate.contract.verify(["changes": failed, "contract": skipped]))
+        XCTAssertThrowsError(try Gate.contract.verify(["changes": success, "contract": failed]))
     }
 
     func testModels() {
