@@ -43,7 +43,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-log.git", from: "1.11.0"),
         .package(url: "https://github.com/apple/swift-metrics.git", from: "2.4.0"),
         scoutDBSeedPath.map { .package(name: "scout-db", path: $0) }
-            ?? .package(url: "https://github.com/kasianov-mikhail/scout-db.git", from: "0.6.0"),
+            ?? .package(url: "https://github.com/kasianov-mikhail/scout-db.git", "0.7.0"..<"0.8.0"),
     ],
     targets: [
         .target(
