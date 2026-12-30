@@ -22,6 +22,7 @@ final class ScoutMergePolicy: NSMergePolicy {
             }
 
             let snapshot = conflict.persistedSnapshot ?? conflict.cachedSnapshot
+
             if let stored = snapshot?["eventCount"] as? NSNumber {
                 session.eventCount = NSNumber(value: stored.int64Value + (count.int64Value - original.int64Value))
             }
@@ -32,6 +33,24 @@ final class ScoutMergePolicy: NSMergePolicy {
         }
 
         try super.resolve(optimisticLockingConflicts: conflicts)
+
+        // Requeue can write the same values the sender originally read. Restore it after the property merge.
+        for conflict in conflicts {
+            guard let delivery = conflict.sourceObject as? DeliveryEntry, !delivery.isDeleted else {
+                continue
+            }
+
+            let stored = conflict.persistedSnapshot ?? conflict.cachedSnapshot
+
+            if isRequeued(conflict.objectSnapshot) || isRequeued(stored) {
+                delivery.isPending = true
+                delivery.attempts = 0
+            }
+        }
+    }
+
+    private func isRequeued(_ snapshot: [String: Any]?) -> Bool {
+        snapshot?["isPending"] as? Bool == true && snapshot?["attempts"] as? Int == 0
     }
 
     override func resolve(constraintConflicts conflicts: [NSConstraintConflict]) throws {
@@ -41,6 +60,7 @@ final class ScoutMergePolicy: NSMergePolicy {
             if let sessions = donors as? [SessionEntry] {
                 let counts = sessions.compactMap { $0.eventCount?.int64Value }
                 let total = counts.count == sessions.count ? NSNumber(value: counts.reduce(0, +)) : nil
+
                 if let saved = conflict.databaseObject as? SessionEntry, saved.endDate != nil, let total, total != saved.eventCount {
                     saved.requeue()
                 }
