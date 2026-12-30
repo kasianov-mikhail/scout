@@ -1,7 +1,7 @@
 import Foundation
 
-// An unassigned runner can leave a reusable workflow "abandoned" even after
-// its retry passes. Check every required leg before accepting that result.
+// Runner loss or a timeout can leave the aggregate abandoned or cancelled
+// after a retry passes. Require evidence for every required leg.
 struct RunJobs: Decodable {
     struct Job: Decodable {
         let name: String

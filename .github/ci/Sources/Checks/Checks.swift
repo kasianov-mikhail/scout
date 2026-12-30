@@ -41,12 +41,13 @@ struct Check: Decodable {
     let outputs: [String: String]?
 }
 
-func gate(_ command: String, _ checks: [String: Check], draft: Bool = false) throws {
+func gate(_ command: String, _ checks: [String: Check], draft: Bool = false, jobs: () throws -> RunJobs = { try RunJobs.current }) throws {
     func require(_ key: String, allowingSkip: Bool = false) throws {
         let result = checks[key]?.result ?? "missing"
 
-        if result == "abandoned", ["tests", "format", "api-breakage", "contract"].contains(key) {
-            return try RunJobs.current.verify(key, legs: checks["scope"]?.outputs?["legs"])
+        let interrupted = result == "abandoned" || result == "cancelled"
+        if interrupted, ["tests", "format", "api-breakage", "contract"].contains(key) {
+            return try jobs().verify(key, legs: checks["scope"]?.outputs?["legs"])
         }
 
         guard result == "success" || (allowingSkip && result == "skipped") else {

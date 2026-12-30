@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: kasianov-mikhail/scout-demo
-          ref: 9ef54396e30f3065c4950c6ff2cdfb299eb4b220
+          ref: 30c150749f8f3cad73724110924a54b225a43dcf
           path: retry
           persist-credentials: false
           sparse-checkout: .github/scripts
