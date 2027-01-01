@@ -147,24 +147,6 @@ public struct DemoStartView: View {
     }
 }
 
-struct DemoDay {
-    enum Tone {
-        case danger
-        case outage
-    }
-
-    struct Highlight {
-        let range: ClosedRange<Int>
-        let tone: Tone
-    }
-
-    let story: DemoStory
-    let title: String
-    let detail: String
-    let bars: [CGFloat]
-    let highlight: Highlight?
-}
-
 #Preview("Demo Start") {
     DemoStartView()
 }

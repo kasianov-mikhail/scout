@@ -19,17 +19,6 @@ extension RecordSender {
     }
 }
 
-package protocol TransientFailure: Error {
-    var isTransient: Bool { get }
-    var misconfiguration: String? { get }
-}
-
-extension TransientFailure {
-    package var misconfiguration: String? {
-        nil
-    }
-}
-
 private struct Outcome {
     var delivered: [Int] = []
     var rejected: [Int: any Error] = [:]

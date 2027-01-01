@@ -39,13 +39,6 @@ struct ReleaseTileValue {
     let footer: String?
 }
 
-enum ReleaseChart {
-    case zones(Double)
-    case progress(Double)
-    case bars([Int], Color?)
-    case segments([Double])
-}
-
 struct ReleaseHangRate {
     let value: String
     let change: String?

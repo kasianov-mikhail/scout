@@ -47,30 +47,3 @@ private func run(_ action: ActionTable.Action) async {
         print("Failed to run action: \(error)")
     }
 }
-
-package enum AppLifecycle {
-    package static var willEnterForeground: Notification.Name {
-        #if canImport(UIKit)
-            UIApplication.willEnterForegroundNotification
-        #else
-            NSApplication.willBecomeActiveNotification
-        #endif
-    }
-
-    @MainActor
-    static var isInForeground: Bool {
-        #if canImport(UIKit)
-            UIApplication.shared.applicationState != .background
-        #else
-            true
-        #endif
-    }
-
-    static var didEnterBackground: Notification.Name {
-        #if canImport(UIKit)
-            UIApplication.didEnterBackgroundNotification
-        #else
-            NSApplication.didResignActiveNotification
-        #endif
-    }
-}

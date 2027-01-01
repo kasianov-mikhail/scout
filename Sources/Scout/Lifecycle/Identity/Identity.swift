@@ -14,26 +14,3 @@ struct Identity: Sendable {
     let session: Protected<UUID>
     let foreground: Protected<Bool>
 }
-
-final class Protected<Value: Sendable>: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "scout.protected")
-
-    nonisolated(unsafe) private(set) var raw: Value
-
-    init(_ value: Value) {
-        raw = value
-    }
-
-    var current: Value {
-        get { queue.sync { raw } }
-        set { queue.sync { raw = newValue } }
-    }
-
-    @discardableResult
-    func mutate(_ transform: (inout Value) -> Void) -> Value {
-        queue.sync {
-            transform(&raw)
-            return raw
-        }
-    }
-}
