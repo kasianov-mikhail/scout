@@ -24,7 +24,7 @@ struct IncidentSummary {
         self.message = message ?? group.name
         self.meta = Self.metaText(label: label, version: group.firstAppVersion(in: breakdown), lastDate: group.lastDate)
         self.cards = cards
-        self.affected = breakdown?.affected ?? []
+        self.affected = breakdown?.affected(devices: group.affectedDevices, sessions: group.affectedSessions) ?? []
         self.frames = IncidentStackFrame.frames(from: stack)
         self.stackCaption = kind.stackCaption
     }

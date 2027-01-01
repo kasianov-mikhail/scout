@@ -13,12 +13,14 @@ struct IncidentAffected: Identifiable {
     let title: String
     let segments: [Segment]
     let usesDeviceNames: Bool
+    private let population: Int?
     private let ambiguousNames: Set<String>
 
-    init(title: String, segments: [Segment], usesDeviceNames: Bool = false) {
+    init(title: String, segments: [Segment], population: Int? = nil, usesDeviceNames: Bool = false) {
         self.title = title
         self.segments = segments
         self.usesDeviceNames = usesDeviceNames
+        self.population = population
 
         let names = usesDeviceNames ? segments.map { DeviceModel(identifier: $0.label).name } : []
         let grouped = Dictionary(grouping: names, by: { $0 })
@@ -43,10 +45,14 @@ struct IncidentAffected: Identifiable {
     }
 
     var subtitle: String {
-        let units = usesDeviceNames ? (total == 1 ? "device" : "devices") : (total == 1 ? "session" : "sessions")
+        let total = self.total
+        let population = max(self.population ?? total, total)
+        let unit = usesDeviceNames ? "device" : "session"
+        let units = population == 1 ? unit : "\(unit)s"
         let category = usesDeviceNames ? "model" : "version"
         let categories = segments.count == 1 ? category : "\(category)s"
-        return "\(total) \(units) in \(segments.count) \(categories)"
+        let coverage = population == total ? "\(total)" : "\(total) of \(population)"
+        return "\(coverage) \(units) in \(segments.count) \(categories)"
     }
 
     func label(for segment: Segment, disambiguate: Bool = false) -> String {

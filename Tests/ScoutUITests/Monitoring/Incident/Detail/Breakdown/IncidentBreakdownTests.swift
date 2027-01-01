@@ -63,4 +63,12 @@ struct IncidentBreakdownTests {
         #expect(Set(segments.map { category.label(for: $0) }).count == 1)
         #expect(Set(segments.map { category.label(for: $0, disambiguate: true) }).count == 2)
     }
+
+    @Test("The subtitle distinguishes labeled sessions from the group population")
+    func qualifiesPartialCoverage() {
+        let segments = IncidentBreakdown.segments(from: ["iOS 26.0"])
+        let category = IncidentAffected(title: "OS versions", segments: segments, population: 3)
+
+        #expect(category.subtitle == "1 of 3 sessions in 1 version")
+    }
 }

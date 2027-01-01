@@ -25,11 +25,16 @@ struct IncidentBreakdown: Equatable {
 }
 
 extension IncidentBreakdown {
-    var affected: [IncidentAffected] {
+    func affected(devices deviceCount: Int, sessions sessionCount: Int) -> [IncidentAffected] {
         [
-            IncidentAffected(title: IncidentAffected.titles[0], segments: devices, usesDeviceNames: true),
-            IncidentAffected(title: IncidentAffected.titles[1], segments: osVersions),
-            IncidentAffected(title: IncidentAffected.titles[2], segments: appVersions),
+            IncidentAffected(
+                title: IncidentAffected.titles[0],
+                segments: devices,
+                population: deviceCount,
+                usesDeviceNames: true
+            ),
+            IncidentAffected(title: IncidentAffected.titles[1], segments: osVersions, population: sessionCount),
+            IncidentAffected(title: IncidentAffected.titles[2], segments: appVersions, population: sessionCount),
         ]
     }
 

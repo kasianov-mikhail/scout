@@ -38,7 +38,7 @@ struct IncidentAffectedDetailView: View {
                 SectionGap()
 
                 if category.segments.isEmpty {
-                    Placeholder(text: "No \(category.title.lowercased()) recorded")
+                    Placeholder(text: "No \(category.title.lowercased()) available")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     ScrollView {
@@ -55,36 +55,45 @@ struct IncidentAffectedDetailView: View {
 
     private var tabs: some View {
         ScrollViewReader { proxy in
-            ScrollView(.horizontal) {
-                HStack(spacing: .space24) {
-                    ForEach(categories) { category in
-                        Button {
-                            categoryID = category.id
-                            selectedID = nil
-                        } label: {
-                            Text(verbatim: category.title)
-                                .font(.sansHeadline)
-                                .foregroundStyle(category.id == categoryID ? Color.textPrimary : Color.textPeriod)
-                                .fixedSize()
-                                .frame(height: .rowRegular)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.solid)
-                        .accessibilityAddTraits(category.id == categoryID ? .isSelected : [])
-                        .id(category.id)
+            Group {
+                if #available(iOS 17, macOS 14, *) {
+                    tabScrollView.defaultScrollAnchor(categoryID == categories.last?.id ? .trailing : .leading)
+                } else {
+                    tabScrollView.onAppear {
+                        DispatchQueue.main.async { proxy.scrollTo(categoryID, anchor: .center) }
                     }
                 }
-                .padding(.horizontal, .spaceGutter)
             }
-            .scrollIndicators(.hidden)
             .fadingEdge(width: .spaceGutter)
-            .onAppear { proxy.scrollTo(categoryID, anchor: .center) }
             .onChange(of: categoryID) { id in
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    proxy.scrollTo(id, anchor: .center)
-                }
+                withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo(id, anchor: .center) }
             }
         }
+    }
+
+    private var tabScrollView: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: .space24) {
+                ForEach(categories) { category in
+                    Button {
+                        categoryID = category.id
+                        selectedID = nil
+                    } label: {
+                        Text(verbatim: category.title)
+                            .font(.sansHeadline)
+                            .foregroundStyle(category.id == categoryID ? Color.textPrimary : Color.textPeriod)
+                            .fixedSize()
+                            .frame(height: .rowRegular)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.solid)
+                    .accessibilityAddTraits(category.id == categoryID ? .isSelected : [])
+                    .id(category.id)
+                }
+            }
+            .padding(.horizontal, .spaceGutter)
+        }
+        .scrollIndicators(.hidden)
     }
 
     private func breakdown(_ category: IncidentAffected) -> some View {
