@@ -8,54 +8,51 @@
 import SwiftUI
 
 struct SessionsPlaceholder: View {
-    let count: Int
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Section {
-                HStack(alignment: .bottom, spacing: count == 7 ? .space8 : .space2) {
-                    ForEach(0..<count, id: \.self) { index in
-                        SkeletonBar(height: CGFloat([58, 76, 67, 96, 85, 71, 58][index % 7]), delay: 0.02 * Double(index))
-                    }
+        VStack(spacing: 0) {
+            HStack(spacing: .space16) {
+                ForEach(0..<7, id: \.self) { index in
+                    SkeletonBar(height: 28, delay: Double(index) * 0.02)
                 }
-                .frame(height: 128, alignment: .bottom)
-
-                SkeletonBar(width: 128, height: 8, delay: 0.1)
-                    .matchingLineHeight(.monoCaption)
-                    .padding(.top, .space4)
-
-                SkeletonBar(width: 128, height: 8, delay: 0.1)
-                    .matchingLineHeight(.sansMicro)
-                    .padding(.top, .space12)
             }
+            .padding(.horizontal, .space20)
+            .frame(height: 142)
 
             Section {
-                Header(title: "Compare days") {
-                    SkeletonBar(width: 88, height: 8, delay: 0.1)
-                }
+                Header(title: "Sessions by hour")
+                Separator()
             } content: {
-                SkeletonBar(width: 76, height: 8, delay: 0.1)
-                    .matchingLineHeight(.sansMicro)
-
-                ForEach(["Sessions", "Users", "Sessions / user"], id: \.self) { title in
-                    VStack(alignment: .leading, spacing: .space6) {
-                        Text(verbatim: title).font(.sansCaptionStrong)
-
-                        SkeletonBar(width: 172, height: 8, delay: 0.15)
-                        SkeletonBar(width: 150, height: 8, delay: 0.2)
+                SkeletonBar(width: 88, height: 28, delay: 0.1)
+                    .frame(height: 43.5)
+                HStack(spacing: .space8) {
+                    ForEach(0..<24, id: \.self) { index in
+                        SkeletonBar(height: 74.5, delay: 0.1 + Double(index) * 0.01)
                     }
-                    .frame(height: 54)
-                    .padding(.top, .space10)
                 }
+                .frame(height: 106, alignment: .bottom)
+                Separator()
+                SkeletonBar(width: 34, height: 8, delay: 0.2)
+                    .frame(height: 21, alignment: .bottom)
             }
 
-            Separator()
-                .padding(.horizontal, .spaceGutter)
+            SectionGap()
+            Section(rowEdges: .vertical) {
+                ForEach(["METRIC", "Sessions", "Users", "Sessions / user"], id: \.self) { title in
+                    HStack {
+                        Text(verbatim: title).font(title == "METRIC" ? .sansLabelCaps : .sansRow)
+                        Spacer()
+                        SkeletonBar(width: 160, height: 8, delay: 0.2)
+                    }
+                    .frame(height: 40)
+                    if title == "Sessions" || title == "Users" {
+                        Separator.dashed
+                    }
+                }
 
-            SkeletonBar(width: 128, height: 8, delay: 0.2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: .rowSubtitle)
-                .padding(.horizontal, .spaceGutter)
+                Separator()
+                SkeletonBar(width: 128, height: 8, delay: 0.2)
+                    .frame(height: .rowSubtitle)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "Loading sessions"))

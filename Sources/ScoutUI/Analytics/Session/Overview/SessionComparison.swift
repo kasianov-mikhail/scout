@@ -5,6 +5,7 @@
 // license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
 
+import Scout
 import SwiftUI
 
 struct SessionComparison: View {
@@ -13,66 +14,72 @@ struct SessionComparison: View {
 
     var body: some View {
         let prior = day.addingDay(-7)
-        let count = stats.totals[day, default: 0]
-        let users = stats.users[day, default: 0]
-        let previous = day == stats.today ? nil : stats.totals[prior]
-        let previousUsers = previous == nil ? nil : stats.users[prior]
+        let current = stats.metrics(on: day)
+        let previous = stats.metrics(on: prior, previous: true)
 
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 5) {
-                Circle().fill(Color.fillSession).frame(width: 7, height: 7)
-                Text(verbatim: stats.label(day))
-                Circle().fill(Color.lineSubtle).frame(width: 7, height: 7)
-                Text(verbatim: stats.label(prior))
-            }
-            .font(.sansMicro)
+        VStack(spacing: 0) {
+            row(
+                "METRIC",
+                DateFormatter.monthDay.string(from: prior).uppercased(),
+                DateFormatter.monthDay.string(from: day).uppercased(),
+                "CHANGE",
+                header: true
+            )
 
-            SessionMetricPair(title: "Sessions", current: Double(count), previous: previous.map(Double.init), digits: 0)
-            SessionMetricPair(title: "Users", current: Double(users), previous: previousUsers.map(Double.init), digits: 0)
-            SessionMetricPair(title: "Sessions / user", current: users > 0 ? Double(count) / Double(users) : nil, previous: previousUsers.flatMap { $0 > 0 ? Double(previous ?? 0) / Double($0) : nil }, digits: 1)
+            metric("Sessions", previous.sessions.map(Double.init), current.sessions.map(Double.init))
+            Separator.dashed
+            metric("Users", previous.users.map(Double.init), current.users.map(Double.init))
+            Separator.dashed
+            metric("Sessions / user", previous.average, current.average, digits: 1)
         }
     }
-}
 
-private struct SessionMetricPair: View {
-    let title: String
-    let current: Double?
-    let previous: Double?
-    let digits: Int
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack {
-                Text(verbatim: title)
-                Spacer()
-                if let current, let previous {
-                    let delta = current - previous
-                    Text(verbatim: abs(delta) < 0.5 / pow(10, Double(digits)) ? "No change" : delta.formatted(.number.locale(Locale(identifier: "en_US")).precision(.fractionLength(digits)).sign(strategy: .always())))
-                } else {
-                    EmptyBar(width: 36, height: 8)
-                }
-            }
-            .font(.sansCaptionStrong)
-
-            bar(current, color: .fillSession)
-            bar(previous, color: .lineSubtle)
+    private func metric(_ title: String, _ previous: Double?, _ current: Double?, digits: Int = 0) -> some View {
+        let format = FloatingPointFormatStyle<Double>.number.locale(Locale(identifier: "en_US"))
+            .precision(.fractionLength(digits))
+        let change: String
+        if let current, let previous, day != stats.today {
+            let delta = current - previous
+            let unchanged = abs(delta) < 0.5 / pow(10, Double(digits))
+            change = unchanged ? "No change" : delta.formatted(format.sign(strategy: .always()))
+        } else {
+            change = "—"
         }
-        .frame(height: 54)
+
+        return row(title, previous?.formatted(format) ?? "—", current?.formatted(format) ?? "—", change)
     }
 
-    private func bar(_ value: Double?, color: Color) -> some View {
+    private func row(_ title: String, _ prior: String, _ current: String, _ change: String, header: Bool = false) -> some View {
         GeometryReader { proxy in
-            let maximum = max(current ?? 0, previous ?? 0, 1)
-            if let value {
-                HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 2).fill(color)
-                        .frame(width: proxy.size.width * 0.52 * value / maximum, height: 8)
-                    Text(verbatim: value.formatted(.number.locale(Locale(identifier: "en_US")).precision(.fractionLength(digits)))).font(.monoCaption)
-                }
-            } else {
-                EmptyBar(width: proxy.size.width * 0.52, height: 8)
+            let scale = proxy.size.width / 370
+            let unchangedUsers = title == "Users" && change == "No change"
+
+            HStack(spacing: 0) {
+                Text(verbatim: title)
+                    .font(header ? .sansLabelCaps : .sansRow)
+                    .foregroundStyle(header ? Color.textSecondary : .textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text(verbatim: prior)
+                    .font(header ? .sansLabelCaps : .monoValue)
+                    .foregroundStyle(Color.textSecondary)
+                    .frame(width: 72 * scale, alignment: .trailing)
+
+                Text(verbatim: current)
+                    .font(header ? .sansLabelCaps : .monoRowStrong)
+                    .foregroundStyle(header ? Color.textSession : .textPrimary)
+                    .frame(width: 76 * scale, alignment: .trailing)
+
+                Text(verbatim: change)
+                    .font(header ? .sansLabelCaps : unchangedUsers ? .sansCaption : .monoValue)
+                    .foregroundStyle(header || unchangedUsers ? Color.textSecondary : .textSession)
+                    .frame(width: 102 * scale, alignment: .trailing)
             }
+            .tracking(header ? 0.3 : 0)
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
+            .frame(height: 40)
         }
-        .frame(height: 15)
+        .frame(height: 40)
     }
 }

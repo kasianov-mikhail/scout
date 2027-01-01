@@ -12,6 +12,35 @@ import XCTest
 @testable import ScoutUI
 
 final class SessionStatisticsTests: XCTestCase {
+    func testWeeksCoverPeriodAndKeepWeekdayWhenAvailable() {
+        let today = Date(timeIntervalSince1970: 0)
+        let stats = SessionStatistics(points: [], activity: [], now: today)
+
+        XCTAssertEqual((0..<5).flatMap(stats.week), stats.days(30))
+        XCTAssertEqual(stats.week(4), stats.days(7))
+        XCTAssertEqual(stats.periodLabel(30), "Dec 3–Jan 1")
+
+        XCTAssertEqual(stats.selectedDay(week: 4, weekday: 5), today.addingDay(-1))
+        XCTAssertEqual(stats.selectedDay(week: 3, weekday: 5), today.addingDay(-8))
+        XCTAssertEqual(stats.selectedDay(week: 0, weekday: 6), today.addingDay(-28))
+        XCTAssertEqual(stats.selectedDay(week: 0, weekday: 1), today.addingDay(-29))
+    }
+
+    func testMissingHistoryIsNotAZeroComparison() {
+        let today = Date(timeIntervalSince1970: 0)
+        let points = [ChartPoint(date: today, value: 8), ChartPoint(date: today.addingDay(-1), value: 0)]
+        let stats = SessionStatistics(points: points, activity: [], now: today)
+
+        XCTAssertNil(stats.metrics(on: today.addingDay(-7), previous: true).sessions)
+        XCTAssertNil(stats.metrics(on: today).users)
+        XCTAssertEqual(stats.metrics(on: today.addingDay(-1), previous: true).sessions, 0)
+
+        let empty = SessionStatistics(points: [], activity: [], now: today).metrics(on: today)
+        XCTAssertEqual(empty.sessions, 0)
+        XCTAssertEqual(empty.users, 0)
+        XCTAssertNil(empty.average)
+    }
+
     func testKeepsPriorWeekForOldestVisibleDayAndExcludesFuturePoints() {
         let today = Date(timeIntervalSince1970: 0).addingDay(100)
         let now = today.addingTimeInterval(6600)
