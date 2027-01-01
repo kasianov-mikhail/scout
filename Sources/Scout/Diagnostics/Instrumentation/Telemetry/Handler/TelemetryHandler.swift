@@ -8,6 +8,11 @@
 import Foundation
 import Metrics
 
+protocol TelemetryPersisting {
+    var label: String { get }
+    var runtime: Runtime { get }
+}
+
 final class TelemetryHandler: NSObject, TelemetryPersisting {
     let label: String
     let dimensions: [(String, String)]

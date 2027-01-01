@@ -29,6 +29,28 @@ extension HTTPDatabase {
     }
 }
 
+struct HTTPDatabaseError: LocalizedError {
+    let status: Int
+    let reason: String?
+
+    var errorDescription: String? {
+        "Scout server returned \(status)\(reason.map { ": \($0)" } ?? "")"
+    }
+}
+
+/// A thrown `URLError` reaches Scout as a bridged `NSError`, which `as any TransientFailure` does not match.
+struct HTTPTransportError: LocalizedError, CustomNSError {
+    let error: URLError
+
+    var errorDescription: String? {
+        error.localizedDescription
+    }
+
+    var errorUserInfo: [String: Any] {
+        [NSLocalizedDescriptionKey: error.localizedDescription, NSUnderlyingErrorKey: error as NSError]
+    }
+}
+
 extension HTTPDatabase {
     func send<Reply: Decodable>(_ body: some Encodable, to path: String, into reply: Reply.Type) async throws -> Reply {
         let data = try await post(body, to: path)

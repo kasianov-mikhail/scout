@@ -107,6 +107,13 @@ struct TimelineFeed {
     }
 }
 
+struct TimelineIncidents {
+    var crashes: [Crash] = []
+    var hangs: [Hang] = []
+    var resources: [ResourceException] = []
+    var versions: [Version] = []
+}
+
 extension Array {
     func sorted(byDate keyPath: KeyPath<Element, Date?>) -> [Element] {
         sorted {

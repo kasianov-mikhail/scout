@@ -116,6 +116,32 @@ extension Animation {
     static let barResize = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.32)
 }
 
+struct AxisLabelRow: View {
+    let start: String
+    let middle: String?
+    let end: String
+    let topInset: CGFloat
+    let design: Font.Design
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text(verbatim: start)
+
+            Spacer()
+
+            if let middle {
+                Text(verbatim: middle)
+                Spacer()
+            }
+
+            Text(verbatim: end)
+        }
+        .font(design == .monospaced ? .monoCaption : .sansMicro)
+        .foregroundStyle(Color.textMuted)
+        .padding(.top, topInset)
+    }
+}
+
 #Preview {
     BarChart(
         values: [10, 14, 0, 12, 0, 15, 20],

@@ -50,3 +50,20 @@ struct NetworkLedgerHeader: View {
         .accessibilityValue(Text(verbatim: isSelected ? (sort.isDescending ? "Descending" : "Ascending") : ""))
     }
 }
+
+struct NetworkSortedTable<Row: Identifiable, Content: View>: View {
+    var primary: String?
+    @Binding var sort: NetworkColumnSort
+    let sortedRows: (NetworkColumnSort) -> [Row]
+    @ViewBuilder let content: (Row, Bool) -> Content
+
+    var body: some View {
+        let rows = sortedRows(sort)
+
+        NetworkLedgerHeader(primary: primary, sort: $sort)
+
+        ForEach(rows) { row in
+            content(row, row.id != rows.last?.id)
+        }
+    }
+}

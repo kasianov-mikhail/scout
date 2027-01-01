@@ -66,6 +66,17 @@ extension Runtime {
     }
 }
 
+/// A visible screen that ``Runtime/openScreen(name:)`` recorded.
+public struct ScreenVisit: Sendable {
+    let id: UUID
+    let runtime: Runtime
+
+    /// Records that the screen is no longer visible.
+    public func end() {
+        runtime.record { $0.hide(visitID: id) }
+    }
+}
+
 struct ScreenTracker: Sendable {
     var stack = ScreenStack()
     var pending: Task<Void, Never>?

@@ -59,3 +59,8 @@ final class MetricDistributionProvider<H: TelemetryHistogram>: ObservableObject,
         return MetricDistribution(series: series)
     }
 }
+
+protocol TelemetryHistogram: QuantileHistogram {
+    static var telemetry: Telemetry.Export { get }
+    static var categories: [String] { get }
+}
