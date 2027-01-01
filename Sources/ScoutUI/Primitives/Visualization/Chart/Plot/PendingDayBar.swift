@@ -8,15 +8,13 @@
 import SwiftUI
 
 struct PendingDayBar: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     let position: Int
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
             RoundedRectangle(cornerRadius: 1)
                 .strokeBorder(Color.fillAccent, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
-                .opacity(reduceMotion ? 0.55 : opacity(at: context.date))
+                .opacity(opacity(at: context.date))
         }
         .frame(height: 36)
         .accessibilityLabel(Text(verbatim: "Adding test data"))

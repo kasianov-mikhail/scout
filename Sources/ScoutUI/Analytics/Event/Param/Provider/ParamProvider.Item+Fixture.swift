@@ -53,8 +53,7 @@ extension ParamProvider.Item {
                     {
                       "appearance": {
                         "theme": "dark",
-                        "text_size": 1.15,
-                        "reduce_motion": false
+                        "text_size": 1.15
                       },
                       "notifications": {
                         "push": true,

@@ -9,7 +9,6 @@ import SwiftUI
 
 extension EventList {
     struct Loading: View {
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Binding var showsSlowNotice: Bool
 
         var body: some View {
@@ -26,7 +25,7 @@ extension EventList {
                     return
                 }
 
-                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                withAnimation(.easeInOut(duration: 0.2)) {
                     showsSlowNotice = true
                 }
             }
