@@ -13,7 +13,6 @@ extension EventList {
     struct Placeholder: View {
         var showsSlowNotice = false
 
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var dimmed = false
 
         var body: some View {
@@ -25,15 +24,15 @@ extension EventList {
             .padding(.horizontal, .spaceGutter)
             .opacity(dimmed ? 0.6 : 1)
             .animation(pulse, value: dimmed)
-            .task(id: showsSlowNotice && !reduceMotion) {
-                dimmed = showsSlowNotice && !reduceMotion
+            .task(id: showsSlowNotice) {
+                dimmed = showsSlowNotice
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "Loading"))
         }
 
         private var pulse: Animation? {
-            guard showsSlowNotice, !reduceMotion else {
+            guard showsSlowNotice else {
                 return nil
             }
 
@@ -61,8 +60,6 @@ private struct EventLoadingRow: View {
     let index: Int
     var showsSlowNotice = false
     var isPage = false
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var delay: Double {
         Double(index) * 0.08
@@ -93,7 +90,7 @@ private struct EventLoadingRow: View {
 
     @ViewBuilder
     private func bar(width: CGFloat, height: CGFloat, cornerRadius: CGFloat = .radiusBlock) -> some View {
-        if showsSlowNotice || isPage || reduceMotion {
+        if showsSlowNotice || isPage {
             RoundedRectangle(cornerRadius: cornerRadius)
                 .fill(Color.surfaceSkeleton)
                 .frame(width: width, height: height)
