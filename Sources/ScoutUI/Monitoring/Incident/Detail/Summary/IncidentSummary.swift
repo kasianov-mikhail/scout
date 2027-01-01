@@ -10,6 +10,7 @@ import Scout
 
 struct IncidentSummary {
     let kind: IncidentKind
+    let title: String
     let message: String
     let meta: String
     let cards: [IncidentSummaryCard]
@@ -19,10 +20,11 @@ struct IncidentSummary {
 
     init<Element: Incident>(kind: IncidentKind, label: String, message: String?, group: IncidentGroup<Element>, breakdown: IncidentBreakdown?, cards: [IncidentSummaryCard], stack: [String]) {
         self.kind = kind
+        self.title = group.name
         self.message = message ?? group.name
         self.meta = Self.metaText(label: label, version: group.firstAppVersion(in: breakdown), lastDate: group.lastDate)
         self.cards = cards
-        self.affected = breakdown?.affected ?? []
+        self.affected = breakdown?.affected(devices: group.affectedDevices, sessions: group.affectedSessions) ?? []
         self.frames = IncidentStackFrame.frames(from: stack)
         self.stackCaption = kind.stackCaption
     }
@@ -38,21 +40,5 @@ extension IncidentSummary {
             parts.append("last seen \(lastDate.relativeString)")
         }
         return parts.joined(separator: " · ")
-    }
-}
-
-struct IncidentAffected: Identifiable {
-    static let titles = ["Devices", "OS versions", "App versions"]
-
-    let title: String
-    let segments: [Segment]
-    var usesDeviceNames = false
-
-    var id: String {
-        title
-    }
-
-    var total: Int {
-        segments.total
     }
 }

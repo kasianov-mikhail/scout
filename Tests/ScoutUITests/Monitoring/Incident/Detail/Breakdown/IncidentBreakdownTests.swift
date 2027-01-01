@@ -34,21 +34,41 @@ struct IncidentBreakdownTests {
             Array(repeating: "A", count: 5) + Array(repeating: "B", count: 4) + Array(repeating: "C", count: 3)
             + Array(repeating: "D", count: 2)
             + Array(repeating: "E", count: 1)
-        let segments = IncidentBreakdown.segments(from: labels, top: 4)
+        let segments = IncidentBreakdown.segments(from: labels)
+        let category = IncidentAffected(title: "Versions", segments: segments)
 
-        #expect(segments.map(\.label) == ["A", "B", "C", "D", "Other"])
-        #expect(segments.last?.count == 1)
+        #expect(segments.map(\.label) == ["A", "B", "C", "D", "E"])
+        #expect(category.summarySegments.map(\.label) == ["A", "B", "C", "D", "Other"])
+        #expect(category.summarySegments.last?.count == 1)
+        #expect(category.summarySegments.total == category.total)
     }
 
     @Test("Omits Other when everything fits within the top cutoff")
     func omitsOtherWhenNothingRemains() {
-        let segments = IncidentBreakdown.segments(from: ["A", "B"], top: 4)
+        let segments = IncidentAffected(title: "Versions", segments: IncidentBreakdown.segments(from: ["A", "B"]))
 
-        #expect(segments.map(\.label) == ["A", "B"])
+        #expect(segments.summarySegments.map(\.label) == ["A", "B"])
     }
 
     @Test("Returns no segments for empty input")
     func emptyInput() {
         #expect(IncidentBreakdown.segments(from: []).isEmpty)
+    }
+
+    @Test("Devices with the same model name have distinct detail labels")
+    func disambiguatesModels() {
+        let segments = IncidentBreakdown.segments(from: ["iPad13,1", "iPad13,2"])
+        let category = IncidentAffected(title: "Devices", segments: segments, usesDeviceNames: true)
+
+        #expect(Set(segments.map { category.label(for: $0) }).count == 1)
+        #expect(Set(segments.map { category.label(for: $0, disambiguate: true) }).count == 2)
+    }
+
+    @Test("The subtitle distinguishes labeled sessions from the group population")
+    func qualifiesPartialCoverage() {
+        let segments = IncidentBreakdown.segments(from: ["iOS 26.0"])
+        let category = IncidentAffected(title: "OS versions", segments: segments, population: 3)
+
+        #expect(category.subtitle == "1 of 3 sessions in 1 version")
     }
 }
