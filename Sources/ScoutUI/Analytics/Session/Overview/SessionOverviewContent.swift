@@ -12,92 +12,76 @@ struct SessionOverviewContent: View {
     let stats: SessionStatistics
     let loading: Bool
 
+    private static let dayTitle = DateFormatter(format: "EEE, MMM d")
+
     @Namespace private var zoom
     @State private var period = 7
-    @State private var selectedDay: Date?
+    @State private var week = 4
+    @State private var weekday = 5
 
     var body: some View {
-        let days = stats.days(period)
-        let day = max(days[0], min(selectedDay ?? stats.today.addingDay(-1), stats.today))
-        let counts = days.map { stats.totals[$0, default: 0] }
-        let dates = days.map { $0 == stats.today ? "Today*" : DateFormatter.monthDay.string(from: $0) }
-        let prior = day.addingDay(-7)
+        let day = stats.selectedDay(week: week, weekday: weekday)
 
-        return ScrollView {
+        ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Section {
-                    periodPicker(day: day)
+                RangeStrip(selection: $period, ranges: [7, 30]) { "\($0) days" }
+                    .frame(height: 46)
 
-                    if loading {
-                        SkeletonBar(width: 174, height: 11, delay: 0)
-                            .matchingLineHeight(.sansRow)
-                    } else {
-                        Text(verbatim: "\(counts.reduce(0, +).formatted(.count)) sessions · \(dates[0])–\(DateFormatter.monthDay.string(from: stats.today))")
-                            .font(.sansRow)
-                    }
-                }
-
+                summary
+                    .padding(.horizontal, .spaceGutter)
+                    .frame(height: 36, alignment: .top)
                 SectionGap()
 
                 if loading {
-                    SessionsPlaceholder(count: period).transition(.opacity)
+                    SessionsPlaceholder()
                 } else {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Section {
-                            SessionColumns(
-                                values: counts,
-                                labels: days.enumerated().map { index, date in
-                                    period == 7 && index > 0 && date != stats.today ? DateFormatter.day.string(from: date) : dates[index]
-                                },
-                                selection: days.firstIndex(of: day) ?? 0,
-                                partial: days.count - 1,
-                                hourly: false,
-                                days: days
-                            ) { index in
-                                selectedDay = days[index]
-                            }
+                    SessionCalendar(
+                        stats: stats,
+                        expanded: period == 30,
+                        week: $week,
+                        weekday: $weekday
+                    )
 
-                            Text(verbatim: "* Today is still in progress")
-                                .font(.sansMicro)
-                                .foregroundStyle(Color.textMuted)
-                                .padding(.top, .space12)
-                        }
-
-                        Section {
-                            Header(title: "Compare days", note: "\(stats.label(day)) vs \(stats.label(prior))")
-                        } content: {
-                            SessionComparison(stats: stats, day: day)
-                        }
-
+                    Section {
+                        Header(title: Self.dayTitle.string(from: day), note: "Sessions by hour")
                         Separator()
-                            .padding(.horizontal, .spaceGutter)
+                    } content: {
+                        SessionHourlyChart(hours: stats.hourly(day), day: day)
+                    }
 
+                    SectionGap()
+                    Section(rowEdges: .vertical) {
+                        SessionComparison(stats: stats, day: day)
+                        Separator()
                         dayStatistics(day: day)
                     }
-                    .transition(.opacity)
                 }
             }
+        }
+        .onChange(of: period) { _ in
+            week = 4
         }
     }
 
-    private func periodPicker(day: Date) -> some View {
-        HStack(spacing: .space20) {
-            ForEach([7, 30], id: \.self) { length in
-                Button {
-                    period = length
-                    selectedDay = max(stats.today.addingDay(1 - length), day)
-                } label: {
-                    Text(verbatim: "\(length) days")
-                        .font(.sansHeadline)
-                        .foregroundStyle(period == length ? Color.textPrimary : Color.textMuted)
-                        .id(period == length)
-                }
+    @ViewBuilder
+    private var summary: some View {
+        if loading {
+            SkeletonBar(width: 174, height: 11, delay: 0)
+                .matchingLineHeight(.sansRow)
+                .padding(.top, .space4)
+        } else {
+            let count = stats.days(period).reduce(0) { $0 + stats.totals[$1, default: 0] }
+
+            HStack(spacing: 5) {
+                Text(verbatim: count.formatted(.count))
+                    .font(.sansSubheadline)
+                Text(verbatim: "sessions · \(stats.periodLabel(period))")
+                    .font(.sansRow)
+                    .foregroundStyle(Color.textSecondary)
             }
-        }
-        .buttonStyle(.solid)
-        .transaction { transaction in
-            transaction.animation = nil
-            transaction.disablesAnimations = true
+            .padding(.top, .space4)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
         }
     }
 
@@ -107,8 +91,8 @@ struct SessionOverviewContent: View {
                 .zoomTransition("dayStatistics", in: zoom)
         } label: {
             SectionLinkLabel(title: "View day statistics")
+                .offset(y: -.space4)
                 .zoomSource("dayStatistics", in: zoom)
         }
-        .padding(.horizontal, .spaceGutter)
     }
 }
