@@ -32,11 +32,22 @@ struct IncidentCulpritCard<Element: Incident & IncidentDetailInfo>: View {
             }
 
             if let caller, let callerSymbol = caller.bareSymbol, let callerLocation = caller.location {
-                (Text(verbatim: "called from ")
-                    + Text(verbatim: callerSymbol).font(.monoValue).foregroundColor(Color.textPrimary)
-                    + Text(verbatim: " · line \(callerLocation.line)"))
-                    .font(.sansMicro)
-                    .foregroundStyle(Color.textSecondary)
+                let label = Text(verbatim: "called from")
+                let method = Text(verbatim: callerSymbol).font(.monoValue).foregroundColor(Color.textPrimary)
+                let line = Text(verbatim: "· line \(callerLocation.line)")
+
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: .space6) {
+                        label
+                        method
+                        line
+                    }
+
+                    label + Text(verbatim: " ") + method + Text(verbatim: " ") + line
+                }
+                .font(.sansMicro)
+                .foregroundStyle(Color.textSecondary)
+                .accessibilityElement(children: .combine)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

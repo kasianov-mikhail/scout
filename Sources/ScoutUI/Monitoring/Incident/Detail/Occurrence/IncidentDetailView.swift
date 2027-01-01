@@ -85,6 +85,7 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
                     .foregroundStyle(Element.kind.textColor)
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, .space2)
             }
 
             if let meta = metaText(version: contextValue?.appVersion) {
@@ -95,7 +96,7 @@ struct IncidentDetailView<Element: Incident & IncidentDetailInfo>: View {
 
             if let culprit = stack.culprit {
                 IncidentCulpritCard(element: element, culprit: culprit, caller: stack.caller)
-                    .padding(.top, .space4)
+                    .padding(.top, .space10)
             }
         }
     }
