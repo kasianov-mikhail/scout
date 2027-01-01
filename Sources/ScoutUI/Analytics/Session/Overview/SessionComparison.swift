@@ -52,7 +52,7 @@ struct SessionComparison: View {
     private func row(_ title: String, _ prior: String, _ current: String, _ change: String, header: Bool = false) -> some View {
         GeometryReader { proxy in
             let scale = proxy.size.width / 370
-            let unchangedUsers = title == "Users" && change == "No change"
+            let unchanged = change == "No change"
 
             HStack(spacing: 0) {
                 Text(verbatim: title)
@@ -71,8 +71,8 @@ struct SessionComparison: View {
                     .frame(width: 76 * scale, alignment: .trailing)
 
                 Text(verbatim: change)
-                    .font(header ? .sansLabelCaps : unchangedUsers ? .sansCaption : .monoValue)
-                    .foregroundStyle(header || unchangedUsers ? Color.textSecondary : .textSession)
+                    .font(header ? .sansLabelCaps : unchanged ? .sansCaption : .monoValue)
+                    .foregroundStyle(header || unchanged ? Color.textSecondary : .textSession)
                     .frame(width: 102 * scale, alignment: .trailing)
             }
             .tracking(header ? 0.3 : 0)
