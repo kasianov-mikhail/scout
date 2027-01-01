@@ -10,11 +10,16 @@ import SwiftUI
 struct IncidentAffectedRow: View {
     let affected: IncidentAffected
 
+    private var segments: [Segment] {
+        affected.summarySegments
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: .space8) {
             HStack {
                 Text(verbatim: affected.title)
                     .font(.sansRow)
+                    .foregroundStyle(Color.textLink)
 
                 Spacer()
 
@@ -27,33 +32,33 @@ struct IncidentAffectedRow: View {
             bar
 
             ViewThatFits(in: .horizontal) {
-                legend(visible: affected.segments.count)
-                legend(visible: affected.segments.count - 1)
-                legend(visible: affected.segments.count - 2)
-                legend(visible: affected.segments.count - 3)
-                legend(visible: affected.segments.count - 4)
+                legend(visible: segments.count)
+                legend(visible: segments.count - 1)
+                legend(visible: segments.count - 2)
+                legend(visible: segments.count - 3)
+                legend(visible: segments.count - 4)
             }
         }
         .frame(height: .rowDetailed)
     }
 
     private func legend(visible count: Int) -> some View {
-        let visible = min(max(count, 1), affected.segments.count)
+        let visible = min(max(count, 1), segments.count)
 
         return HStack(spacing: .space12) {
-            ForEach(affected.segments.prefix(visible)) { segment in
+            ForEach(segments.prefix(visible)) { segment in
                 HStack(spacing: .space4) {
                     Circle()
                         .fill(segment.color)
                         .frame(width: 7, height: 7)
 
-                    Text(verbatim: label(segment: segment))
+                    Text(verbatim: affected.label(for: segment))
                         .lineLimit(1)
                 }
             }
 
-            if affected.segments.count > visible {
-                Text(verbatim: "+\(affected.segments.count - visible)")
+            if segments.count > visible {
+                Text(verbatim: "+\(segments.count - visible)")
             }
         }
         .font(.sansMicro)
@@ -63,30 +68,20 @@ struct IncidentAffectedRow: View {
 
     private var bar: some View {
         GeometryReader { proxy in
-            let gaps = CGFloat(max(affected.segments.count - 1, 0)) * 2
+            let gaps = CGFloat(max(segments.count - 1, 0)) * 2
             let width = max(proxy.size.width - gaps, 0)
+            let total = affected.total
 
             HStack(spacing: .space2) {
-                ForEach(affected.segments) { segment in
+                ForEach(segments) { segment in
                     Rectangle()
                         .fill(segment.color)
-                        .frame(width: width * share(segment: segment))
+                        .frame(width: width * CGFloat(segment.count) / CGFloat(max(total, 1)))
                 }
             }
-            .animation(.barResize, value: affected.segments.map { share(segment: $0) })
+            .animation(.barResize, value: segments)
         }
         .frame(height: 8)
         .clipShape(RoundedRectangle(cornerRadius: .radiusBadge))
-    }
-
-    private func label(segment: Segment) -> String {
-        affected.usesDeviceNames ? DeviceModel(identifier: segment.label).name : segment.label
-    }
-
-    private func share(segment: Segment) -> CGFloat {
-        guard affected.total > 0 else {
-            return 0
-        }
-        return CGFloat(segment.count) / CGFloat(affected.total)
     }
 }

@@ -31,7 +31,6 @@ extension IncidentBreakdown {
             IncidentAffected(title: IncidentAffected.titles[1], segments: osVersions),
             IncidentAffected(title: IncidentAffected.titles[2], segments: appVersions),
         ]
-        .filter { !$0.segments.isEmpty }
     }
 
     func occurrenceLabel<Element: Incident>(record: Element) -> String? {
@@ -50,23 +49,19 @@ extension IncidentBreakdown {
 }
 
 extension IncidentBreakdown {
-    static func segments(from labels: [String], top: Int = 4) -> [Segment] {
+    static func segments(from labels: [String]) -> [Segment] {
         let counts = Dictionary(labels.map { ($0, 1) }, uniquingKeysWith: +)
         let ranked = counts.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
 
-        var segments = zip(ranked.prefix(top), colors).map { pair, color in
-            Segment(label: pair.key, count: pair.value, color: color)
+        return ranked.enumerated().map { index, pair in
+            Segment(label: pair.key, count: pair.value, color: colors[index % colors.count])
         }
-
-        let other = ranked.count > top ? ranked[top...].reduce(0) { $0 + $1.value } : 0
-        if other > 0 {
-            segments.append(Segment(count: other, color: .gray, kind: .other))
-        }
-
-        return segments
     }
 
-    private static let colors: [Color] = [.fillAccent, .fillResource, .purple, .fillSession]
+    private static let colors: [Color] = [
+        .fillAccent, .fillResource, .purple, .fillSession, .fillDevice,
+        .indigo, .pink, .teal, .blue, .cyan,
+    ]
 }
 
 extension IncidentBreakdown {

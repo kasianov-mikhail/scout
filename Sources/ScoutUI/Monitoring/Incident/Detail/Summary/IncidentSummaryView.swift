@@ -14,6 +14,8 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
     @ViewBuilder let row: (Element) -> Row
 
     var body: some View {
+        let available = summary.affected.filter { !$0.segments.isEmpty }
+
         LazyVStack(alignment: .leading, spacing: 0) {
             Section {
                 message
@@ -26,15 +28,26 @@ struct IncidentSummaryView<Element: Incident, Row: View>: View {
                 cards
             }
 
-            if !summary.affected.isEmpty {
+            if !available.isEmpty {
                 Section(rowEdges: .vertical) {
                     Header(title: "Affected")
                     Separator()
                 } content: {
-                    ForEach(Array(summary.affected.enumerated()), id: \.element.id) { index, affected in
-                        IncidentAffectedRow(affected: affected)
+                    ForEach(Array(available.enumerated()), id: \.element.id) { index, affected in
+                        NavigationLink {
+                            IncidentAffectedDetailView(
+                                title: summary.title,
+                                kind: summary.kind,
+                                categories: summary.affected,
+                                initialCategory: affected.id
+                            )
+                        } label: {
+                            IncidentAffectedRow(affected: affected)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.solid)
 
-                        if index < summary.affected.count - 1 {
+                        if index < available.count - 1 {
                             Separator()
                         }
                     }
