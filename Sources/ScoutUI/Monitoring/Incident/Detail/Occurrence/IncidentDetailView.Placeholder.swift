@@ -49,14 +49,15 @@ extension IncidentDetailView {
                 ForEach(reasonWidths.indices, id: \.self) { index in
                     SkeletonBar(height: 9, delay: 0.08 * Double(index + 1))
                         .frame(maxWidth: reasonWidths[index])
-                        .frame(height: 21, alignment: .top)
+                        .frame(height: 21)
                 }
 
                 SkeletonBar(width: 120, height: 9, delay: 0.32)
-                    .frame(height: 24, alignment: .top)
-                SkeletonBar(height: 95, delay: 0.36, cornerRadius: .radiusBadge, fill: .surfaceGrey)
-                    .padding(.top, .space4)
+                    .frame(height: 25)
+                SkeletonBar(height: 96, delay: 0.36, fill: .surfaceGrey)
+                    .padding(.top, .space12)
             }
+            .padding(.top, .space2)
         }
 
         private var reasonWidths: [CGFloat] {
